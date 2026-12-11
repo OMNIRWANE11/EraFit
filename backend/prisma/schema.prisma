@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String             @id @default(cuid())
+  email             String             @unique
+  name              String
+  gender            String             @default("Other")
+  avatarUrl         String?
+  authProvider      String             @default("google_mock")
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  mannequinProfiles MannequinProfile[]
+  cartItems         CartItem[]
+}
+
+model MannequinProfile {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileName String
+  heightCm    Float
+  chestCm     Float
+  waistCm     Float
+  hipsCm      Float
+  shouldersCm Float
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Era {
+  id             String         @id @default(cuid())
+  slug           String         @unique
+  name           String
+  decadeLabel    String
+  tagline        String
+  historySummary String
+  culturalNotes  String
+  keySilhouettes String[]
+  colorPalette   String[]
+  sortOrder      Int            @default(0)
+  clothingItems  ClothingItem[]
+}
+
+model ClothingItem {
+  id                String         @id @default(cuid())
+  eraId             String
+  era               Era            @relation(fields: [eraId], references: [id], onDelete: Cascade)
+  name              String
+  category          String
+  gender            String
+  occasions         String[]
+  description       String
+  fabric            String
+  colorHex          String
+  secondaryColorHex String?
+  styleVariant      String
+  imageUrl          String?
+  offers            ProductOffer[]
+  cartItems         CartItem[]
+
+  @@index([eraId])
+  @@index([category])
+  @@index([gender])
+}
+
+model ProductOffer {
+  id               String       @id @default(cuid())
+  clothingItemId   String
+  clothingItem     ClothingItem @relation(fields: [clothingItemId], references: [id], onDelete: Cascade)
+  platform         String
+  priceInr         Int
+  mrpInr           Int
+  availableSizes   String[]
+  affiliateUrl     String
+  inStock          Boolean      @default(true)
+  deliveryEstimate String       @default("2-4 days")
+
+  @@index([clothingItemId])
+}
+
+model CartItem {
+  id                    String       @id @default(cuid())
+  userId                String
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clothingItemId        String
+  clothingItem          ClothingItem @relation(fields: [clothingItemId], references: [id], onDelete: Cascade)
+  selectedSize          String       @default("M")
+  isEquippedOnMannequin Boolean      @default(true)
+  quantity              Int          @default(1)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@unique([userId, clothingItemId])
+  @@index([userId])
+}

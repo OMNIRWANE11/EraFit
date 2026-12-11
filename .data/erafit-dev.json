@@ -1,0 +1,118 @@
+{
+  "users": [
+    {
+      "id": "user-demo",
+      "email": "demo@erafit.in",
+      "name": "Aarav Sharma",
+      "gender": "Male",
+      "avatarUrl": null,
+      "authProvider": "google_mock",
+      "createdAt": "2026-12-11T11:07:48.636Z",
+      "updatedAt": "2026-12-11T11:07:48.636Z"
+    },
+    {
+      "id": "user-28200488-c",
+      "email": "smoke.test@gmail.com",
+      "name": "Smoke Tester",
+      "gender": "Female",
+      "avatarUrl": null,
+      "authProvider": "google_mock",
+      "createdAt": "2026-12-11T11:07:50.403Z",
+      "updatedAt": "2026-12-11T11:07:50.403Z"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "profile-demo-1",
+      "userId": "user-demo",
+      "profileName": "Everyday Campus Fit",
+      "heightCm": 175,
+      "chestCm": 98,
+      "waistCm": 82,
+      "hipsCm": 96,
+      "shouldersCm": 46,
+      "isDefault": true,
+      "createdAt": "2026-12-11T11:07:48.636Z",
+      "updatedAt": "2026-12-11T11:07:48.636Z"
+    },
+    {
+      "id": "profile-demo-2",
+      "userId": "user-demo",
+      "profileName": "Festive Layering Fit",
+      "heightCm": 176,
+      "chestCm": 102,
+      "waistCm": 85,
+      "hipsCm": 98,
+      "shouldersCm": 47.5,
+      "isDefault": false,
+      "createdAt": "2026-12-11T11:07:48.636Z",
+      "updatedAt": "2026-12-11T11:07:48.636Z"
+    },
+    {
+      "id": "profile-afaf48bc-f",
+      "userId": "user-28200488-c",
+      "profileName": "Smoke's Fit",
+      "heightCm": 164,
+      "chestCm": 88,
+      "waistCm": 70,
+      "hipsCm": 94,
+      "shouldersCm": 39,
+      "isDefault": true,
+      "createdAt": "2026-12-11T11:07:50.403Z",
+      "updatedAt": "2026-12-11T11:07:50.403Z"
+    },
+    {
+      "id": "profile-311f09c1-1",
+      "userId": "user-28200488-c",
+      "profileName": "Fit 2",
+      "heightCm": 165,
+      "chestCm": 90,
+      "waistCm": 72,
+      "hipsCm": 95,
+      "shouldersCm": 40,
+      "isDefault": false,
+      "createdAt": "2026-12-11T11:07:50.454Z",
+      "updatedAt": "2026-12-11T11:07:50.454Z"
+    },
+    {
+      "id": "profile-7f30f44b-6",
+      "userId": "user-28200488-c",
+      "profileName": "Fit 3",
+      "heightCm": 165,
+      "chestCm": 90,
+      "waistCm": 72,
+      "hipsCm": 95,
+      "shouldersCm": 40,
+      "isDefault": false,
+      "createdAt": "2026-12-11T11:07:50.460Z",
+      "updatedAt": "2026-12-11T11:07:50.460Z"
+    },
+    {
+      "id": "profile-579874f0-a",
+      "userId": "user-28200488-c",
+      "profileName": "Fit 4",
+      "heightCm": 165,
+      "chestCm": 90,
+      "waistCm": 72,
+      "hipsCm": 95,
+      "shouldersCm": 40,
+      "isDefault": false,
+      "createdAt": "2026-12-11T11:07:50.481Z",
+      "updatedAt": "2026-12-11T11:07:50.481Z"
+    },
+    {
+      "id": "profile-e3514fee-7",
+      "userId": "user-28200488-c",
+      "profileName": "Fit 5",
+      "heightCm": 165,
+      "chestCm": 90,
+      "waistCm": 72,
+      "hipsCm": 95,
+      "shouldersCm": 40,
+      "isDefault": false,
+      "createdAt": "2026-12-11T11:07:50.487Z",
+      "updatedAt": "2026-12-11T11:07:50.487Z"
+    }
+  ],
+  "cartItems": []
+}

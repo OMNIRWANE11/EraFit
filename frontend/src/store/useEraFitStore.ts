@@ -1,0 +1,400 @@
+'use client';
+
+import { create } from 'zustand';
+import { api, ApiError, setApiUserId } from '@/lib/api';
+import {
+  CartItem,
+  ClothingSize,
+  Gender,
+  MannequinMeasurements,
+  MannequinProfile,
+  User,
+} from '@/types/erafit';
+
+const USER_STORAGE_KEY = 'erafit_user_id';
+
+const DEFAULT_MEASUREMENTS: MannequinMeasurements = {
+  heightCm: 175,
+  chestCm: 98,
+  waistCm: 82,
+  hipsCm: 96,
+  shouldersCm: 46,
+};
+
+export interface ToastNotice {
+  id: string;
+  title: string;
+  description?: string;
+  variant?: 'default' | 'error';
+}
+
+interface EraFitState {
+  initialized: boolean;
+  loading: boolean;
+  user: User | null;
+  profiles: MannequinProfile[];
+  maxProfiles: number;
+  activeProfileId: string | null;
+  draftMeasurements: MannequinMeasurements;
+  cart: CartItem[];
+  authModalOpen: boolean;
+  toasts: ToastNotice[];
+
+  setAuthModalOpen: (open: boolean) => void;
+  pushToast: (toast: Omit<ToastNotice, 'id'>) => void;
+  dismissToast: (id: string) => void;
+
+  bootstrap: () => Promise<void>;
+  googleMockSignIn: (
+    email: string
+  ) => Promise<{ needsOnboarding: boolean; email?: string }>;
+  completeOnboarding: (payload: {
+    email: string;
+    name: string;
+    gender: Gender;
+  }) => Promise<void>;
+  switchToDemoUser: () => Promise<void>;
+
+  selectProfile: (profileId: string) => void;
+  setDraftMeasurements: (partial: Partial<MannequinMeasurements>) => void;
+  createProfile: (profileName: string, measurements: MannequinMeasurements) => Promise<boolean>;
+  updateActiveProfile: (
+    profileId: string,
+    payload: Partial<MannequinMeasurements & { profileName: string; isDefault: boolean }>
+  ) => Promise<boolean>;
+  deleteProfile: (profileId: string) => Promise<void>;
+
+  addToCart: (clothingItemId: string, selectedSize?: ClothingSize) => Promise<void>;
+  acquireStyle: (clothingItemIds: string[]) => Promise<void>;
+  updateCartItem: (
+    itemId: string,
+    payload: { selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean; quantity?: number }
+  ) => Promise<void>;
+  removeCartItem: (itemId: string) => Promise<void>;
+  clearCart: () => Promise<void>;
+}
+
+function pickInitialMeasurements(
+  profiles: MannequinProfile[],
+  preferredId: string | null
+): { activeProfileId: string | null; measurements: MannequinMeasurements } {
+  const chosen =
+    profiles.find((p) => p.id === preferredId) ||
+    profiles.find((p) => p.isDefault) ||
+    profiles[0];
+  if (!chosen) {
+    return { activeProfileId: null, measurements: { ...DEFAULT_MEASUREMENTS } };
+  }
+  return {
+    activeProfileId: chosen.id,
+    measurements: {
+      heightCm: chosen.heightCm,
+      chestCm: chosen.chestCm,
+      waistCm: chosen.waistCm,
+      hipsCm: chosen.hipsCm,
+      shouldersCm: chosen.shouldersCm,
+    },
+  };
+}
+
+export const useEraFitStore = create<EraFitState>((set, get) => ({
+  initialized: false,
+  loading: false,
+  user: null,
+  profiles: [],
+  maxProfiles: 5,
+  activeProfileId: null,
+  draftMeasurements: { ...DEFAULT_MEASUREMENTS },
+  cart: [],
+  authModalOpen: false,
+  toasts: [],
+
+  setAuthModalOpen: (open) => set({ authModalOpen: open }),
+
+  pushToast: (toast) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    set((state) => ({ toasts: [...state.toasts, { ...toast, id }] }));
+    setTimeout(() => {
+      set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) }));
+    }, 3800);
+  },
+
+  dismissToast: (id) =>
+    set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
+
+  bootstrap: async () => {
+    if (get().initialized || get().loading) return;
+    set({ loading: true });
+
+    try {
+      const savedId =
+        typeof window !== 'undefined' ? window.localStorage.getItem(USER_STORAGE_KEY) : null;
+      const targetUserId = savedId || 'user-demo';
+      setApiUserId(targetUserId);
+
+      let me;
+      try {
+        me = await api.getMe();
+      } catch {
+        setApiUserId('user-demo');
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem(USER_STORAGE_KEY, 'user-demo');
+        }
+        me = await api.getMe();
+      }
+
+      const cartRes = await api.listCart();
+      const { activeProfileId, measurements } = pickInitialMeasurements(me.profiles, null);
+
+      set({
+        initialized: true,
+        loading: false,
+        user: me.user,
+        profiles: me.profiles,
+        activeProfileId,
+        draftMeasurements: measurements,
+        cart: cartRes.items,
+      });
+    } catch (err) {
+      set({ initialized: true, loading: false });
+      console.error('Failed to bootstrap EraFit store:', err);
+    }
+  },
+
+  googleMockSignIn: async (email) => {
+    const res = await api.googleMockLogin(email);
+    if (res.needsOnboarding) {
+      return { needsOnboarding: true, email: res.email };
+    }
+
+    setApiUserId(res.user.id);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(USER_STORAGE_KEY, res.user.id);
+    }
+    const { activeProfileId, measurements } = pickInitialMeasurements(res.profiles, null);
+    set({
+      user: res.user,
+      profiles: res.profiles,
+      activeProfileId,
+      draftMeasurements: measurements,
+      cart: res.cart,
+      authModalOpen: false,
+    });
+    get().pushToast({
+      title: `Welcome back, ${res.user.name}`,
+      description: `Signed in via Google (${res.user.email})`,
+    });
+    return { needsOnboarding: false };
+  },
+
+  completeOnboarding: async ({ email, name, gender }) => {
+    const currentUserId = get().user?.id;
+    const res = await api.completeOnboarding({
+      email,
+      name,
+      gender,
+      mergeFromUserId: currentUserId,
+    });
+
+    setApiUserId(res.user.id);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(USER_STORAGE_KEY, res.user.id);
+    }
+
+    const { activeProfileId, measurements } = pickInitialMeasurements(res.profiles, null);
+    set({
+      user: res.user,
+      profiles: res.profiles,
+      activeProfileId,
+      draftMeasurements: measurements,
+      cart: res.cart,
+      authModalOpen: false,
+    });
+    get().pushToast({
+      title: `Account created for ${res.user.name}`,
+      description: `Initialized your ${gender} starter mannequin profile.`,
+    });
+  },
+
+  switchToDemoUser: async () => {
+    setApiUserId('user-demo');
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(USER_STORAGE_KEY, 'user-demo');
+    }
+    const [me, cartRes] = await Promise.all([api.getMe(), api.listCart()]);
+    const { activeProfileId, measurements } = pickInitialMeasurements(me.profiles, null);
+    set({
+      user: me.user,
+      profiles: me.profiles,
+      activeProfileId,
+      draftMeasurements: measurements,
+      cart: cartRes.items,
+      authModalOpen: false,
+    });
+    get().pushToast({
+      title: 'Switched to Demo Account',
+      description: `${me.user.name} (${me.user.email})`,
+    });
+  },
+
+  selectProfile: (profileId) => {
+    const found = get().profiles.find((p) => p.id === profileId);
+    if (!found) return;
+    set({
+      activeProfileId: found.id,
+      draftMeasurements: {
+        heightCm: found.heightCm,
+        chestCm: found.chestCm,
+        waistCm: found.waistCm,
+        hipsCm: found.hipsCm,
+        shouldersCm: found.shouldersCm,
+      },
+    });
+  },
+
+  setDraftMeasurements: (partial) =>
+    set((state) => ({
+      draftMeasurements: { ...state.draftMeasurements, ...partial },
+    })),
+
+  createProfile: async (profileName, measurements) => {
+    try {
+      const res = await api.createProfile({
+        profileName,
+        ...measurements,
+      });
+      set({
+        profiles: res.profiles,
+        maxProfiles: res.maxProfiles,
+        activeProfileId: res.profile.id,
+        draftMeasurements: {
+          heightCm: res.profile.heightCm,
+          chestCm: res.profile.chestCm,
+          waistCm: res.profile.waistCm,
+          hipsCm: res.profile.hipsCm,
+          shouldersCm: res.profile.shouldersCm,
+        },
+      });
+      get().pushToast({
+        title: 'Mannequin profile saved',
+        description: `"${res.profile.profileName}" (${res.profiles.length}/${res.maxProfiles} used)`,
+      });
+      return true;
+    } catch (err) {
+      const msg =
+        err instanceof ApiError ? err.message : 'Failed to create mannequin profile.';
+      get().pushToast({ title: 'Profile limit / error', description: msg, variant: 'error' });
+      return false;
+    }
+  },
+
+  updateActiveProfile: async (profileId, payload) => {
+    try {
+      const res = await api.updateProfile(profileId, payload);
+      set({
+        profiles: res.profiles,
+        maxProfiles: res.maxProfiles,
+      });
+      get().pushToast({
+        title: 'Profile updated',
+        description: `Saved measurements for "${res.profile.profileName}"`,
+      });
+      return true;
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Failed to update profile.';
+      get().pushToast({ title: 'Update error', description: msg, variant: 'error' });
+      return false;
+    }
+  },
+
+  deleteProfile: async (profileId) => {
+    try {
+      const res = await api.deleteProfile(profileId);
+      const next = pickInitialMeasurements(res.profiles, null);
+      set({
+        profiles: res.profiles,
+        maxProfiles: res.maxProfiles,
+        activeProfileId: next.activeProfileId,
+        draftMeasurements: next.measurements,
+      });
+      get().pushToast({
+        title: 'Profile removed',
+        description: `${res.profiles.length}/${res.maxProfiles} profiles remaining`,
+      });
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Failed to delete profile.';
+      get().pushToast({ title: 'Delete error', description: msg, variant: 'error' });
+    }
+  },
+
+  addToCart: async (clothingItemId, selectedSize = 'M') => {
+    try {
+      const res = await api.addToCart({
+        clothingItemId,
+        selectedSize,
+        isEquippedOnMannequin: true,
+      });
+      set({ cart: res.items });
+      get().pushToast({
+        title: 'Added to Outfit Cart',
+        description: 'Equipped on your 3D mannequin and ready for price comparison.',
+      });
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Could not add item to cart.';
+      get().pushToast({ title: 'Cart error', description: msg, variant: 'error' });
+    }
+  },
+
+  acquireStyle: async (clothingItemIds) => {
+    if (clothingItemIds.length === 0) return;
+    try {
+      const res = await api.bulkAddToCart(
+        clothingItemIds.map((id) => ({
+          clothingItemId: id,
+          selectedSize: 'M',
+          isEquippedOnMannequin: true,
+        }))
+      );
+      set({ cart: res.items });
+      get().pushToast({
+        title: 'Entire Style Acquired!',
+        description: `Added ${clothingItemIds.length} head-to-toe pieces to your Cart & 3D Studio.`,
+      });
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Could not acquire outfit.';
+      get().pushToast({ title: 'Cart error', description: msg, variant: 'error' });
+    }
+  },
+
+  updateCartItem: async (itemId, payload) => {
+    try {
+      const res = await api.updateCartItem(itemId, payload);
+      set({ cart: res.items });
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Could not update cart item.';
+      get().pushToast({ title: 'Update error', description: msg, variant: 'error' });
+    }
+  },
+
+  removeCartItem: async (itemId) => {
+    try {
+      const res = await api.removeCartItem(itemId);
+      set({ cart: res.items });
+      get().pushToast({ title: 'Removed from Cart' });
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Could not remove item.';
+      get().pushToast({ title: 'Error', description: msg, variant: 'error' });
+    }
+  },
+
+  clearCart: async () => {
+    try {
+      const res = await api.clearCart();
+      set({ cart: res.items });
+      get().pushToast({ title: 'Cart cleared' });
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Could not clear cart.';
+      get().pushToast({ title: 'Error', description: msg, variant: 'error' });
+    }
+  },
+}));

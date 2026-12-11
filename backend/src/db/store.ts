@@ -1,0 +1,600 @@
+import { env } from '../config/env';
+import {
+  CartItemRecord,
+  ClothingCategory,
+  ClothingItemRecord,
+  ClothingSize,
+  EraRecord,
+  Gender,
+  ItemGender,
+  MannequinProfileRecord,
+  OccasionTag,
+  PlatformName,
+  UserRecord,
+} from '../types/models';
+import { AppError, getDefaultMeasurementsForGender, MAX_PROFILES_PER_USER } from './defaults';
+import { CreateProfileInput, ItemFilterQuery, MemoryStore, UpdateProfileInput } from './memoryStore';
+import { getPrismaClient } from './prismaClient';
+
+export interface DataStore {
+  mode: 'memory' | 'postgresql';
+  ensureUser(userId: string): Promise<UserRecord>;
+  findUserByEmail(email: string): Promise<UserRecord | null>;
+  findUserById(userId: string): Promise<UserRecord | null>;
+  createUserWithDefaultProfile(input: {
+    email: string;
+    name: string;
+    gender: Gender;
+    mergeFromUserId?: string;
+  }): Promise<{ user: UserRecord; profiles: MannequinProfileRecord[] }>;
+  listEras(): Promise<Array<EraRecord & { itemCount: number }>>;
+  getEraBySlug(
+    slug: string,
+    filters?: ItemFilterQuery
+  ): Promise<{ era: EraRecord; items: Array<ClothingItemRecord & { era: EraRecord }> }>;
+  listItems(filters?: ItemFilterQuery): Promise<Array<ClothingItemRecord & { era: EraRecord }>>;
+  listProfiles(userId: string): Promise<MannequinProfileRecord[]>;
+  createProfile(userId: string, input: CreateProfileInput): Promise<MannequinProfileRecord>;
+  updateProfile(
+    userId: string,
+    profileId: string,
+    input: UpdateProfileInput
+  ): Promise<MannequinProfileRecord>;
+  deleteProfile(
+    userId: string,
+    profileId: string
+  ): Promise<{ deletedId: string; remaining: MannequinProfileRecord[] }>;
+  listCart(userId: string): Promise<CartItemRecord[]>;
+  addToCart(
+    userId: string,
+    input: { clothingItemId: string; selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean }
+  ): Promise<CartItemRecord[]>;
+  bulkAddToCart(
+    userId: string,
+    items: Array<{ clothingItemId: string; selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean }>
+  ): Promise<CartItemRecord[]>;
+  updateCartItem(
+    userId: string,
+    itemIdOrClothingId: string,
+    input: { selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean; quantity?: number }
+  ): Promise<CartItemRecord[]>;
+  removeCartItem(userId: string, itemIdOrClothingId: string): Promise<CartItemRecord[]>;
+  clearCart(userId: string): Promise<CartItemRecord[]>;
+}
+
+class PrismaDataStore implements DataStore {
+  mode: 'postgresql' = 'postgresql';
+  private prisma = getPrismaClient();
+
+  private mapUser(u: {
+    id: string;
+    email: string;
+    name: string;
+    gender: string;
+    avatarUrl: string | null;
+    authProvider: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }): UserRecord {
+    return {
+      ...u,
+      gender: u.gender as Gender,
+      createdAt: u.createdAt.toISOString(),
+      updatedAt: u.updatedAt.toISOString(),
+    };
+  }
+
+  private mapProfile(p: {
+    id: string;
+    userId: string;
+    profileName: string;
+    heightCm: number;
+    chestCm: number;
+    waistCm: number;
+    hipsCm: number;
+    shouldersCm: number;
+    isDefault: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+  }): MannequinProfileRecord {
+    return {
+      ...p,
+      createdAt: p.createdAt.toISOString(),
+      updatedAt: p.updatedAt.toISOString(),
+    };
+  }
+
+  async ensureUser(userId: string): Promise<UserRecord> {
+    const existing = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (existing) return this.mapUser(existing);
+
+    if (userId.startsWith('guest-')) {
+      const defaults = getDefaultMeasurementsForGender('Other');
+      const created = await this.prisma.user.create({
+        data: {
+          id: userId,
+          email: `${userId}@guest.erafit.local`,
+          name: 'Guest Stylist',
+          gender: 'Other',
+          authProvider: 'guest',
+          mannequinProfiles: {
+            create: {
+              profileName: 'Default Studio Fit',
+              ...defaults,
+              isDefault: true,
+            },
+          },
+        },
+      });
+      return this.mapUser(created);
+    }
+
+    throw new AppError(404, 'USER_NOT_FOUND', 'User session not found.');
+  }
+
+  async findUserByEmail(email: string): Promise<UserRecord | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() },
+    });
+    return user ? this.mapUser(user) : null;
+  }
+
+  async findUserById(userId: string): Promise<UserRecord | null> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    return user ? this.mapUser(user) : null;
+  }
+
+  async createUserWithDefaultProfile(input: {
+    email: string;
+    name: string;
+    gender: Gender;
+    mergeFromUserId?: string;
+  }): Promise<{ user: UserRecord; profiles: MannequinProfileRecord[] }> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const existing = await this.findUserByEmail(normalizedEmail);
+    if (existing) {
+      return { user: existing, profiles: await this.listProfiles(existing.id) };
+    }
+
+    const defaults = getDefaultMeasurementsForGender(input.gender);
+    const created = await this.prisma.user.create({
+      data: {
+        email: normalizedEmail,
+        name: input.name.trim(),
+        gender: input.gender,
+        authProvider: 'google_mock',
+        mannequinProfiles: {
+          create: {
+            profileName: `${input.name.trim().split(' ')[0]}'s Fit`,
+            ...defaults,
+            isDefault: true,
+          },
+        },
+      },
+      include: { mannequinProfiles: true },
+    });
+
+    if (input.mergeFromUserId && input.mergeFromUserId.startsWith('guest-')) {
+      const guestItems = await this.prisma.cartItem.findMany({
+        where: { userId: input.mergeFromUserId },
+      });
+      for (const gi of guestItems) {
+        await this.prisma.cartItem.upsert({
+          where: {
+            userId_clothingItemId: {
+              userId: created.id,
+              clothingItemId: gi.clothingItemId,
+            },
+          },
+          update: {},
+          create: {
+            userId: created.id,
+            clothingItemId: gi.clothingItemId,
+            selectedSize: gi.selectedSize,
+            isEquippedOnMannequin: gi.isEquippedOnMannequin,
+            quantity: gi.quantity,
+          },
+        });
+      }
+    }
+
+    return {
+      user: this.mapUser(created),
+      profiles: created.mannequinProfiles.map((p) => this.mapProfile(p)),
+    };
+  }
+
+  async listEras(): Promise<Array<EraRecord & { itemCount: number }>> {
+    const eras = await this.prisma.era.findMany({
+      orderBy: { sortOrder: 'asc' },
+      include: { _count: { select: { clothingItems: true } } },
+    });
+    return eras.map((e) => ({
+      id: e.id,
+      slug: e.slug,
+      name: e.name,
+      decadeLabel: e.decadeLabel,
+      tagline: e.tagline,
+      historySummary: e.historySummary,
+      culturalNotes: e.culturalNotes,
+      keySilhouettes: e.keySilhouettes,
+      colorPalette: e.colorPalette,
+      sortOrder: e.sortOrder,
+      itemCount: e._count.clothingItems,
+    }));
+  }
+
+  async getEraBySlug(slug: string, filters?: ItemFilterQuery) {
+    const era = await this.prisma.era.findUnique({ where: { slug: slug.toLowerCase() } });
+    if (!era) {
+      throw new AppError(404, 'ERA_NOT_FOUND', `Era '${slug}' not found.`);
+    }
+    const items = await this.listItems({ ...filters, era: era.slug });
+    return { era, items };
+  }
+
+  async listItems(filters: ItemFilterQuery = {}): Promise<Array<ClothingItemRecord & { era: EraRecord }>> {
+    const all = await this.prisma.clothingItem.findMany({
+      include: { era: true, offers: true },
+    });
+
+    const mapped = all.map((item) => ({
+      id: item.id,
+      eraId: item.eraId,
+      eraSlug: item.era.slug,
+      name: item.name,
+      category: item.category as ClothingCategory,
+      gender: item.gender as ItemGender,
+      occasions: item.occasions as OccasionTag[],
+      description: item.description,
+      fabric: item.fabric,
+      colorHex: item.colorHex,
+      secondaryColorHex: item.secondaryColorHex,
+      styleVariant: item.styleVariant,
+      imageUrl: item.imageUrl,
+      era: item.era,
+      offers: item.offers.map((o) => ({
+        id: o.id,
+        clothingItemId: o.clothingItemId,
+        platform: o.platform as PlatformName,
+        priceInr: o.priceInr,
+        mrpInr: o.mrpInr,
+        availableSizes: o.availableSizes as ClothingSize[],
+        affiliateUrl: o.affiliateUrl,
+        inStock: o.inStock,
+        deliveryEstimate: o.deliveryEstimate,
+      })),
+    }));
+
+    return mapped.filter((item) => {
+      if (filters.era && filters.era !== 'all' && item.era.slug !== filters.era.toLowerCase()) {
+        return false;
+      }
+      if (filters.gender && filters.gender !== 'All') {
+        const g = filters.gender.toLowerCase();
+        if (item.gender.toLowerCase() !== g && item.gender !== 'Unisex') return false;
+      }
+      if (
+        filters.category &&
+        filters.category !== 'All' &&
+        item.category.toLowerCase() !== filters.category.toLowerCase()
+      ) {
+        return false;
+      }
+      if (filters.occasion && filters.occasion !== 'All') {
+        const occ = filters.occasion.toLowerCase();
+        if (!item.occasions.some((tag) => tag.toLowerCase().includes(occ))) return false;
+      }
+      if (filters.search && filters.search.trim()) {
+        const q = filters.search.trim().toLowerCase();
+        if (
+          !item.name.toLowerCase().includes(q) &&
+          !item.description.toLowerCase().includes(q) &&
+          !item.fabric.toLowerCase().includes(q)
+        ) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }
+
+  async listProfiles(userId: string): Promise<MannequinProfileRecord[]> {
+    await this.ensureUser(userId);
+    const profiles = await this.prisma.mannequinProfile.findMany({
+      where: { userId },
+      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+    });
+    return profiles.map((p) => this.mapProfile(p));
+  }
+
+  async createProfile(userId: string, input: CreateProfileInput): Promise<MannequinProfileRecord> {
+    await this.ensureUser(userId);
+    const count = await this.prisma.mannequinProfile.count({ where: { userId } });
+    if (count >= MAX_PROFILES_PER_USER) {
+      throw new AppError(
+        400,
+        'MAX_PROFILES_REACHED',
+        `Maximum of ${MAX_PROFILES_PER_USER} mannequin measurement profiles allowed per account.`
+      );
+    }
+
+    const shouldBeDefault = input.isDefault || count === 0;
+    if (shouldBeDefault) {
+      await this.prisma.mannequinProfile.updateMany({
+        where: { userId },
+        data: { isDefault: false },
+      });
+    }
+
+    const created = await this.prisma.mannequinProfile.create({
+      data: {
+        userId,
+        profileName: input.profileName.trim(),
+        heightCm: input.heightCm,
+        chestCm: input.chestCm,
+        waistCm: input.waistCm,
+        hipsCm: input.hipsCm,
+        shouldersCm: input.shouldersCm,
+        isDefault: shouldBeDefault,
+      },
+    });
+    return this.mapProfile(created);
+  }
+
+  async updateProfile(
+    userId: string,
+    profileId: string,
+    input: UpdateProfileInput
+  ): Promise<MannequinProfileRecord> {
+    await this.ensureUser(userId);
+    const existing = await this.prisma.mannequinProfile.findFirst({
+      where: { id: profileId, userId },
+    });
+    if (!existing) {
+      throw new AppError(404, 'PROFILE_NOT_FOUND', 'Mannequin profile not found.');
+    }
+
+    if (input.isDefault) {
+      await this.prisma.mannequinProfile.updateMany({
+        where: { userId },
+        data: { isDefault: false },
+      });
+    }
+
+    const updated = await this.prisma.mannequinProfile.update({
+      where: { id: profileId },
+      data: {
+        profileName: input.profileName?.trim(),
+        heightCm: input.heightCm,
+        chestCm: input.chestCm,
+        waistCm: input.waistCm,
+        hipsCm: input.hipsCm,
+        shouldersCm: input.shouldersCm,
+        isDefault: input.isDefault,
+      },
+    });
+    return this.mapProfile(updated);
+  }
+
+  async deleteProfile(userId: string, profileId: string) {
+    await this.ensureUser(userId);
+    const existing = await this.prisma.mannequinProfile.findFirst({
+      where: { id: profileId, userId },
+    });
+    if (!existing) {
+      throw new AppError(404, 'PROFILE_NOT_FOUND', 'Mannequin profile not found.');
+    }
+
+    await this.prisma.mannequinProfile.delete({ where: { id: profileId } });
+    const remaining = await this.listProfiles(userId);
+    if (existing.isDefault && remaining.length > 0) {
+      await this.prisma.mannequinProfile.update({
+        where: { id: remaining[0].id },
+        data: { isDefault: true },
+      });
+      remaining[0].isDefault = true;
+    }
+    return { deletedId: profileId, remaining };
+  }
+
+  async listCart(userId: string): Promise<CartItemRecord[]> {
+    await this.ensureUser(userId);
+    const rows = await this.prisma.cartItem.findMany({
+      where: { userId },
+      include: {
+        clothingItem: {
+          include: { era: true, offers: true },
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return rows.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      clothingItemId: row.clothingItemId,
+      selectedSize: row.selectedSize as ClothingSize,
+      isEquippedOnMannequin: row.isEquippedOnMannequin,
+      quantity: row.quantity,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      clothingItem: {
+        id: row.clothingItem.id,
+        eraId: row.clothingItem.eraId,
+        eraSlug: row.clothingItem.era.slug,
+        name: row.clothingItem.name,
+        category: row.clothingItem.category as ClothingCategory,
+        gender: row.clothingItem.gender as ItemGender,
+        occasions: row.clothingItem.occasions as OccasionTag[],
+        description: row.clothingItem.description,
+        fabric: row.clothingItem.fabric,
+        colorHex: row.clothingItem.colorHex,
+        secondaryColorHex: row.clothingItem.secondaryColorHex,
+        styleVariant: row.clothingItem.styleVariant,
+        imageUrl: row.clothingItem.imageUrl,
+        era: row.clothingItem.era,
+        offers: row.clothingItem.offers.map((o) => ({
+          id: o.id,
+          clothingItemId: o.clothingItemId,
+          platform: o.platform as PlatformName,
+          priceInr: o.priceInr,
+          mrpInr: o.mrpInr,
+          availableSizes: o.availableSizes as ClothingSize[],
+          affiliateUrl: o.affiliateUrl,
+          inStock: o.inStock,
+          deliveryEstimate: o.deliveryEstimate,
+        })),
+      },
+    }));
+  }
+
+  private async unequipCategoryConflict(userId: string, category: string, keepItemId: string) {
+    const conflicting = await this.prisma.cartItem.findMany({
+      where: {
+        userId,
+        isEquippedOnMannequin: true,
+        clothingItemId: { not: keepItemId },
+        clothingItem: { category },
+      },
+    });
+    if (conflicting.length > 0) {
+      await this.prisma.cartItem.updateMany({
+        where: { id: { in: conflicting.map((c) => c.id) } },
+        data: { isEquippedOnMannequin: false },
+      });
+    }
+  }
+
+  async addToCart(
+    userId: string,
+    input: { clothingItemId: string; selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean }
+  ): Promise<CartItemRecord[]> {
+    await this.ensureUser(userId);
+    const item = await this.prisma.clothingItem.findUnique({
+      where: { id: input.clothingItemId },
+    });
+    if (!item) {
+      throw new AppError(404, 'ITEM_NOT_FOUND', 'Clothing item not found.');
+    }
+
+    const equip = input.isEquippedOnMannequin ?? true;
+    if (equip) {
+      await this.unequipCategoryConflict(userId, item.category, item.id);
+    }
+
+    await this.prisma.cartItem.upsert({
+      where: {
+        userId_clothingItemId: { userId, clothingItemId: item.id },
+      },
+      update: {
+        selectedSize: input.selectedSize,
+        isEquippedOnMannequin: input.isEquippedOnMannequin,
+      },
+      create: {
+        userId,
+        clothingItemId: item.id,
+        selectedSize: input.selectedSize || 'M',
+        isEquippedOnMannequin: equip,
+      },
+    });
+    return this.listCart(userId);
+  }
+
+  async bulkAddToCart(
+    userId: string,
+    items: Array<{ clothingItemId: string; selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean }>
+  ): Promise<CartItemRecord[]> {
+    for (const entry of items) {
+      await this.addToCart(userId, entry);
+    }
+    return this.listCart(userId);
+  }
+
+  async updateCartItem(
+    userId: string,
+    itemIdOrClothingId: string,
+    input: { selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean; quantity?: number }
+  ): Promise<CartItemRecord[]> {
+    await this.ensureUser(userId);
+    const existing = await this.prisma.cartItem.findFirst({
+      where: {
+        userId,
+        OR: [{ id: itemIdOrClothingId }, { clothingItemId: itemIdOrClothingId }],
+      },
+      include: { clothingItem: true },
+    });
+    if (!existing) {
+      throw new AppError(404, 'CART_ITEM_NOT_FOUND', 'Cart item not found.');
+    }
+
+    if (input.isEquippedOnMannequin === true) {
+      await this.unequipCategoryConflict(userId, existing.clothingItem.category, existing.clothingItemId);
+    }
+
+    await this.prisma.cartItem.update({
+      where: { id: existing.id },
+      data: {
+        selectedSize: input.selectedSize,
+        isEquippedOnMannequin: input.isEquippedOnMannequin,
+        quantity: input.quantity ? Math.max(1, input.quantity) : undefined,
+      },
+    });
+    return this.listCart(userId);
+  }
+
+  async removeCartItem(userId: string, itemIdOrClothingId: string): Promise<CartItemRecord[]> {
+    await this.ensureUser(userId);
+    const existing = await this.prisma.cartItem.findFirst({
+      where: {
+        userId,
+        OR: [{ id: itemIdOrClothingId }, { clothingItemId: itemIdOrClothingId }],
+      },
+    });
+    if (!existing) {
+      throw new AppError(404, 'CART_ITEM_NOT_FOUND', 'Cart item not found.');
+    }
+    await this.prisma.cartItem.delete({ where: { id: existing.id } });
+    return this.listCart(userId);
+  }
+
+  async clearCart(userId: string): Promise<CartItemRecord[]> {
+    await this.ensureUser(userId);
+    await this.prisma.cartItem.deleteMany({ where: { userId } });
+    return [];
+  }
+}
+
+class MemoryDataStoreAdapter extends MemoryStore implements DataStore {
+  mode: 'memory' = 'memory';
+}
+
+let activeStore: DataStore | null = null;
+
+export async function initDataStore(): Promise<DataStore> {
+  if (activeStore) return activeStore;
+
+  if (!env.useMockDb && env.databaseUrl) {
+    try {
+      const prismaStore = new PrismaDataStore();
+      await getPrismaClient().$queryRaw`SELECT 1`;
+      console.log('[EraFit DB] Connected to PostgreSQL via Prisma.');
+      activeStore = prismaStore;
+      return activeStore;
+    } catch (err) {
+      console.warn(
+        '[EraFit DB] PostgreSQL unavailable, falling back to Phase 1 JSON-backed MemoryStore:',
+        (err as Error).message
+      );
+    }
+  } else {
+    console.log('[EraFit DB] Running in Phase 1 zero-setup MemoryStore mode (USE_MOCK_DB=true).');
+  }
+
+  activeStore = new MemoryDataStoreAdapter();
+  return activeStore;
+}
+
+export async function getDataStore(): Promise<DataStore> {
+  return initDataStore();
+}
