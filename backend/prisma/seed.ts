@@ -1,3 +1,4 @@
+import '../src/config/env';
 import { PrismaClient } from '@prisma/client';
 import { SEED_ERAS, SEED_ITEMS } from '../src/data/seedData';
 
@@ -6,8 +7,9 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Seeding EraFit database...');
 
+  const eraIdBySlug = new Map<string, string>();
   for (const era of SEED_ERAS) {
-    await prisma.era.upsert({
+    const savedEra = await prisma.era.upsert({
       where: { slug: era.slug },
       update: {
         name: era.name,
@@ -21,68 +23,58 @@ async function main() {
       },
       create: era,
     });
+    eraIdBySlug.set(era.slug, savedEra.id);
   }
 
-  for (const item of SEED_ITEMS) {
-    await prisma.clothingItem.upsert({
-      where: { id: item.id },
-      update: {
-        eraId: item.eraId,
-        name: item.name,
-        category: item.category,
-        gender: item.gender,
-        occasions: item.occasions,
-        description: item.description,
-        fabric: item.fabric,
-        colorHex: item.colorHex,
-        secondaryColorHex: item.secondaryColorHex,
-        styleVariant: item.styleVariant,
-        imageUrl: item.imageUrl,
-      },
-      create: {
-        id: item.id,
-        eraId: item.eraId,
-        name: item.name,
-        category: item.category,
-        gender: item.gender,
-        occasions: item.occasions,
-        description: item.description,
-        fabric: item.fabric,
-        colorHex: item.colorHex,
-        secondaryColorHex: item.secondaryColorHex,
-        styleVariant: item.styleVariant,
-        imageUrl: item.imageUrl,
-      },
-    });
+  // Batch-insert clothing items mapped to the persisted Era IDs
+  await prisma.clothingItem.createMany({
+    data: SEED_ITEMS.map((item) => ({
+      id: item.id,
+      eraId: (item.eraSlug && eraIdBySlug.get(item.eraSlug)) || item.eraId,
+      name: item.name,
+      category: item.category,
+      gender: item.gender,
+      occasions: item.occasions,
+      description: item.description,
+      fabric: item.fabric,
+      colorHex: item.colorHex,
+      secondaryColorHex: item.secondaryColorHex,
+      styleVariant: item.styleVariant,
+      imageUrl: item.imageUrl,
+    })),
+    skipDuplicates: true,
+  });
 
-    for (const offer of item.offers) {
-      await prisma.productOffer.upsert({
-        where: { id: offer.id },
-        update: {
-          clothingItemId: offer.clothingItemId,
-          platform: offer.platform,
-          priceInr: offer.priceInr,
-          mrpInr: offer.mrpInr,
-          availableSizes: offer.availableSizes,
-          affiliateUrl: offer.affiliateUrl,
-          inStock: offer.inStock,
-          deliveryEstimate: offer.deliveryEstimate,
-        },
-        create: offer,
-      });
-    }
-  }
+  const allOffers = SEED_ITEMS.flatMap((item) =>
+    item.offers.map((offer) => ({
+      id: offer.id,
+      clothingItemId: offer.clothingItemId,
+      platform: offer.platform,
+      priceInr: offer.priceInr,
+      mrpInr: offer.mrpInr,
+      availableSizes: offer.availableSizes,
+      affiliateUrl: offer.affiliateUrl,
+      inStock: offer.inStock,
+      deliveryEstimate: offer.deliveryEstimate,
+    }))
+  );
+
+  await prisma.productOffer.createMany({
+    data: allOffers,
+    skipDuplicates: true,
+  });
 
   // Seed default demo user with 2 starter mannequin profiles
   const demoUser = await prisma.user.upsert({
     where: { email: 'demo@erafit.in' },
-    update: {},
+    update: { onboardingCompleted: true },
     create: {
       id: 'user-demo',
       email: 'demo@erafit.in',
       name: 'Aarav Sharma',
       gender: 'Male',
       authProvider: 'google_mock',
+      onboardingCompleted: true,
     },
   });
 
@@ -116,10 +108,13 @@ async function main() {
           isDefault: false,
         },
       ],
+      skipDuplicates: true,
     });
   }
 
-  console.log(`Seeded ${SEED_ERAS.length} eras and ${SEED_ITEMS.length} clothing items.`);
+  console.log(
+    `Seeded ${SEED_ERAS.length} eras, ${SEED_ITEMS.length} clothing items, and ${allOffers.length} INR offers.`
+  );
 }
 
 main()

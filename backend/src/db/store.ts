@@ -21,6 +21,17 @@ export interface DataStore {
   ensureUser(userId: string): Promise<UserRecord>;
   findUserByEmail(email: string): Promise<UserRecord | null>;
   findUserById(userId: string): Promise<UserRecord | null>;
+  syncGoogleUser(input: {
+    email: string;
+    name?: string;
+    avatarUrl?: string | null;
+    mergeFromUserId?: string;
+  }): Promise<{
+    user: UserRecord;
+    profiles: MannequinProfileRecord[];
+    cart: CartItemRecord[];
+    needsOnboarding: boolean;
+  }>;
   createUserWithDefaultProfile(input: {
     email: string;
     name: string;
@@ -70,15 +81,16 @@ class PrismaDataStore implements DataStore {
     id: string;
     email: string;
     name: string;
-    gender: string;
+    gender: string | null;
     avatarUrl: string | null;
     authProvider: string;
+    onboardingCompleted: boolean;
     createdAt: Date;
     updatedAt: Date;
   }): UserRecord {
     return {
       ...u,
-      gender: u.gender as Gender,
+      gender: (u.gender as Gender | null) ?? null,
       createdAt: u.createdAt.toISOString(),
       updatedAt: u.updatedAt.toISOString(),
     };
@@ -108,6 +120,46 @@ class PrismaDataStore implements DataStore {
     const existing = await this.prisma.user.findUnique({ where: { id: userId } });
     if (existing) return this.mapUser(existing);
 
+    if (userId === 'user-demo') {
+      const created = await this.prisma.user.upsert({
+        where: { email: 'demo@erafit.in' },
+        update: {},
+        create: {
+          id: 'user-demo',
+          email: 'demo@erafit.in',
+          name: 'Aarav Sharma',
+          gender: 'Male',
+          authProvider: 'google_mock',
+          onboardingCompleted: true,
+          mannequinProfiles: {
+            create: [
+              {
+                id: 'profile-demo-1',
+                profileName: 'Everyday Campus Fit',
+                heightCm: 175,
+                chestCm: 98,
+                waistCm: 82,
+                hipsCm: 96,
+                shouldersCm: 46,
+                isDefault: true,
+              },
+              {
+                id: 'profile-demo-2',
+                profileName: 'Festive & Ethnic Layering',
+                heightCm: 176,
+                chestCm: 102,
+                waistCm: 85,
+                hipsCm: 98,
+                shouldersCm: 47.5,
+                isDefault: false,
+              },
+            ],
+          },
+        },
+      });
+      return this.mapUser(created);
+    }
+
     if (userId.startsWith('guest-')) {
       const defaults = getDefaultMeasurementsForGender('Other');
       const created = await this.prisma.user.create({
@@ -117,6 +169,7 @@ class PrismaDataStore implements DataStore {
           name: 'Guest Stylist',
           gender: 'Other',
           authProvider: 'guest',
+          onboardingCompleted: true,
           mannequinProfiles: {
             create: {
               profileName: 'Default Studio Fit',
@@ -144,6 +197,88 @@ class PrismaDataStore implements DataStore {
     return user ? this.mapUser(user) : null;
   }
 
+  private async mergeGuestCart(targetUserId: string, mergeFromUserId?: string) {
+    if (!mergeFromUserId || !mergeFromUserId.startsWith('guest-') || mergeFromUserId === targetUserId) {
+      return;
+    }
+    const guestItems = await this.prisma.cartItem.findMany({
+      where: { userId: mergeFromUserId },
+    });
+    for (const gi of guestItems) {
+      await this.prisma.cartItem.upsert({
+        where: {
+          userId_clothingItemId: {
+            userId: targetUserId,
+            clothingItemId: gi.clothingItemId,
+          },
+        },
+        update: {},
+        create: {
+          userId: targetUserId,
+          clothingItemId: gi.clothingItemId,
+          selectedSize: gi.selectedSize,
+          isEquippedOnMannequin: gi.isEquippedOnMannequin,
+          quantity: gi.quantity,
+        },
+      });
+    }
+  }
+
+  async syncGoogleUser(input: {
+    email: string;
+    name?: string;
+    avatarUrl?: string | null;
+    mergeFromUserId?: string;
+  }): Promise<{
+    user: UserRecord;
+    profiles: MannequinProfileRecord[];
+    cart: CartItemRecord[];
+    needsOnboarding: boolean;
+  }> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    let existing = await this.prisma.user.findUnique({ where: { email: normalizedEmail } });
+
+    if (!existing) {
+      const defaults = getDefaultMeasurementsForGender('Other');
+      existing = await this.prisma.user.create({
+        data: {
+          email: normalizedEmail,
+          name: (input.name || '').trim(),
+          gender: null,
+          avatarUrl: input.avatarUrl ?? null,
+          authProvider: 'google',
+          onboardingCompleted: false,
+          mannequinProfiles: {
+            create: {
+              profileName: 'Default Studio Fit',
+              ...defaults,
+              isDefault: true,
+            },
+          },
+        },
+      });
+    } else if (
+      (input.avatarUrl && !existing.avatarUrl) ||
+      (input.name && !existing.name.trim())
+    ) {
+      existing = await this.prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          avatarUrl: existing.avatarUrl || input.avatarUrl || undefined,
+          name: existing.name.trim() ? existing.name : (input.name || '').trim(),
+        },
+      });
+    }
+
+    await this.mergeGuestCart(existing.id, input.mergeFromUserId);
+
+    const user = this.mapUser(existing);
+    const profiles = await this.listProfiles(user.id);
+    const cart = await this.listCart(user.id);
+    const needsOnboarding = !user.onboardingCompleted || !user.gender || !user.name.trim();
+    return { user, profiles, cart, needsOnboarding };
+  }
+
   async createUserWithDefaultProfile(input: {
     email: string;
     name: string;
@@ -151,18 +286,53 @@ class PrismaDataStore implements DataStore {
     mergeFromUserId?: string;
   }): Promise<{ user: UserRecord; profiles: MannequinProfileRecord[] }> {
     const normalizedEmail = input.email.trim().toLowerCase();
-    const existing = await this.findUserByEmail(normalizedEmail);
+    const existing = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      include: { mannequinProfiles: true },
+    });
+    const defaults = getDefaultMeasurementsForGender(input.gender);
+
     if (existing) {
-      return { user: existing, profiles: await this.listProfiles(existing.id) };
+      const wasIncomplete = !existing.onboardingCompleted;
+      const updated = await this.prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          name: input.name.trim(),
+          gender: input.gender,
+          onboardingCompleted: true,
+        },
+      });
+
+      if (existing.mannequinProfiles.length === 0) {
+        await this.prisma.mannequinProfile.create({
+          data: {
+            userId: updated.id,
+            profileName: `${input.name.trim().split(' ')[0]}'s Fit`,
+            ...defaults,
+            isDefault: true,
+          },
+        });
+      } else if (wasIncomplete && existing.mannequinProfiles.length === 1) {
+        await this.prisma.mannequinProfile.update({
+          where: { id: existing.mannequinProfiles[0].id },
+          data: {
+            profileName: `${input.name.trim().split(' ')[0]}'s Fit`,
+            ...defaults,
+          },
+        });
+      }
+
+      await this.mergeGuestCart(updated.id, input.mergeFromUserId);
+      return { user: this.mapUser(updated), profiles: await this.listProfiles(updated.id) };
     }
 
-    const defaults = getDefaultMeasurementsForGender(input.gender);
     const created = await this.prisma.user.create({
       data: {
         email: normalizedEmail,
         name: input.name.trim(),
         gender: input.gender,
-        authProvider: 'google_mock',
+        authProvider: 'google',
+        onboardingCompleted: true,
         mannequinProfiles: {
           create: {
             profileName: `${input.name.trim().split(' ')[0]}'s Fit`,
@@ -174,29 +344,7 @@ class PrismaDataStore implements DataStore {
       include: { mannequinProfiles: true },
     });
 
-    if (input.mergeFromUserId && input.mergeFromUserId.startsWith('guest-')) {
-      const guestItems = await this.prisma.cartItem.findMany({
-        where: { userId: input.mergeFromUserId },
-      });
-      for (const gi of guestItems) {
-        await this.prisma.cartItem.upsert({
-          where: {
-            userId_clothingItemId: {
-              userId: created.id,
-              clothingItemId: gi.clothingItemId,
-            },
-          },
-          update: {},
-          create: {
-            userId: created.id,
-            clothingItemId: gi.clothingItemId,
-            selectedSize: gi.selectedSize,
-            isEquippedOnMannequin: gi.isEquippedOnMannequin,
-            quantity: gi.quantity,
-          },
-        });
-      }
-    }
+    await this.mergeGuestCart(created.id, input.mergeFromUserId);
 
     return {
       user: this.mapUser(created),
@@ -266,37 +414,48 @@ class PrismaDataStore implements DataStore {
       })),
     }));
 
-    return mapped.filter((item) => {
-      if (filters.era && filters.era !== 'all' && item.era.slug !== filters.era.toLowerCase()) {
-        return false;
-      }
-      if (filters.gender && filters.gender !== 'All') {
-        const g = filters.gender.toLowerCase();
-        if (item.gender.toLowerCase() !== g && item.gender !== 'Unisex') return false;
-      }
-      if (
-        filters.category &&
-        filters.category !== 'All' &&
-        item.category.toLowerCase() !== filters.category.toLowerCase()
-      ) {
-        return false;
-      }
-      if (filters.occasion && filters.occasion !== 'All') {
-        const occ = filters.occasion.toLowerCase();
-        if (!item.occasions.some((tag) => tag.toLowerCase().includes(occ))) return false;
-      }
-      if (filters.search && filters.search.trim()) {
-        const q = filters.search.trim().toLowerCase();
+    const categoryOrder: Record<ClothingCategory, number> = {
+      Hat: 1,
+      Top: 2,
+      Outerwear: 3,
+      Bottom: 4,
+      Socks: 5,
+      Shoes: 6,
+    };
+
+    return mapped
+      .filter((item) => {
+        if (filters.era && filters.era !== 'all' && item.era.slug !== filters.era.toLowerCase()) {
+          return false;
+        }
+        if (filters.gender && filters.gender !== 'All') {
+          const g = filters.gender.toLowerCase();
+          if (item.gender.toLowerCase() !== g && item.gender !== 'Unisex') return false;
+        }
         if (
-          !item.name.toLowerCase().includes(q) &&
-          !item.description.toLowerCase().includes(q) &&
-          !item.fabric.toLowerCase().includes(q)
+          filters.category &&
+          filters.category !== 'All' &&
+          item.category.toLowerCase() !== filters.category.toLowerCase()
         ) {
           return false;
         }
-      }
-      return true;
-    });
+        if (filters.occasion && filters.occasion !== 'All') {
+          const occ = filters.occasion.toLowerCase();
+          if (!item.occasions.some((tag) => tag.toLowerCase().includes(occ))) return false;
+        }
+        if (filters.search && filters.search.trim()) {
+          const q = filters.search.trim().toLowerCase();
+          if (
+            !item.name.toLowerCase().includes(q) &&
+            !item.description.toLowerCase().includes(q) &&
+            !item.fabric.toLowerCase().includes(q)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      })
+      .sort((a, b) => categoryOrder[a.category] - categoryOrder[b.category]);
   }
 
   async listProfiles(userId: string): Promise<MannequinProfileRecord[]> {

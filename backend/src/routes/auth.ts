@@ -5,6 +5,13 @@ import { getUserId } from '../middleware/auth';
 
 const router = Router();
 
+const googleSyncSchema = z.object({
+  email: z.string().email('Valid email is required'),
+  name: z.string().optional(),
+  avatarUrl: z.string().url().nullable().optional(),
+  mergeFromUserId: z.string().optional(),
+});
+
 const googleMockSchema = z.object({
   email: z.string().email('Please enter a valid Gmail address'),
 });
@@ -14,6 +21,17 @@ const onboardingSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(80),
   gender: z.enum(['Male', 'Female', 'Other']),
   mergeFromUserId: z.string().optional(),
+});
+
+router.post('/google-sync', async (req, res, next) => {
+  try {
+    const payload = googleSyncSchema.parse(req.body);
+    const store = await getDataStore();
+    const result = await store.syncGoogleUser(payload);
+    return res.json(result);
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post('/google-mock', async (req, res, next) => {
@@ -32,7 +50,7 @@ router.post('/google-mock', async (req, res, next) => {
     const profiles = await store.listProfiles(existing.id);
     const cart = await store.listCart(existing.id);
     return res.json({
-      needsOnboarding: false,
+      needsOnboarding: !existing.onboardingCompleted || !existing.gender,
       user: existing,
       profiles,
       cart,
@@ -48,7 +66,7 @@ router.post('/onboarding', async (req, res, next) => {
     const store = await getDataStore();
     const { user, profiles } = await store.createUserWithDefaultProfile(payload);
     const cart = await store.listCart(user.id);
-    return res.status(201).json({
+    return res.status(200).json({
       user,
       profiles,
       cart,

@@ -16,9 +16,10 @@ export interface UserRecord {
   id: string;
   email: string;
   name: string;
-  gender: Gender;
+  gender: Gender | null;
   avatarUrl: string | null;
   authProvider: string;
+  onboardingCompleted: boolean;
   createdAt: string;
   updatedAt: string;
 }

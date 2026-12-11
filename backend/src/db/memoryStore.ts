@@ -82,6 +82,7 @@ export class MemoryStore {
           gender: 'Male',
           avatarUrl: null,
           authProvider: 'google_mock',
+          onboardingCompleted: true,
           createdAt: now,
           updatedAt: now,
         },
@@ -146,6 +147,7 @@ export class MemoryStore {
         gender: 'Other',
         avatarUrl: null,
         authProvider: 'guest',
+        onboardingCompleted: true,
         createdAt: now,
         updatedAt: now,
       };
@@ -176,6 +178,80 @@ export class MemoryStore {
     return this.state.users.find((u) => u.id === userId) || null;
   }
 
+  private mergeGuestCart(targetUserId: string, mergeFromUserId?: string) {
+    if (!mergeFromUserId || !mergeFromUserId.startsWith('guest-') || mergeFromUserId === targetUserId) {
+      return;
+    }
+    const now = new Date().toISOString();
+    const guestItems = this.state.cartItems.filter((c) => c.userId === mergeFromUserId);
+    for (const item of guestItems) {
+      const exists = this.state.cartItems.some(
+        (c) => c.userId === targetUserId && c.clothingItemId === item.clothingItemId
+      );
+      if (!exists) {
+        this.state.cartItems.push({
+          ...item,
+          id: `cart-${crypto.randomUUID().slice(0, 10)}`,
+          userId: targetUserId,
+          updatedAt: now,
+        });
+      }
+    }
+  }
+
+  async syncGoogleUser(input: {
+    email: string;
+    name?: string;
+    avatarUrl?: string | null;
+    mergeFromUserId?: string;
+  }): Promise<{
+    user: UserRecord;
+    profiles: MannequinProfileRecord[];
+    cart: CartItemRecord[];
+    needsOnboarding: boolean;
+  }> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const now = new Date().toISOString();
+    let user = await this.findUserByEmail(normalizedEmail);
+
+    if (!user) {
+      const defaults = getDefaultMeasurementsForGender('Other');
+      user = {
+        id: `user-${crypto.randomUUID().slice(0, 10)}`,
+        email: normalizedEmail,
+        name: (input.name || '').trim(),
+        gender: null,
+        avatarUrl: input.avatarUrl ?? null,
+        authProvider: 'google',
+        onboardingCompleted: false,
+        createdAt: now,
+        updatedAt: now,
+      };
+      this.state.users.push(user);
+      this.state.profiles.push({
+        id: `profile-${crypto.randomUUID().slice(0, 10)}`,
+        userId: user.id,
+        profileName: 'Default Studio Fit',
+        ...defaults,
+        isDefault: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    } else {
+      if (input.avatarUrl && !user.avatarUrl) user.avatarUrl = input.avatarUrl;
+      if (input.name && !user.name.trim()) user.name = input.name.trim();
+      user.updatedAt = now;
+    }
+
+    this.mergeGuestCart(user.id, input.mergeFromUserId);
+    this.persistState();
+
+    const profiles = await this.listProfiles(user.id);
+    const cart = await this.listCart(user.id);
+    const needsOnboarding = !user.onboardingCompleted || !user.gender || !user.name.trim();
+    return { user, profiles, cart, needsOnboarding };
+  }
+
   async createUserWithDefaultProfile(input: {
     email: string;
     name: string;
@@ -183,25 +259,56 @@ export class MemoryStore {
     mergeFromUserId?: string;
   }): Promise<{ user: UserRecord; profiles: MannequinProfileRecord[] }> {
     const normalizedEmail = input.email.trim().toLowerCase();
+    const now = new Date().toISOString();
     const existing = await this.findUserByEmail(normalizedEmail);
+    const defaults = getDefaultMeasurementsForGender(input.gender);
+
     if (existing) {
+      const wasIncomplete = !existing.onboardingCompleted;
+      existing.name = input.name.trim();
+      existing.gender = input.gender;
+      existing.onboardingCompleted = true;
+      existing.updatedAt = now;
+
+      const userProfiles = this.state.profiles.filter((p) => p.userId === existing.id);
+      if (userProfiles.length === 0) {
+        this.state.profiles.push({
+          id: `profile-${crypto.randomUUID().slice(0, 10)}`,
+          userId: existing.id,
+          profileName: `${existing.name.split(' ')[0]}'s Fit`,
+          ...defaults,
+          isDefault: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+      } else if (wasIncomplete && userProfiles.length === 1) {
+        userProfiles[0].profileName = `${existing.name.split(' ')[0]}'s Fit`;
+        userProfiles[0].heightCm = defaults.heightCm;
+        userProfiles[0].chestCm = defaults.chestCm;
+        userProfiles[0].waistCm = defaults.waistCm;
+        userProfiles[0].hipsCm = defaults.hipsCm;
+        userProfiles[0].shouldersCm = defaults.shouldersCm;
+        userProfiles[0].updatedAt = now;
+      }
+
+      this.mergeGuestCart(existing.id, input.mergeFromUserId);
+      this.persistState();
       const profiles = await this.listProfiles(existing.id);
       return { user: existing, profiles };
     }
 
-    const now = new Date().toISOString();
     const user: UserRecord = {
       id: `user-${crypto.randomUUID().slice(0, 10)}`,
       email: normalizedEmail,
       name: input.name.trim(),
       gender: input.gender,
       avatarUrl: null,
-      authProvider: 'google_mock',
+      authProvider: 'google',
+      onboardingCompleted: true,
       createdAt: now,
       updatedAt: now,
     };
 
-    const defaults = getDefaultMeasurementsForGender(input.gender);
     const defaultProfile: MannequinProfileRecord = {
       id: `profile-${crypto.randomUUID().slice(0, 10)}`,
       userId: user.id,
@@ -214,19 +321,7 @@ export class MemoryStore {
 
     this.state.users.push(user);
     this.state.profiles.push(defaultProfile);
-
-    // Carry over guest cart items if provided
-    if (input.mergeFromUserId && input.mergeFromUserId.startsWith('guest-')) {
-      const guestItems = this.state.cartItems.filter((c) => c.userId === input.mergeFromUserId);
-      for (const item of guestItems) {
-        this.state.cartItems.push({
-          ...item,
-          id: `cart-${crypto.randomUUID().slice(0, 10)}`,
-          userId: user.id,
-          updatedAt: now,
-        });
-      }
-    }
+    this.mergeGuestCart(user.id, input.mergeFromUserId);
 
     this.persistState();
     return { user, profiles: [defaultProfile] };

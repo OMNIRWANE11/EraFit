@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Box, History, ShoppingBag, Sparkles, UserCircle2 } from 'lucide-react';
+import { signOut } from 'next-auth/react';
+import { Box, History, LogIn, LogOut, ShoppingBag, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -17,8 +18,21 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, cart, profiles, activeProfileId, setAuthModalOpen } = useEraFitStore();
+  const {
+    isAuthenticated,
+    user,
+    cart,
+    profiles,
+    activeProfileId,
+    setAuthModalOpen,
+    resetOnSignOut,
+  } = useEraFitStore();
   const activeProfile = profiles.find((p) => p.id === activeProfileId);
+
+  async function handleSignOut() {
+    await signOut({ redirect: false });
+    await resetOnSignOut();
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
@@ -30,7 +44,7 @@ export function Navbar() {
           <div className="leading-none">
             <span className="text-lg font-extrabold tracking-tight text-foreground">EraFit</span>
             <p className="hidden text-[11px] font-medium text-muted-foreground sm:block">
-              Generational Styling & 3D Fit
+              Generational Styling &amp; 3D Fit
             </p>
           </div>
         </Link>
@@ -76,18 +90,56 @@ export function Navbar() {
               <span>Fit: {activeProfile.profileName}</span>
             </Link>
           )}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-1.5 rounded-xl"
-            onClick={() => setAuthModalOpen(true)}
-          >
-            <UserCircle2 className="h-4 w-4 text-primary" />
-            <span className="max-w-[110px] truncate">
-              {user ? user.name.split(' ')[0] : 'Sign In'}
-            </span>
-          </Button>
+
+          {isAuthenticated && user ? (
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-2 rounded-xl"
+                onClick={() => setAuthModalOpen(true)}
+              >
+                {user.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    className="h-5 w-5 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                    {(user.name || user.email).charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span className="max-w-[100px] truncate">
+                  {(user.name || user.email).split(' ')[0]}
+                </span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 rounded-xl text-muted-foreground hover:text-destructive"
+                title="Sign Out"
+                onClick={() => void handleSignOut()}
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </Button>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              className="gap-1.5 rounded-xl"
+              onClick={() => setAuthModalOpen(true)}
+            >
+              <LogIn className="h-4 w-4" />
+              <span>Sign In</span>
+            </Button>
+          )}
         </div>
       </div>
     </header>

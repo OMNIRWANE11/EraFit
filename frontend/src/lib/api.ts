@@ -58,6 +58,22 @@ export const api = {
   getMe: () =>
     request<{ user: User; profiles: MannequinProfile[] }>('/auth/me'),
 
+  googleSync: (payload: {
+    email: string;
+    name?: string;
+    avatarUrl?: string | null;
+    mergeFromUserId?: string;
+  }) =>
+    request<{
+      user: User;
+      profiles: MannequinProfile[];
+      cart: CartItem[];
+      needsOnboarding: boolean;
+    }>('/auth/google-sync', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   googleMockLogin: (email: string) =>
     request<
       | { needsOnboarding: true; email: string }

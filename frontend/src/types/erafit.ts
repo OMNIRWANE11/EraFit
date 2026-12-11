@@ -16,9 +16,10 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  gender: Gender;
+  gender: Gender | null;
   avatarUrl: string | null;
   authProvider: string;
+  onboardingCompleted?: boolean;
 }
 
 export interface MannequinMeasurements {

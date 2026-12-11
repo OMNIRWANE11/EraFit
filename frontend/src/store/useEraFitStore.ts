@@ -11,7 +11,7 @@ import {
   User,
 } from '@/types/erafit';
 
-const USER_STORAGE_KEY = 'erafit_user_id';
+const GUEST_STORAGE_KEY = 'erafit_guest_id';
 
 const DEFAULT_MEASUREMENTS: MannequinMeasurements = {
   heightCm: 175,
@@ -28,50 +28,14 @@ export interface ToastNotice {
   variant?: 'default' | 'error';
 }
 
-interface EraFitState {
-  initialized: boolean;
-  loading: boolean;
-  user: User | null;
-  profiles: MannequinProfile[];
-  maxProfiles: number;
-  activeProfileId: string | null;
-  draftMeasurements: MannequinMeasurements;
-  cart: CartItem[];
-  authModalOpen: boolean;
-  toasts: ToastNotice[];
-
-  setAuthModalOpen: (open: boolean) => void;
-  pushToast: (toast: Omit<ToastNotice, 'id'>) => void;
-  dismissToast: (id: string) => void;
-
-  bootstrap: () => Promise<void>;
-  googleMockSignIn: (
-    email: string
-  ) => Promise<{ needsOnboarding: boolean; email?: string }>;
-  completeOnboarding: (payload: {
-    email: string;
-    name: string;
-    gender: Gender;
-  }) => Promise<void>;
-  switchToDemoUser: () => Promise<void>;
-
-  selectProfile: (profileId: string) => void;
-  setDraftMeasurements: (partial: Partial<MannequinMeasurements>) => void;
-  createProfile: (profileName: string, measurements: MannequinMeasurements) => Promise<boolean>;
-  updateActiveProfile: (
-    profileId: string,
-    payload: Partial<MannequinMeasurements & { profileName: string; isDefault: boolean }>
-  ) => Promise<boolean>;
-  deleteProfile: (profileId: string) => Promise<void>;
-
-  addToCart: (clothingItemId: string, selectedSize?: ClothingSize) => Promise<void>;
-  acquireStyle: (clothingItemIds: string[]) => Promise<void>;
-  updateCartItem: (
-    itemId: string,
-    payload: { selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean; quantity?: number }
-  ) => Promise<void>;
-  removeCartItem: (itemId: string) => Promise<void>;
-  clearCart: () => Promise<void>;
+function getOrCreateGuestId(): string {
+  if (typeof window === 'undefined') return 'guest-default';
+  let gid = window.localStorage.getItem(GUEST_STORAGE_KEY);
+  if (!gid || !gid.startsWith('guest-')) {
+    gid = `guest-${Math.random().toString(36).slice(2, 11)}`;
+    window.localStorage.setItem(GUEST_STORAGE_KEY, gid);
+  }
+  return gid;
 }
 
 function pickInitialMeasurements(
@@ -97,9 +61,63 @@ function pickInitialMeasurements(
   };
 }
 
+interface EraFitState {
+  initialized: boolean;
+  loading: boolean;
+  isAuthenticated: boolean;
+  needsOnboarding: boolean;
+  syncedEmail: string | null;
+  user: User | null;
+  profiles: MannequinProfile[];
+  maxProfiles: number;
+  activeProfileId: string | null;
+  draftMeasurements: MannequinMeasurements;
+  cart: CartItem[];
+  authModalOpen: boolean;
+  toasts: ToastNotice[];
+
+  setAuthModalOpen: (open: boolean) => void;
+  pushToast: (toast: Omit<ToastNotice, 'id'>) => void;
+  dismissToast: (id: string) => void;
+
+  bootstrapGuest: () => Promise<void>;
+  syncGoogleSession: (payload: {
+    email: string;
+    name?: string;
+    image?: string | null;
+  }) => Promise<void>;
+  completeOnboarding: (payload: {
+    email: string;
+    name: string;
+    gender: Gender;
+  }) => Promise<void>;
+  resetOnSignOut: () => Promise<void>;
+
+  selectProfile: (profileId: string) => void;
+  setDraftMeasurements: (partial: Partial<MannequinMeasurements>) => void;
+  createProfile: (profileName: string, measurements: MannequinMeasurements) => Promise<boolean>;
+  updateActiveProfile: (
+    profileId: string,
+    payload: Partial<MannequinMeasurements & { profileName: string; isDefault: boolean }>
+  ) => Promise<boolean>;
+  deleteProfile: (profileId: string) => Promise<void>;
+
+  addToCart: (clothingItemId: string, selectedSize?: ClothingSize) => Promise<void>;
+  acquireStyle: (clothingItemIds: string[]) => Promise<void>;
+  updateCartItem: (
+    itemId: string,
+    payload: { selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean; quantity?: number }
+  ) => Promise<void>;
+  removeCartItem: (itemId: string) => Promise<void>;
+  clearCart: () => Promise<void>;
+}
+
 export const useEraFitStore = create<EraFitState>((set, get) => ({
   initialized: false,
   loading: false,
+  isAuthenticated: false,
+  needsOnboarding: false,
+  syncedEmail: null,
   user: null,
   profiles: [],
   maxProfiles: 5,
@@ -122,33 +140,24 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
   dismissToast: (id) =>
     set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
 
-  bootstrap: async () => {
-    if (get().initialized || get().loading) return;
+  bootstrapGuest: async () => {
+    const state = get();
+    if ((state.initialized && !state.isAuthenticated) || state.loading) return;
     set({ loading: true });
 
     try {
-      const savedId =
-        typeof window !== 'undefined' ? window.localStorage.getItem(USER_STORAGE_KEY) : null;
-      const targetUserId = savedId || 'user-demo';
-      setApiUserId(targetUserId);
+      const guestId = getOrCreateGuestId();
+      setApiUserId(guestId);
 
-      let me;
-      try {
-        me = await api.getMe();
-      } catch {
-        setApiUserId('user-demo');
-        if (typeof window !== 'undefined') {
-          window.localStorage.setItem(USER_STORAGE_KEY, 'user-demo');
-        }
-        me = await api.getMe();
-      }
-
-      const cartRes = await api.listCart();
+      const [me, cartRes] = await Promise.all([api.getMe(), api.listCart()]);
       const { activeProfileId, measurements } = pickInitialMeasurements(me.profiles, null);
 
       set({
         initialized: true,
         loading: false,
+        isAuthenticated: false,
+        needsOnboarding: false,
+        syncedEmail: null,
         user: me.user,
         profiles: me.profiles,
         activeProfileId,
@@ -157,52 +166,73 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
       });
     } catch (err) {
       set({ initialized: true, loading: false });
-      console.error('Failed to bootstrap EraFit store:', err);
+      console.error('Failed to bootstrap guest session:', err);
     }
   },
 
-  googleMockSignIn: async (email) => {
-    const res = await api.googleMockLogin(email);
-    if (res.needsOnboarding) {
-      return { needsOnboarding: true, email: res.email };
+  syncGoogleSession: async ({ email, name, image }) => {
+    const normalized = email.trim().toLowerCase();
+    const state = get();
+    if (state.isAuthenticated && state.syncedEmail === normalized && state.initialized) {
+      return;
     }
 
-    setApiUserId(res.user.id);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(USER_STORAGE_KEY, res.user.id);
+    set({ loading: true });
+    try {
+      const guestId =
+        typeof window !== 'undefined' ? window.localStorage.getItem(GUEST_STORAGE_KEY) || undefined : undefined;
+      const res = await api.googleSync({
+        email: normalized,
+        name,
+        avatarUrl: image ?? null,
+        mergeFromUserId: guestId,
+      });
+
+      setApiUserId(res.user.id);
+      const { activeProfileId, measurements } = pickInitialMeasurements(res.profiles, null);
+
+      set({
+        initialized: true,
+        loading: false,
+        isAuthenticated: true,
+        needsOnboarding: res.needsOnboarding,
+        syncedEmail: normalized,
+        user: res.user,
+        profiles: res.profiles,
+        activeProfileId,
+        draftMeasurements: measurements,
+        cart: res.cart,
+        authModalOpen: res.needsOnboarding ? true : state.authModalOpen,
+      });
+    } catch (err) {
+      set({ initialized: true, loading: false });
+      get().pushToast({
+        title: 'Sync error',
+        description:
+          err instanceof Error ? err.message : 'Could not sync Google account with backend.',
+        variant: 'error',
+      });
     }
-    const { activeProfileId, measurements } = pickInitialMeasurements(res.profiles, null);
-    set({
-      user: res.user,
-      profiles: res.profiles,
-      activeProfileId,
-      draftMeasurements: measurements,
-      cart: res.cart,
-      authModalOpen: false,
-    });
-    get().pushToast({
-      title: `Welcome back, ${res.user.name}`,
-      description: `Signed in via Google (${res.user.email})`,
-    });
-    return { needsOnboarding: false };
   },
 
   completeOnboarding: async ({ email, name, gender }) => {
-    const currentUserId = get().user?.id;
+    const guestId =
+      typeof window !== 'undefined' ? window.localStorage.getItem(GUEST_STORAGE_KEY) || undefined : undefined;
     const res = await api.completeOnboarding({
       email,
       name,
       gender,
-      mergeFromUserId: currentUserId,
+      mergeFromUserId: guestId,
     });
 
     setApiUserId(res.user.id);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(USER_STORAGE_KEY, res.user.id);
-    }
-
     const { activeProfileId, measurements } = pickInitialMeasurements(res.profiles, null);
+
     set({
+      initialized: true,
+      isAuthenticated: true,
+      needsOnboarding: false,
+      syncedEmail: res.user.email.toLowerCase(),
       user: res.user,
       profiles: res.profiles,
       activeProfileId,
@@ -211,30 +241,21 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
       authModalOpen: false,
     });
     get().pushToast({
-      title: `Account created for ${res.user.name}`,
-      description: `Initialized your ${gender} starter mannequin profile.`,
+      title: `Welcome to EraFit, ${res.user.name}`,
+      description: `Saved your ${gender} profile and synced your studio.`,
     });
   },
 
-  switchToDemoUser: async () => {
-    setApiUserId('user-demo');
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(USER_STORAGE_KEY, 'user-demo');
-    }
-    const [me, cartRes] = await Promise.all([api.getMe(), api.listCart()]);
-    const { activeProfileId, measurements } = pickInitialMeasurements(me.profiles, null);
+  resetOnSignOut: async () => {
     set({
-      user: me.user,
-      profiles: me.profiles,
-      activeProfileId,
-      draftMeasurements: measurements,
-      cart: cartRes.items,
+      initialized: false,
+      isAuthenticated: false,
+      needsOnboarding: false,
+      syncedEmail: null,
       authModalOpen: false,
     });
-    get().pushToast({
-      title: 'Switched to Demo Account',
-      description: `${me.user.name} (${me.user.email})`,
-    });
+    await get().bootstrapGuest();
+    get().pushToast({ title: 'Signed out' });
   },
 
   selectProfile: (profileId) => {

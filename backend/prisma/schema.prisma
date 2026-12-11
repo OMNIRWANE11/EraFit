@@ -3,21 +3,23 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
-  id                String             @id @default(cuid())
-  email             String             @unique
-  name              String
-  gender            String             @default("Other")
-  avatarUrl         String?
-  authProvider      String             @default("google_mock")
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  mannequinProfiles MannequinProfile[]
-  cartItems         CartItem[]
+  id                  String             @id @default(cuid())
+  email               String             @unique
+  name                String
+  gender              String?
+  avatarUrl           String?
+  authProvider        String             @default("google")
+  onboardingCompleted Boolean            @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  mannequinProfiles   MannequinProfile[]
+  cartItems           CartItem[]
 }
 
 model MannequinProfile {

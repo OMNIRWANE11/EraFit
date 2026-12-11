@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Chrome, Sparkles, UserCheck } from 'lucide-react';
+import { signIn, signOut } from 'next-auth/react';
+import { Chrome, LogOut, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,55 +15,46 @@ import { Label } from '@/components/ui/label';
 import { useEraFitStore } from '@/store/useEraFitStore';
 import { Gender } from '@/types/erafit';
 
-const SAMPLE_GMAILS = ['priya.patel@gmail.com', 'rohan.verma@gmail.com', 'demo@erafit.in'];
-
 export function AuthModal() {
   const {
     authModalOpen,
     setAuthModalOpen,
+    isAuthenticated,
+    needsOnboarding,
     user,
-    googleMockSignIn,
     completeOnboarding,
-    switchToDemoUser,
+    resetOnSignOut,
   } = useEraFitStore();
 
-  const [step, setStep] = React.useState<'email' | 'onboarding'>('email');
-  const [email, setEmail] = React.useState('');
   const [name, setName] = React.useState('');
   const [gender, setGender] = React.useState<Gender>('Male');
   const [submitting, setSubmitting] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState('');
 
   React.useEffect(() => {
-    if (!authModalOpen) {
-      setStep('email');
-      setErrorMsg('');
+    if (user) {
+      setName(user.name || '');
+      if (user.gender === 'Male' || user.gender === 'Female' || user.gender === 'Other') {
+        setGender(user.gender);
+      }
     }
-  }, [authModalOpen]);
+    setErrorMsg('');
+  }, [user, authModalOpen, needsOnboarding]);
 
-  async function handleGoogleContinue(targetEmail?: string) {
-    const emailToUse = (targetEmail ?? email).trim();
-    if (!emailToUse || !emailToUse.includes('@')) {
-      setErrorMsg('Please enter a valid Gmail address.');
-      return;
-    }
+  async function handleGoogleLogin() {
     setSubmitting(true);
     setErrorMsg('');
     try {
-      const res = await googleMockSignIn(emailToUse);
-      if (res.needsOnboarding) {
-        setEmail(res.email || emailToUse);
-        setStep('onboarding');
-      }
+      await signIn('google', { callbackUrl: window.location.href });
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to sign in.');
-    } finally {
       setSubmitting(false);
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to start Google sign-in.');
     }
   }
 
   async function handleOnboardingSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!user?.email) return;
     if (name.trim().length < 2) {
       setErrorMsg('Please enter your full name (at least 2 characters).');
       return;
@@ -70,112 +62,49 @@ export function AuthModal() {
     setSubmitting(true);
     setErrorMsg('');
     try {
-      await completeOnboarding({ email, name: name.trim(), gender });
+      await completeOnboarding({
+        email: user.email,
+        name: name.trim(),
+        gender,
+      });
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not complete onboarding.');
+      setErrorMsg(err instanceof Error ? err.message : 'Could not save profile.');
     } finally {
       setSubmitting(false);
     }
   }
 
+  async function handleSignOut() {
+    setSubmitting(true);
+    try {
+      await signOut({ redirect: false });
+      await resetOnSignOut();
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const showOnboarding = isAuthenticated && needsOnboarding && user;
+
   return (
-    <Dialog open={authModalOpen} onOpenChange={setAuthModalOpen}>
-      {step === 'email' ? (
-        <div>
-          <DialogHeader>
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
-              <Sparkles className="h-3.5 w-3.5" />
-              EraFit Account & 3D Fit Sync
-            </div>
-            <DialogTitle>Sign in or create account</DialogTitle>
-            <DialogDescription>
-              Save up to 5 custom 3D mannequin measurement profiles and keep your outfit cart
-              synced across eras.
-            </DialogDescription>
-          </DialogHeader>
-
-          {user && (
-            <div className="mb-4 flex items-center justify-between rounded-xl border bg-muted/60 px-3.5 py-2.5 text-xs">
-              <div>
-                <p className="font-semibold text-foreground">
-                  Active: {user.name} ({user.gender})
-                </p>
-                <p className="text-muted-foreground">{user.email}</p>
-              </div>
-              {user.id !== 'user-demo' && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => switchToDemoUser()}
-                >
-                  Use Demo
-                </Button>
-              )}
-            </div>
-          )}
-
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="gmail-input">Google (Gmail) Address</Label>
-              <Input
-                id="gmail-input"
-                type="email"
-                placeholder="you@gmail.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleGoogleContinue();
-                  }
-                }}
-              />
-            </div>
-
-            {errorMsg && <p className="text-xs font-medium text-destructive">{errorMsg}</p>}
-
-            <Button
-              type="button"
-              className="w-full gap-2"
-              size="lg"
-              disabled={submitting}
-              onClick={() => handleGoogleContinue()}
-            >
-              <Chrome className="h-4 w-4" />
-              {submitting ? 'Verifying Google account...' : 'Continue with Google (Gmail)'}
-            </Button>
-
-            <div className="pt-2">
-              <p className="mb-2 text-xs font-medium text-muted-foreground">
-                Phase 1 quick-test accounts:
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {SAMPLE_GMAILS.map((sample) => (
-                  <button
-                    key={sample}
-                    type="button"
-                    onClick={() => handleGoogleContinue(sample)}
-                    className="rounded-lg border bg-secondary/60 px-2.5 py-1 text-xs font-medium text-secondary-foreground transition hover:bg-secondary"
-                  >
-                    {sample}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : (
+    <Dialog
+      open={authModalOpen}
+      onOpenChange={(open) => {
+        if (!open && showOnboarding) return;
+        setAuthModalOpen(open);
+      }}
+    >
+      {showOnboarding ? (
         <form onSubmit={handleOnboardingSubmit} className="space-y-4">
           <DialogHeader>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               <UserCheck className="h-3.5 w-3.5" />
-              New Gmail Detected
+              One-Time Profile Setup
             </div>
             <DialogTitle>Complete your EraFit profile</DialogTitle>
             <DialogDescription>
-              Tell us your name and preferred fit baseline for{' '}
-              <span className="font-medium text-foreground">{email}</span>.
+              Signed in as <span className="font-medium text-foreground">{user.email}</span>. Set
+              your display name and fit baseline to personalize your 3D mannequin.
             </DialogDescription>
           </DialogHeader>
 
@@ -191,7 +120,7 @@ export function AuthModal() {
           </div>
 
           <div className="space-y-2">
-            <Label>Gender (Sets starter mannequin & catalog default)</Label>
+            <Label>Gender (Sets starter 3D mannequin &amp; catalog default)</Label>
             <div className="grid grid-cols-3 gap-2">
               {(['Male', 'Female', 'Other'] as Gender[]).map((option) => {
                 const selected = gender === option;
@@ -219,16 +148,93 @@ export function AuthModal() {
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
-              onClick={() => setStep('email')}
+              disabled={submitting}
+              onClick={handleSignOut}
+              className="gap-1.5"
             >
-              Back
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
             </Button>
             <Button type="submit" className="flex-1" disabled={submitting}>
-              {submitting ? 'Creating profile...' : 'Save & Start Styling'}
+              {submitting ? 'Saving to PostgreSQL...' : 'Save & Continue'}
             </Button>
           </div>
         </form>
+      ) : (
+        <div>
+          <DialogHeader>
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+              <Sparkles className="h-3.5 w-3.5" />
+              EraFit Google Sign-In
+            </div>
+            <DialogTitle>
+              {isAuthenticated ? 'Your Connected Account' : 'Sign in with Google'}
+            </DialogTitle>
+            <DialogDescription>
+              Sync up to 5 custom 3D mannequin measurement profiles and keep your outfit cart
+              saved in PostgreSQL across sessions.
+            </DialogDescription>
+          </DialogHeader>
+
+          {isAuthenticated && user ? (
+            <div className="space-y-4">
+              <div className="flex items-center gap-3 rounded-xl border bg-muted/50 p-3.5">
+                {user.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    className="h-10 w-10 rounded-full border object-cover"
+                  />
+                ) : (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    {(user.name || user.email).charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-foreground">
+                    {user.name} {user.gender ? `(${user.gender})` : ''}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full gap-2"
+                disabled={submitting}
+                onClick={handleSignOut}
+              >
+                <LogOut className="h-4 w-4" />
+                {submitting ? 'Signing out...' : 'Sign Out'}
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <Button
+                type="button"
+                className="w-full gap-2"
+                size="lg"
+                disabled={submitting}
+                onClick={handleGoogleLogin}
+              >
+                <Chrome className="h-4 w-4" />
+                {submitting ? 'Redirecting to Google...' : 'Continue with Google'}
+              </Button>
+
+              <div className="flex items-start gap-2 rounded-xl border bg-muted/40 p-3 text-xs text-muted-foreground">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <p>
+                  Only verified Gmail accounts (<code className="font-mono">email_verified</code>)
+                  are accepted via Auth.js OAuth.
+                </p>
+              </div>
+
+              {errorMsg && <p className="text-xs font-medium text-destructive">{errorMsg}</p>}
+            </div>
+          )}
+        </div>
       )}
     </Dialog>
   );
