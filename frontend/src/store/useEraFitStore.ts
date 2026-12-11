@@ -8,6 +8,7 @@ import {
   Gender,
   MannequinMeasurements,
   MannequinProfile,
+  OutfitSummary,
   User,
 } from '@/types/erafit';
 
@@ -73,6 +74,7 @@ interface EraFitState {
   activeProfileId: string | null;
   draftMeasurements: MannequinMeasurements;
   cart: CartItem[];
+  outfitSummary: OutfitSummary | null;
   authModalOpen: boolean;
   toasts: ToastNotice[];
 
@@ -124,6 +126,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
   activeProfileId: null,
   draftMeasurements: { ...DEFAULT_MEASUREMENTS },
   cart: [],
+  outfitSummary: null,
   authModalOpen: false,
   toasts: [],
 
@@ -163,6 +166,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
         activeProfileId,
         draftMeasurements: measurements,
         cart: cartRes.items,
+        outfitSummary: cartRes.outfitSummary ?? null,
       });
     } catch (err) {
       set({ initialized: true, loading: false });
@@ -202,6 +206,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
         activeProfileId,
         draftMeasurements: measurements,
         cart: res.cart,
+        outfitSummary: null,
         authModalOpen: res.needsOnboarding ? true : state.authModalOpen,
       });
     } catch (err) {
@@ -355,7 +360,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
         selectedSize,
         isEquippedOnMannequin: true,
       });
-      set({ cart: res.items });
+      set({ cart: res.items, outfitSummary: res.outfitSummary ?? null });
       get().pushToast({
         title: 'Added to Outfit Cart',
         description: 'Equipped on your 3D mannequin and ready for price comparison.',
@@ -376,7 +381,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
           isEquippedOnMannequin: true,
         }))
       );
-      set({ cart: res.items });
+      set({ cart: res.items, outfitSummary: res.outfitSummary ?? null });
       get().pushToast({
         title: 'Entire Style Acquired!',
         description: `Added ${clothingItemIds.length} head-to-toe pieces to your Cart & 3D Studio.`,
@@ -390,7 +395,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
   updateCartItem: async (itemId, payload) => {
     try {
       const res = await api.updateCartItem(itemId, payload);
-      set({ cart: res.items });
+      set({ cart: res.items, outfitSummary: res.outfitSummary ?? null });
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Could not update cart item.';
       get().pushToast({ title: 'Update error', description: msg, variant: 'error' });
@@ -400,7 +405,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
   removeCartItem: async (itemId) => {
     try {
       const res = await api.removeCartItem(itemId);
-      set({ cart: res.items });
+      set({ cart: res.items, outfitSummary: res.outfitSummary ?? null });
       get().pushToast({ title: 'Removed from Cart' });
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Could not remove item.';
@@ -411,7 +416,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
   clearCart: async () => {
     try {
       const res = await api.clearCart();
-      set({ cart: res.items });
+      set({ cart: res.items, outfitSummary: res.outfitSummary ?? null });
       get().pushToast({ title: 'Cart cleared' });
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Could not clear cart.';

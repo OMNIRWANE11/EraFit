@@ -6,6 +6,10 @@ import {
   Gender,
   MannequinMeasurements,
   MannequinProfile,
+  OutfitSummary,
+  PlatformName,
+  PriceComparisonResult,
+  PriceSyncReport,
   User,
 } from '@/types/erafit';
 
@@ -52,11 +56,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  getHealth: () =>
-    request<{ status: string; storageMode: string }>('/health'),
+  getHealth: () => request<{ status: string; storageMode: string }>('/health'),
 
-  getMe: () =>
-    request<{ user: User; profiles: MannequinProfile[] }>('/auth/me'),
+  getMe: () => request<{ user: User; profiles: MannequinProfile[] }>('/auth/me'),
 
   googleSync: (payload: {
     email: string;
@@ -122,8 +124,7 @@ export const api = {
     return request<{ items: ClothingItem[] }>(`/items${qs ? `?${qs}` : ''}`);
   },
 
-  listProfiles: () =>
-    request<{ profiles: MannequinProfile[]; maxProfiles: number }>('/profiles'),
+  listProfiles: () => request<{ profiles: MannequinProfile[]; maxProfiles: number }>('/profiles'),
 
   createProfile: (payload: MannequinMeasurements & { profileName: string; isDefault?: boolean }) =>
     request<{ profile: MannequinProfile; profiles: MannequinProfile[]; maxProfiles: number }>(
@@ -152,14 +153,14 @@ export const api = {
       { method: 'DELETE' }
     ),
 
-  listCart: () => request<{ items: CartItem[] }>('/cart'),
+  listCart: () => request<{ items: CartItem[]; outfitSummary?: OutfitSummary }>('/cart'),
 
   addToCart: (payload: {
     clothingItemId: string;
     selectedSize?: ClothingSize;
     isEquippedOnMannequin?: boolean;
   }) =>
-    request<{ items: CartItem[] }>('/cart', {
+    request<{ items: CartItem[]; outfitSummary?: OutfitSummary }>('/cart', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -171,7 +172,7 @@ export const api = {
       isEquippedOnMannequin?: boolean;
     }>
   ) =>
-    request<{ items: CartItem[] }>('/cart/bulk', {
+    request<{ items: CartItem[]; outfitSummary?: OutfitSummary }>('/cart/bulk', {
       method: 'POST',
       body: JSON.stringify({ items }),
     }),
@@ -180,13 +181,47 @@ export const api = {
     itemId: string,
     payload: { selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean; quantity?: number }
   ) =>
-    request<{ items: CartItem[] }>(`/cart/${itemId}`, {
+    request<{ items: CartItem[]; outfitSummary?: OutfitSummary }>(`/cart/${itemId}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
 
   removeCartItem: (itemId: string) =>
-    request<{ items: CartItem[] }>(`/cart/${itemId}`, { method: 'DELETE' }),
+    request<{ items: CartItem[]; outfitSummary?: OutfitSummary }>(`/cart/${itemId}`, {
+      method: 'DELETE',
+    }),
 
-  clearCart: () => request<{ items: CartItem[] }>('/cart', { method: 'DELETE' }),
+  clearCart: () => request<{ items: CartItem[]; outfitSummary?: OutfitSummary }>('/cart', { method: 'DELETE' }),
+
+  compareOffers: (clothingItemId: string, size: ClothingSize) =>
+    request<PriceComparisonResult & { item: ClothingItem }>(
+      `/offers/compare?clothingItemId=${encodeURIComponent(clothingItemId)}&size=${encodeURIComponent(size)}`
+    ),
+
+  listManageOffers: (era?: string) =>
+    request<{ eras: Era[]; items: ClothingItem[] }>(
+      `/offers/manage${era ? `?era=${encodeURIComponent(era)}` : ''}`
+    ),
+
+  saveManageOffers: (
+    clothingItemId: string,
+    offers: Array<{
+      platform: PlatformName;
+      productUrl: string;
+      priceInr: number;
+      mrpInr?: number;
+      availableSizes: ClothingSize[];
+      inStock: boolean;
+      deliveryEstimate?: string;
+    }>
+  ) =>
+    request<{ item: ClothingItem }>('/offers/manage', {
+      method: 'PUT',
+      body: JSON.stringify({ clothingItemId, offers }),
+    }),
+
+  triggerPriceSync: () =>
+    request<{ report: PriceSyncReport }>('/offers/sync', {
+      method: 'POST',
+    }),
 };

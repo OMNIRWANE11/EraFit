@@ -1,8 +1,9 @@
 export type Gender = 'Male' | 'Female' | 'Other';
 export type ItemGender = 'Male' | 'Female' | 'Unisex';
 export type ClothingCategory = 'Hat' | 'Top' | 'Outerwear' | 'Bottom' | 'Socks' | 'Shoes';
-export type ClothingSize = 'S' | 'M' | 'L' | 'XL';
+export type ClothingSize = 'S' | 'M' | 'L' | 'XL' | 'XXL';
 export type PlatformName = 'Amazon' | 'Flipkart' | 'Myntra' | 'Meesho';
+export type PlatformKey = 'AMAZON' | 'FLIPKART' | 'MYNTRA' | 'MEESHO';
 
 export type OccasionTag =
   | 'College'
@@ -60,9 +61,56 @@ export interface ProductOffer {
   priceInr: number;
   mrpInr: number;
   availableSizes: ClothingSize[];
+  productUrl?: string | null;
   affiliateUrl: string;
   inStock: boolean;
   deliveryEstimate: string;
+  lastCheckedAt?: string;
+  updatedAt?: string;
+}
+
+export interface EnrichedOffer extends ProductOffer {
+  platformKey: PlatformKey;
+  isCheapest: boolean;
+  isSizeAvailable: boolean;
+  isEligible: boolean;
+  unavailableReason: string | null;
+  discountPercent: number;
+}
+
+export interface PriceComparisonResult {
+  clothingItemId: string;
+  selectedSize: ClothingSize;
+  inStockOffers: EnrichedOffer[];
+  unavailableOffers: EnrichedOffer[];
+  cheapestOffer: EnrichedOffer | null;
+  savingsInr: number;
+  savingsVsMrpInr: number;
+  lastCheckedAt: string | null;
+}
+
+export interface OutfitSummary {
+  totalBestInr: number;
+  totalMrpInr: number;
+  totalSavingsInr: number;
+  savingsVsMrpInr: number;
+  unavailableCount: number;
+  bestStoreLinks: Array<{
+    clothingItemId: string;
+    itemName: string;
+    selectedSize: ClothingSize;
+    platform: PlatformName;
+    priceInr: number;
+    affiliateUrl: string;
+  }>;
+}
+
+export interface PriceSyncReport {
+  syncedOffersCount: number;
+  validUrlsCount: number;
+  invalidUrlsCount: number;
+  itemsEvaluated: number;
+  syncedAt: string;
 }
 
 export interface ClothingItem {
@@ -93,4 +141,5 @@ export interface CartItem {
   createdAt: string;
   updatedAt: string;
   clothingItem?: ClothingItem;
+  priceComparison?: PriceComparisonResult;
 }

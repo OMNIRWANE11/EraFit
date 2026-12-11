@@ -2,11 +2,13 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env';
 import { getDataStore, initDataStore } from './db/store';
+import { startPriceSyncScheduler } from './jobs/priceSyncJob';
 import { errorHandler, resolveUserMiddleware } from './middleware/auth';
 import authRoutes from './routes/auth';
 import cartRoutes from './routes/cart';
 import erasRoutes from './routes/eras';
 import itemsRoutes from './routes/items';
+import offersRoutes from './routes/offers';
 import profilesRoutes from './routes/profiles';
 
 const app = express();
@@ -35,11 +37,13 @@ app.use('/api/eras', erasRoutes);
 app.use('/api/items', itemsRoutes);
 app.use('/api/profiles', profilesRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/offers', offersRoutes);
 
 app.use(errorHandler);
 
 async function start() {
   await initDataStore();
+  startPriceSyncScheduler();
   app.listen(env.port, () => {
     console.log(`[EraFit API] Listening on http://localhost:${env.port}`);
   });

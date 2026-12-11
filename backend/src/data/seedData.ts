@@ -8,6 +8,7 @@ import {
   PlatformName,
   ProductOfferRecord,
 } from '../types/models';
+import { buildAffiliateUrl } from '../utils/affiliate';
 
 export const SEED_ERAS: EraRecord[] = [
   {
@@ -752,12 +753,13 @@ const ITEM_SPECS: ItemSpec[] = [
 ];
 
 const PLATFORMS: PlatformName[] = ['Amazon', 'Flipkart', 'Myntra', 'Meesho'];
-const ALL_SIZES: ClothingSize[] = ['S', 'M', 'L', 'XL'];
+const ALL_SIZES: ClothingSize[] = ['S', 'M', 'L', 'XL', 'XXL'];
 
 function buildOffersForItem(spec: ItemSpec): ProductOfferRecord[] {
   // Vary price deltas and size/stock availability deterministically across platforms
-  // so changing S/M/L/XL in /cart dynamically alters the "Cheapest In-Stock" winner.
+  // so changing S/M/L/XL/XXL in /cart dynamically alters the "Best Price" winner.
   const query = encodeURIComponent(spec.name);
+  const nowIso = new Date().toISOString();
   const platformConfig: Record<
     PlatformName,
     { multiplier: number; delivery: string; buildUrl: (q: string) => string }
@@ -790,21 +792,19 @@ function buildOffersForItem(spec: ItemSpec): ProductOfferRecord[] {
     const rawPrice = Math.max(199, Math.round((spec.basePrice * cfg.multiplier + variance) / 10) * 10 - 1);
     const mrpInr = Math.round((rawPrice * 1.35) / 50) * 50 - 1;
 
-    // Make stock/sizes realistically differ by platform:
-    // e.g. Meesho is often cheapest overall, so sometimes omit 'XL' or mark out of stock on some items
-    // so Myntra/Flipkart/Amazon win for those sizes!
     let availableSizes: ClothingSize[] = [...ALL_SIZES];
     let inStock = true;
 
     if (platform === 'Meesho' && spec.priceSeed % 2 === 0) {
-      availableSizes = ['S', 'M', 'L']; // XL unavailable on Meesho for even seeds
+      availableSizes = ['S', 'M', 'L']; // XL & XXL unavailable on Meesho for even seeds
     } else if (platform === 'Flipkart' && spec.priceSeed % 3 === 0) {
-      availableSizes = ['M', 'L', 'XL']; // S unavailable on Flipkart for % 3
+      availableSizes = ['M', 'L', 'XL']; // S & XXL unavailable on Flipkart for % 3
     } else if (platform === 'Myntra' && spec.priceSeed % 5 === 0) {
-      availableSizes = ['S', 'L', 'XL']; // M unavailable on Myntra for % 5
+      availableSizes = ['S', 'L', 'XL', 'XXL']; // M unavailable on Myntra for % 5
+    } else if (platform === 'Amazon' && spec.priceSeed % 4 === 2) {
+      availableSizes = ['S', 'M', 'L', 'XL']; // XXL unavailable on Amazon for % 4 == 2
     }
 
-    // Occasionally mark one platform completely out of stock on every 4th item
     if (platform === 'Meesho' && spec.priceSeed % 4 === 1) {
       inStock = false;
     }
@@ -812,6 +812,7 @@ function buildOffersForItem(spec: ItemSpec): ProductOfferRecord[] {
       inStock = false;
     }
 
+    const baseUrl = cfg.buildUrl(query);
     return {
       id: `offer-${spec.id}-${platform.toLowerCase()}`,
       clothingItemId: spec.id,
@@ -819,9 +820,11 @@ function buildOffersForItem(spec: ItemSpec): ProductOfferRecord[] {
       priceInr: rawPrice,
       mrpInr: Math.max(mrpInr, rawPrice + 100),
       availableSizes,
-      affiliateUrl: cfg.buildUrl(query),
+      productUrl: baseUrl,
+      affiliateUrl: buildAffiliateUrl(platform, baseUrl),
       inStock,
       deliveryEstimate: cfg.delivery,
+      lastCheckedAt: nowIso,
     };
   });
 }

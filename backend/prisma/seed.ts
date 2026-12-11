@@ -53,6 +53,7 @@ async function main() {
       priceInr: offer.priceInr,
       mrpInr: offer.mrpInr,
       availableSizes: offer.availableSizes,
+      productUrl: offer.productUrl || null,
       affiliateUrl: offer.affiliateUrl,
       inStock: offer.inStock,
       deliveryEstimate: offer.deliveryEstimate,
@@ -63,6 +64,24 @@ async function main() {
     data: allOffers,
     skipDuplicates: true,
   });
+
+  // Ensure existing offers have updated XXL sizes, base productUrl, and affiliateUrl
+  const chunkSize = 20;
+  for (let i = 0; i < allOffers.length; i += chunkSize) {
+    const chunk = allOffers.slice(i, i + chunkSize);
+    await Promise.all(
+      chunk.map((offer) =>
+        prisma.productOffer.update({
+          where: { id: offer.id },
+          data: {
+            availableSizes: offer.availableSizes,
+            productUrl: offer.productUrl,
+            affiliateUrl: offer.affiliateUrl,
+          },
+        })
+      )
+    );
+  }
 
   // Seed default demo user with 2 starter mannequin profiles
   const demoUser = await prisma.user.upsert({

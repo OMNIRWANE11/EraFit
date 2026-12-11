@@ -14,6 +14,18 @@ export function formatInr(amount: number): string {
   }).format(amount);
 }
 
+export function formatCheckedTimestamp(iso?: string | null): string {
+  if (!iso) return 'Recently verified';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Recently verified';
+  return date.toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export const CATEGORIES: ClothingCategory[] = [
   'Hat',
   'Top',
@@ -23,7 +35,7 @@ export const CATEGORIES: ClothingCategory[] = [
   'Shoes',
 ];
 
-export const SIZES: ClothingSize[] = ['S', 'M', 'L', 'XL'];
+export const SIZES: ClothingSize[] = ['S', 'M', 'L', 'XL', 'XXL'];
 
 export const OCCASIONS: Array<{
   tag: OccasionTag;

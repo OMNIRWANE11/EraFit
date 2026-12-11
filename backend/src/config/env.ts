@@ -10,4 +10,6 @@ export const env = {
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:3000',
   useMockDb: process.env.USE_MOCK_DB !== 'false',
   databaseUrl: process.env.DATABASE_URL || '',
+  amazonAssociateTag: process.env.AMAZON_ASSOCIATE_TAG || 'erafit-21',
+  cuelinksSubId: process.env.CUELINKS_SUB_ID || 'erafit',
 };

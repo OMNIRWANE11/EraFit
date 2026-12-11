@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { BootstrapProvider } from '@/components/layout/BootstrapProvider';
+import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'EraFit — Generational Fashion Styling, 3D Try-On & INR Price Comparison',
   description:
-    'Explore 1970s to Modern fashion eras, resize a parametric 3D mannequin to your proportions, and compare cheapest in-stock Indian e-commerce prices in INR.',
+    'Explore 1970s to Modern fashion eras, resize a lifelike 3D avatar to your proportions, and compare cheapest in-stock Indian e-commerce prices in INR.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="flex min-h-screen flex-col">
             <Navbar />
             <main className="flex-1">{children}</main>
+            <Footer />
           </div>
         </BootstrapProvider>
       </body>

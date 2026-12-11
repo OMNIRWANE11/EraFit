@@ -10,10 +10,24 @@ import {
   MannequinProfileRecord,
   OccasionTag,
   PlatformName,
+  PriceComparisonResult,
+  ProductOfferRecord,
   UserRecord,
 } from '../types/models';
+import {
+  buildAffiliateUrl,
+  extractBaseProductUrl,
+  validateProductUrl,
+} from '../utils/affiliate';
+import { compareOffersForSize } from '../utils/comparison';
 import { AppError, getDefaultMeasurementsForGender, MAX_PROFILES_PER_USER } from './defaults';
-import { CreateProfileInput, ItemFilterQuery, MemoryStore, UpdateProfileInput } from './memoryStore';
+import {
+  CreateProfileInput,
+  ItemFilterQuery,
+  ManageOfferInput,
+  MemoryStore,
+  UpdateProfileInput,
+} from './memoryStore';
 import { getPrismaClient } from './prismaClient';
 
 export interface DataStore {
@@ -71,6 +85,21 @@ export interface DataStore {
   ): Promise<CartItemRecord[]>;
   removeCartItem(userId: string, itemIdOrClothingId: string): Promise<CartItemRecord[]>;
   clearCart(userId: string): Promise<CartItemRecord[]>;
+  compareItemOffers(
+    clothingItemId: string,
+    size: ClothingSize
+  ): Promise<PriceComparisonResult & { item: ClothingItemRecord & { era?: EraRecord } }>;
+  upsertItemOffers(
+    clothingItemId: string,
+    offers: ManageOfferInput[]
+  ): Promise<ClothingItemRecord & { era?: EraRecord }>;
+  syncAllOffers(): Promise<{
+    syncedOffersCount: number;
+    validUrlsCount: number;
+    invalidUrlsCount: number;
+    itemsEvaluated: number;
+    syncedAt: string;
+  }>;
 }
 
 class PrismaDataStore implements DataStore {
@@ -162,24 +191,31 @@ class PrismaDataStore implements DataStore {
 
     if (userId.startsWith('guest-')) {
       const defaults = getDefaultMeasurementsForGender('Other');
-      const created = await this.prisma.user.create({
-        data: {
-          id: userId,
-          email: `${userId}@guest.erafit.local`,
-          name: 'Guest Stylist',
-          gender: 'Other',
-          authProvider: 'guest',
-          onboardingCompleted: true,
-          mannequinProfiles: {
-            create: {
-              profileName: 'Default Studio Fit',
-              ...defaults,
-              isDefault: true,
+      try {
+        const created = await this.prisma.user.create({
+          data: {
+            id: userId,
+            email: `${userId}@guest.erafit.local`,
+            name: 'Guest Stylist',
+            gender: 'Other',
+            authProvider: 'guest',
+            onboardingCompleted: true,
+            mannequinProfiles: {
+              create: {
+                profileName: 'Default Studio Fit',
+                ...defaults,
+                isDefault: true,
+              },
             },
           },
-        },
-      });
-      return this.mapUser(created);
+        });
+        return this.mapUser(created);
+      } catch (err) {
+        // Handle concurrent first-load requests (/api/auth/me + /api/cart) gracefully
+        const raced = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (raced) return this.mapUser(raced);
+        throw err;
+      }
     }
 
     throw new AppError(404, 'USER_NOT_FOUND', 'User session not found.');
@@ -381,6 +417,43 @@ class PrismaDataStore implements DataStore {
     return { era, items };
   }
 
+  private mapOffer(o: {
+    id: string;
+    clothingItemId: string;
+    platform: string;
+    priceInr: number;
+    mrpInr: number;
+    availableSizes: string[];
+    productUrl: string | null;
+    affiliateUrl: string;
+    inStock: boolean;
+    deliveryEstimate: string;
+    lastCheckedAt: Date;
+    updatedAt: Date;
+  }): ProductOfferRecord {
+    const base = o.productUrl || extractBaseProductUrl(o.affiliateUrl);
+    let tracked = o.affiliateUrl;
+    try {
+      tracked = buildAffiliateUrl(o.platform, base);
+    } catch {
+      // Keep stored affiliateUrl if URL cannot be parsed
+    }
+    return {
+      id: o.id,
+      clothingItemId: o.clothingItemId,
+      platform: o.platform as PlatformName,
+      priceInr: o.priceInr,
+      mrpInr: o.mrpInr,
+      availableSizes: o.availableSizes as ClothingSize[],
+      productUrl: base,
+      affiliateUrl: tracked,
+      inStock: o.inStock,
+      deliveryEstimate: o.deliveryEstimate,
+      lastCheckedAt: o.lastCheckedAt.toISOString(),
+      updatedAt: o.updatedAt.toISOString(),
+    };
+  }
+
   async listItems(filters: ItemFilterQuery = {}): Promise<Array<ClothingItemRecord & { era: EraRecord }>> {
     const all = await this.prisma.clothingItem.findMany({
       include: { era: true, offers: true },
@@ -401,17 +474,7 @@ class PrismaDataStore implements DataStore {
       styleVariant: item.styleVariant,
       imageUrl: item.imageUrl,
       era: item.era,
-      offers: item.offers.map((o) => ({
-        id: o.id,
-        clothingItemId: o.clothingItemId,
-        platform: o.platform as PlatformName,
-        priceInr: o.priceInr,
-        mrpInr: o.mrpInr,
-        availableSizes: o.availableSizes as ClothingSize[],
-        affiliateUrl: o.affiliateUrl,
-        inStock: o.inStock,
-        deliveryEstimate: o.deliveryEstimate,
-      })),
+      offers: item.offers.map((o) => this.mapOffer(o)),
     }));
 
     const categoryOrder: Record<ClothingCategory, number> = {
@@ -569,43 +632,40 @@ class PrismaDataStore implements DataStore {
       orderBy: { createdAt: 'asc' },
     });
 
-    return rows.map((row) => ({
-      id: row.id,
-      userId: row.userId,
-      clothingItemId: row.clothingItemId,
-      selectedSize: row.selectedSize as ClothingSize,
-      isEquippedOnMannequin: row.isEquippedOnMannequin,
-      quantity: row.quantity,
-      createdAt: row.createdAt.toISOString(),
-      updatedAt: row.updatedAt.toISOString(),
-      clothingItem: {
-        id: row.clothingItem.id,
-        eraId: row.clothingItem.eraId,
-        eraSlug: row.clothingItem.era.slug,
-        name: row.clothingItem.name,
-        category: row.clothingItem.category as ClothingCategory,
-        gender: row.clothingItem.gender as ItemGender,
-        occasions: row.clothingItem.occasions as OccasionTag[],
-        description: row.clothingItem.description,
-        fabric: row.clothingItem.fabric,
-        colorHex: row.clothingItem.colorHex,
-        secondaryColorHex: row.clothingItem.secondaryColorHex,
-        styleVariant: row.clothingItem.styleVariant,
-        imageUrl: row.clothingItem.imageUrl,
-        era: row.clothingItem.era,
-        offers: row.clothingItem.offers.map((o) => ({
-          id: o.id,
-          clothingItemId: o.clothingItemId,
-          platform: o.platform as PlatformName,
-          priceInr: o.priceInr,
-          mrpInr: o.mrpInr,
-          availableSizes: o.availableSizes as ClothingSize[],
-          affiliateUrl: o.affiliateUrl,
-          inStock: o.inStock,
-          deliveryEstimate: o.deliveryEstimate,
-        })),
-      },
-    }));
+    return rows.map((row) => {
+      const offers = row.clothingItem.offers.map((o) => this.mapOffer(o));
+      const selectedSize = row.selectedSize as ClothingSize;
+      const priceComparison = compareOffersForSize(row.clothingItem.id, offers, selectedSize);
+
+      return {
+        id: row.id,
+        userId: row.userId,
+        clothingItemId: row.clothingItemId,
+        selectedSize,
+        isEquippedOnMannequin: row.isEquippedOnMannequin,
+        quantity: row.quantity,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+        clothingItem: {
+          id: row.clothingItem.id,
+          eraId: row.clothingItem.eraId,
+          eraSlug: row.clothingItem.era.slug,
+          name: row.clothingItem.name,
+          category: row.clothingItem.category as ClothingCategory,
+          gender: row.clothingItem.gender as ItemGender,
+          occasions: row.clothingItem.occasions as OccasionTag[],
+          description: row.clothingItem.description,
+          fabric: row.clothingItem.fabric,
+          colorHex: row.clothingItem.colorHex,
+          secondaryColorHex: row.clothingItem.secondaryColorHex,
+          styleVariant: row.clothingItem.styleVariant,
+          imageUrl: row.clothingItem.imageUrl,
+          era: row.clothingItem.era,
+          offers,
+        },
+        priceComparison,
+      };
+    });
   }
 
   private async unequipCategoryConflict(userId: string, category: string, keepItemId: string) {
@@ -721,6 +781,172 @@ class PrismaDataStore implements DataStore {
     await this.ensureUser(userId);
     await this.prisma.cartItem.deleteMany({ where: { userId } });
     return [];
+  }
+
+  async compareItemOffers(
+    clothingItemId: string,
+    size: ClothingSize
+  ): Promise<PriceComparisonResult & { item: ClothingItemRecord & { era?: EraRecord } }> {
+    const item = await this.prisma.clothingItem.findUnique({
+      where: { id: clothingItemId },
+      include: { era: true, offers: true },
+    });
+    if (!item) {
+      throw new AppError(404, 'ITEM_NOT_FOUND', 'Clothing item not found.');
+    }
+
+    const offers = item.offers.map((o) => this.mapOffer(o));
+    const comparison = compareOffersForSize(item.id, offers, size);
+
+    return {
+      ...comparison,
+      item: {
+        id: item.id,
+        eraId: item.eraId,
+        eraSlug: item.era.slug,
+        name: item.name,
+        category: item.category as ClothingCategory,
+        gender: item.gender as ItemGender,
+        occasions: item.occasions as OccasionTag[],
+        description: item.description,
+        fabric: item.fabric,
+        colorHex: item.colorHex,
+        secondaryColorHex: item.secondaryColorHex,
+        styleVariant: item.styleVariant,
+        imageUrl: item.imageUrl,
+        era: item.era,
+        offers,
+      },
+    };
+  }
+
+  async upsertItemOffers(
+    clothingItemId: string,
+    offers: ManageOfferInput[]
+  ): Promise<ClothingItemRecord & { era?: EraRecord }> {
+    const item = await this.prisma.clothingItem.findUnique({
+      where: { id: clothingItemId },
+      include: { era: true, offers: true },
+    });
+    if (!item) {
+      throw new AppError(404, 'ITEM_NOT_FOUND', 'Clothing item not found.');
+    }
+
+    const now = new Date();
+    for (const input of offers) {
+      const { valid, normalizedUrl } = validateProductUrl(input.productUrl);
+      if (!valid) {
+        throw new AppError(400, 'INVALID_URL', `Invalid URL for ${input.platform}.`);
+      }
+      const tracked = buildAffiliateUrl(input.platform, normalizedUrl);
+      const mrp = Math.max(input.mrpInr ?? Math.round(input.priceInr * 1.25), input.priceInr);
+      const existing = await this.prisma.productOffer.findFirst({
+        where: {
+          clothingItemId,
+          platform: { equals: input.platform, mode: 'insensitive' },
+        },
+      });
+
+      if (existing) {
+        await this.prisma.productOffer.update({
+          where: { id: existing.id },
+          data: {
+            platform: input.platform,
+            productUrl: normalizedUrl,
+            affiliateUrl: tracked,
+            priceInr: input.priceInr,
+            mrpInr: mrp,
+            availableSizes: input.availableSizes,
+            inStock: input.inStock,
+            deliveryEstimate: input.deliveryEstimate || existing.deliveryEstimate,
+            lastCheckedAt: now,
+          },
+        });
+      } else {
+        await this.prisma.productOffer.create({
+          data: {
+            id: `offer-${clothingItemId}-${input.platform.toLowerCase()}`,
+            clothingItemId,
+            platform: input.platform,
+            productUrl: normalizedUrl,
+            affiliateUrl: tracked,
+            priceInr: input.priceInr,
+            mrpInr: mrp,
+            availableSizes: input.availableSizes,
+            inStock: input.inStock,
+            deliveryEstimate: input.deliveryEstimate || '2-4 days',
+            lastCheckedAt: now,
+          },
+        });
+      }
+    }
+
+    const refreshed = await this.prisma.clothingItem.findUnique({
+      where: { id: clothingItemId },
+      include: { era: true, offers: true },
+    });
+    const updatedOffers = (refreshed?.offers || []).map((o) => this.mapOffer(o));
+    return {
+      id: item.id,
+      eraId: item.eraId,
+      eraSlug: item.era.slug,
+      name: item.name,
+      category: item.category as ClothingCategory,
+      gender: item.gender as ItemGender,
+      occasions: item.occasions as OccasionTag[],
+      description: item.description,
+      fabric: item.fabric,
+      colorHex: item.colorHex,
+      secondaryColorHex: item.secondaryColorHex,
+      styleVariant: item.styleVariant,
+      imageUrl: item.imageUrl,
+      era: item.era,
+      offers: updatedOffers,
+    };
+  }
+
+  async syncAllOffers() {
+    const now = new Date();
+    const allOffers = await this.prisma.productOffer.findMany();
+    const itemCount = await this.prisma.clothingItem.count();
+
+    let validUrlsCount = 0;
+    let invalidUrlsCount = 0;
+
+    // Update in parallel batches of 20 for fast Supabase round trips
+    const chunkSize = 20;
+    for (let i = 0; i < allOffers.length; i += chunkSize) {
+      const chunk = allOffers.slice(i, i + chunkSize);
+      await Promise.all(
+        chunk.map((offer) => {
+          const base = offer.productUrl || extractBaseProductUrl(offer.affiliateUrl);
+          const { valid, normalizedUrl } = validateProductUrl(base);
+          let nextAffiliate = offer.affiliateUrl;
+          if (valid) {
+            validUrlsCount += 1;
+            nextAffiliate = buildAffiliateUrl(offer.platform, normalizedUrl);
+          } else {
+            invalidUrlsCount += 1;
+          }
+          return this.prisma.productOffer.update({
+            where: { id: offer.id },
+            data: {
+              productUrl: valid ? normalizedUrl : offer.productUrl,
+              affiliateUrl: nextAffiliate,
+              lastCheckedAt: now,
+            },
+          });
+        })
+      );
+    }
+
+    return {
+      syncedOffersCount: allOffers.length,
+      validUrlsCount,
+      invalidUrlsCount,
+      itemsEvaluated: itemCount,
+      syncedAt: now.toISOString(),
+    };
   }
 }
 

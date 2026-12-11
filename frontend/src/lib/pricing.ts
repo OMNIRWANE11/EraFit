@@ -1,14 +1,93 @@
-import { CartItem, ClothingSize, PlatformName, ProductOffer } from '@/types/erafit';
+import {
+  CartItem,
+  ClothingSize,
+  EnrichedOffer,
+  OutfitSummary,
+  PlatformKey,
+  PlatformName,
+  PriceComparisonResult,
+  ProductOffer,
+} from '@/types/erafit';
 
-export function findCheapestInStockOffer(
+export const PLATFORM_ORDER: PlatformName[] = ['Amazon', 'Flipkart', 'Myntra', 'Meesho'];
+
+export function buildLocalComparison(
+  clothingItemId: string,
   offers: ProductOffer[],
   selectedSize: ClothingSize
-): ProductOffer | null {
-  const eligible = offers.filter(
-    (offer) => offer.inStock && offer.availableSizes.includes(selectedSize)
+): PriceComparisonResult {
+  const byPlatform = new Map<PlatformName, ProductOffer>();
+  for (const o of offers) byPlatform.set(o.platform, o);
+  const ordered = PLATFORM_ORDER.map((p) => byPlatform.get(p)).filter(
+    (o): o is ProductOffer => Boolean(o)
   );
-  if (eligible.length === 0) return null;
-  return eligible.reduce((best, curr) => (curr.priceInr < best.priceInr ? curr : best), eligible[0]);
+
+  const inStockRaw: ProductOffer[] = [];
+  const unavailableRaw: Array<{ offer: ProductOffer; reason: string }> = [];
+
+  for (const offer of ordered) {
+    if (!offer.inStock) {
+      unavailableRaw.push({ offer, reason: 'Out of Stock' });
+    } else if (!offer.availableSizes.includes(selectedSize)) {
+      unavailableRaw.push({ offer, reason: `Size ${selectedSize} Out of Stock` });
+    } else {
+      inStockRaw.push(offer);
+    }
+  }
+
+  inStockRaw.sort((a, b) => a.priceInr - b.priceInr);
+  unavailableRaw.sort((a, b) => a.offer.priceInr - b.offer.priceInr);
+
+  const highestInStock =
+    inStockRaw.length > 0 ? inStockRaw[inStockRaw.length - 1].priceInr : null;
+
+  const mapToEnriched = (
+    offer: ProductOffer,
+    isCheapest: boolean,
+    isEligible: boolean,
+    unavailableReason: string | null
+  ): EnrichedOffer => ({
+    ...offer,
+    platformKey: offer.platform.toUpperCase() as PlatformKey,
+    isCheapest,
+    isSizeAvailable: offer.availableSizes.includes(selectedSize),
+    isEligible,
+    unavailableReason,
+    discountPercent: Math.max(
+      0,
+      Math.round(((offer.mrpInr - offer.priceInr) / Math.max(1, offer.mrpInr)) * 100)
+    ),
+  });
+
+  const inStockOffers = inStockRaw.map((o, idx) => mapToEnriched(o, idx === 0, true, null));
+  const unavailableOffers = unavailableRaw.map(({ offer, reason }) =>
+    mapToEnriched(offer, false, false, reason)
+  );
+
+  const cheapestOffer = inStockOffers[0] || null;
+  const savingsInr =
+    cheapestOffer && highestInStock !== null
+      ? Math.max(0, highestInStock - cheapestOffer.priceInr)
+      : 0;
+  const savingsVsMrpInr = cheapestOffer
+    ? Math.max(0, cheapestOffer.mrpInr - cheapestOffer.priceInr)
+    : 0;
+
+  const timestamps = ordered
+    .map((o) => o.lastCheckedAt)
+    .filter((t): t is string => Boolean(t))
+    .sort();
+
+  return {
+    clothingItemId,
+    selectedSize,
+    inStockOffers,
+    unavailableOffers,
+    cheapestOffer,
+    savingsInr,
+    savingsVsMrpInr,
+    lastCheckedAt: timestamps.length > 0 ? timestamps[timestamps.length - 1] : null,
+  };
 }
 
 export function getLowestStartingOffer(offers: ProductOffer[]): ProductOffer | null {
@@ -18,38 +97,47 @@ export function getLowestStartingOffer(offers: ProductOffer[]): ProductOffer | n
   return pool.reduce((best, curr) => (curr.priceInr < best.priceInr ? curr : best), pool[0]);
 }
 
-export function computeCartSummary(cartItems: CartItem[]) {
+export function computeCartSummary(cartItems: CartItem[]): OutfitSummary {
   let totalBestInr = 0;
   let totalMrpInr = 0;
-  let totalHighestInStockInr = 0;
+  let totalSavingsInr = 0;
   let unavailableCount = 0;
+  const bestStoreLinks: OutfitSummary['bestStoreLinks'] = [];
 
   for (const cartItem of cartItems) {
-    const offers = cartItem.clothingItem?.offers || [];
-    const cheapest = findCheapestInStockOffer(offers, cartItem.selectedSize);
-    const eligible = offers.filter(
-      (o) => o.inStock && o.availableSizes.includes(cartItem.selectedSize)
-    );
+    const comparison =
+      cartItem.priceComparison ||
+      buildLocalComparison(
+        cartItem.clothingItemId,
+        cartItem.clothingItem?.offers || [],
+        cartItem.selectedSize
+      );
 
-    if (!cheapest) {
+    if (!comparison.cheapestOffer) {
       unavailableCount += 1;
       continue;
     }
 
     const qty = cartItem.quantity || 1;
-    totalBestInr += cheapest.priceInr * qty;
-    totalMrpInr += cheapest.mrpInr * qty;
-    const highest = eligible.reduce((max, o) => (o.priceInr > max ? o.priceInr : max), cheapest.priceInr);
-    totalHighestInStockInr += highest * qty;
+    totalBestInr += comparison.cheapestOffer.priceInr * qty;
+    totalMrpInr += comparison.cheapestOffer.mrpInr * qty;
+    totalSavingsInr += comparison.savingsInr * qty;
+    bestStoreLinks.push({
+      clothingItemId: cartItem.clothingItemId,
+      itemName: cartItem.clothingItem?.name || 'EraFit Item',
+      selectedSize: cartItem.selectedSize,
+      platform: comparison.cheapestOffer.platform,
+      priceInr: comparison.cheapestOffer.priceInr,
+      affiliateUrl: comparison.cheapestOffer.affiliateUrl,
+    });
   }
 
   return {
     totalBestInr,
     totalMrpInr,
-    savingsVsMrp: Math.max(0, totalMrpInr - totalBestInr),
-    savingsVsHighestPlatform: Math.max(0, totalHighestInStockInr - totalBestInr),
+    totalSavingsInr,
+    savingsVsMrpInr: Math.max(0, totalMrpInr - totalBestInr),
     unavailableCount,
+    bestStoreLinks,
   };
 }
-
-export const PLATFORM_ORDER: PlatformName[] = ['Amazon', 'Flipkart', 'Myntra', 'Meesho'];

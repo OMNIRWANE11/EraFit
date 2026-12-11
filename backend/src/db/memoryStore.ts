@@ -10,9 +10,27 @@ import {
   EraRecord,
   Gender,
   MannequinProfileRecord,
+  PlatformName,
+  PriceComparisonResult,
   UserRecord,
 } from '../types/models';
+import {
+  buildAffiliateUrl,
+  extractBaseProductUrl,
+  validateProductUrl,
+} from '../utils/affiliate';
+import { compareOffersForSize } from '../utils/comparison';
 import { AppError, getDefaultMeasurementsForGender, MAX_PROFILES_PER_USER } from './defaults';
+
+export interface ManageOfferInput {
+  platform: PlatformName;
+  productUrl: string;
+  priceInr: number;
+  mrpInr?: number;
+  availableSizes: ClothingSize[];
+  inStock: boolean;
+  deliveryEstimate?: string;
+}
 
 interface PersistedState {
   users: UserRecord[];
@@ -503,9 +521,111 @@ export class MemoryStore {
   private hydrateCartItem(cartItem: CartItemRecord): CartItemRecord {
     const item = this.items.find((i) => i.id === cartItem.clothingItemId);
     const era = item ? this.eras.find((e) => e.id === item.eraId) : undefined;
+    const priceComparison = item
+      ? compareOffersForSize(item.id, item.offers, cartItem.selectedSize)
+      : undefined;
     return {
       ...cartItem,
       clothingItem: item ? { ...item, era } : undefined,
+      priceComparison,
+    };
+  }
+
+  async compareItemOffers(
+    clothingItemId: string,
+    size: ClothingSize
+  ): Promise<PriceComparisonResult & { item: ClothingItemRecord & { era?: EraRecord } }> {
+    const item = this.items.find((i) => i.id === clothingItemId);
+    if (!item) {
+      throw new AppError(404, 'ITEM_NOT_FOUND', 'Clothing item not found.');
+    }
+    const era = this.eras.find((e) => e.id === item.eraId);
+    const comparison = compareOffersForSize(item.id, item.offers, size);
+    return {
+      ...comparison,
+      item: { ...item, era },
+    };
+  }
+
+  async upsertItemOffers(
+    clothingItemId: string,
+    offers: ManageOfferInput[]
+  ): Promise<ClothingItemRecord & { era?: EraRecord }> {
+    const item = this.items.find((i) => i.id === clothingItemId);
+    if (!item) {
+      throw new AppError(404, 'ITEM_NOT_FOUND', 'Clothing item not found.');
+    }
+
+    const nowIso = new Date().toISOString();
+    for (const input of offers) {
+      const { valid, normalizedUrl } = validateProductUrl(input.productUrl);
+      if (!valid) {
+        throw new AppError(400, 'INVALID_URL', `Invalid URL for ${input.platform}.`);
+      }
+      const tracked = buildAffiliateUrl(input.platform, normalizedUrl);
+      const existing = item.offers.find((o) => o.platform === input.platform);
+      const mrp = Math.max(input.mrpInr ?? Math.round(input.priceInr * 1.25), input.priceInr);
+
+      if (existing) {
+        existing.productUrl = normalizedUrl;
+        existing.affiliateUrl = tracked;
+        existing.priceInr = input.priceInr;
+        existing.mrpInr = mrp;
+        existing.availableSizes = [...input.availableSizes];
+        existing.inStock = input.inStock;
+        if (input.deliveryEstimate) existing.deliveryEstimate = input.deliveryEstimate;
+        existing.lastCheckedAt = nowIso;
+        existing.updatedAt = nowIso;
+      } else {
+        item.offers.push({
+          id: `offer-${item.id}-${input.platform.toLowerCase()}`,
+          clothingItemId: item.id,
+          platform: input.platform,
+          priceInr: input.priceInr,
+          mrpInr: mrp,
+          availableSizes: [...input.availableSizes],
+          productUrl: normalizedUrl,
+          affiliateUrl: tracked,
+          inStock: input.inStock,
+          deliveryEstimate: input.deliveryEstimate || '2-4 days',
+          lastCheckedAt: nowIso,
+          updatedAt: nowIso,
+        });
+      }
+    }
+
+    const era = this.eras.find((e) => e.id === item.eraId);
+    return { ...item, era };
+  }
+
+  async syncAllOffers() {
+    const nowIso = new Date().toISOString();
+    let syncedOffersCount = 0;
+    let validUrlsCount = 0;
+    let invalidUrlsCount = 0;
+
+    for (const item of this.items) {
+      for (const offer of item.offers) {
+        syncedOffersCount += 1;
+        const base = offer.productUrl || extractBaseProductUrl(offer.affiliateUrl);
+        const { valid, normalizedUrl } = validateProductUrl(base);
+        if (valid) {
+          validUrlsCount += 1;
+          offer.productUrl = normalizedUrl;
+          offer.affiliateUrl = buildAffiliateUrl(offer.platform, normalizedUrl);
+        } else {
+          invalidUrlsCount += 1;
+        }
+        offer.lastCheckedAt = nowIso;
+      }
+    }
+
+    return {
+      syncedOffersCount,
+      validUrlsCount,
+      invalidUrlsCount,
+      itemsEvaluated: this.items.length,
+      syncedAt: nowIso,
     };
   }
 
