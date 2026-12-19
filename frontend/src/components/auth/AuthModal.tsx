@@ -98,18 +98,18 @@ export function AuthModal() {
       {showOnboarding ? (
         <form onSubmit={handleOnboardingSubmit} className="space-y-5">
           <DialogHeader>
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#D8B979]">
               Client Profile Setup
             </p>
             <DialogTitle>Complete your EraFit profile</DialogTitle>
             <DialogDescription>
-              Signed in as <span className="font-medium text-[#121212]">{user.email}</span>. Set
+              Signed in as <span className="font-medium text-[#F5F1E8]">{user.email}</span>. Set
               your display name and baseline fit preference for the Fit Studio.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-1.5">
-            <Label htmlFor="onboarding-name" className="text-xs uppercase tracking-wider text-[#6B655E]">
+            <Label htmlFor="onboarding-name" className="text-xs uppercase tracking-wider text-[#9A958C]">
               Full Name
             </Label>
             <Input
@@ -122,7 +122,7 @@ export function AuthModal() {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-wider text-[#6B655E]">
+            <Label className="text-xs uppercase tracking-wider text-[#9A958C]">
               Fit Baseline
             </Label>
             <div className="grid grid-cols-3 gap-2">
@@ -134,10 +134,10 @@ export function AuthModal() {
                     type="button"
                     onClick={() => setGender(option)}
                     className={cn(
-                      'rounded-md border px-3 py-2.5 text-xs font-medium tracking-wide transition-colors',
+                      'rounded-md border px-3 py-2.5 text-xs font-semibold tracking-wide transition-colors',
                       selected
-                        ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
-                        : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#121212] hover:border-[#121212]'
+                        ? 'border-[#D8B979] bg-[#D8B979] text-[#0A0A0C]'
+                        : 'border-white/[0.08] bg-[#18181E] text-[#F5F1E8] hover:border-[#D8B979]/35'
                     )}
                   >
                     {option}
@@ -147,9 +147,9 @@ export function AuthModal() {
             </div>
           </div>
 
-          {errorMsg && <p className="text-xs font-medium text-[#8F2D2D]">{errorMsg}</p>}
+          {errorMsg && <p className="text-xs font-medium text-rose-400">{errorMsg}</p>}
 
-          <div className="flex gap-2.5 border-t border-[#E4DFD7] pt-4">
+          <div className="flex gap-2.5 border-t border-white/[0.08] pt-4">
             <Button
               type="button"
               variant="outline"
@@ -168,8 +168,8 @@ export function AuthModal() {
       ) : (
         <div>
           <DialogHeader>
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
-              EraFit Atelier Account
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#D8B979]">
+              Noir Atelier Account
             </p>
             <DialogTitle>
               {isAuthenticated ? 'Connected Client Profile' : 'Sign in with Google'}
@@ -181,24 +181,24 @@ export function AuthModal() {
 
           {isAuthenticated && user ? (
             <div className="space-y-5">
-              <div className="flex items-center gap-3.5 rounded-md border border-[#E4DFD7] bg-[#F6F4EF] p-4">
+              <div className="flex items-center gap-3.5 rounded-md border border-white/[0.08] bg-[#18181E] p-4">
                 {user.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.avatarUrl}
                     alt={user.name}
-                    className="h-11 w-11 rounded-full border border-[#E4DFD7] object-cover object-top"
+                    className="h-11 w-11 rounded-full border border-[#D8B979]/40 object-cover object-top"
                   />
                 ) : (
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#121212] font-serif text-base font-semibold text-[#F8F6F2]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D8B979] font-serif text-base font-semibold text-[#0A0A0C]">
                     {(user.name || user.email).charAt(0).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-serif text-lg font-semibold text-[#121212]">
-                    {user.name} {user.gender ? `· ${user.gender}` : ''}
+                  <p className="truncate font-serif text-lg font-semibold text-[#F5F1E8]">
+                    {user.name} {user.gender ? `\u00B7 ${user.gender}` : ''}
                   </p>
-                  <p className="truncate text-xs text-[#6B655E]">{user.email}</p>
+                  <p className="truncate text-xs text-[#9A958C]">{user.email}</p>
                 </div>
               </div>
 
@@ -226,15 +226,15 @@ export function AuthModal() {
                 {submitting ? 'Redirecting to Google...' : 'Continue with Google'}
               </Button>
 
-              <div className="flex items-start gap-2.5 rounded-md border border-[#E4DFD7] bg-[#F6F4EF]/80 p-3.5 text-xs text-[#6B655E]">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#265A3D]" />
+              <div className="flex items-start gap-2.5 rounded-md border border-white/[0.08] bg-[#18181E] p-3.5 text-xs text-[#9A958C]">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                 <p>
-                  Only verified Gmail accounts (<code className="font-mono text-[#121212]">email_verified</code>)
+                  Only verified Gmail accounts (<code className="font-mono text-[#F5F1E8]">email_verified</code>)
                   are accepted via Auth.js OAuth.
                 </p>
               </div>
 
-              {errorMsg && <p className="text-xs font-medium text-[#8F2D2D]">{errorMsg}</p>}
+              {errorMsg && <p className="text-xs font-medium text-rose-400">{errorMsg}</p>}
             </div>
           )}
         </div>

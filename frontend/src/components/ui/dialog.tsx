@@ -25,14 +25,14 @@ export function Dialog({ open, onOpenChange, children, className }: DialogProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#121212]/45 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       onClick={() => onOpenChange(false)}
     >
       <div
         className={cn(
-          'relative w-full max-w-md rounded-lg border border-[#E4DFD7] bg-[#FCFBF8] p-6 text-[#121212] sm:p-8',
+          'relative w-full max-w-md rounded-md border border-[#D8B979]/20 bg-[#111115] p-6 text-[#F5F1E8] shadow-2xl shadow-black/70 sm:p-8',
           className
         )}
         onClick={(e) => e.stopPropagation()}
@@ -41,7 +41,7 @@ export function Dialog({ open, onOpenChange, children, className }: DialogProps)
           type="button"
           onClick={() => onOpenChange(false)}
           aria-label="Close modal"
-          className="absolute right-5 top-5 rounded-sm p-1.5 text-[#6B655E] transition-colors hover:bg-[#EFECE6] hover:text-[#121212]"
+          className="absolute right-5 top-5 rounded-sm p-1.5 text-[#9A958C] transition-colors hover:bg-white/[0.06] hover:text-[#F5F1E8]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -58,7 +58,7 @@ export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLD
 export function DialogTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h2
-      className={cn('font-serif text-2xl font-semibold tracking-tight text-[#121212]', className)}
+      className={cn('font-serif text-2xl font-semibold tracking-tight text-[#F5F1E8]', className)}
       {...props}
     />
   );
@@ -68,5 +68,5 @@ export function DialogDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-sm leading-relaxed text-[#6B655E]', className)} {...props} />;
+  return <p className={cn('text-sm leading-relaxed text-[#9A958C]', className)} {...props} />;
 }

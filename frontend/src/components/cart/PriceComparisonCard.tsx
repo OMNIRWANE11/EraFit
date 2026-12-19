@@ -30,12 +30,12 @@ export function PriceComparisonCard({
   const cheapest = comparison.cheapestOffer;
 
   return (
-    <div className="overflow-hidden rounded-md border border-[#E4DFD7] bg-[#FFFFFF]">
-      <div className="border-b border-[#E4DFD7] bg-[#FCFBF8] p-5">
+    <div className="overflow-hidden rounded-md border border-white/[0.08] bg-[#111115]">
+      <div className="border-b border-white/[0.08] bg-[#18181E]/60 p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
             <div
-              className="h-14 w-14 shrink-0 rounded-sm border border-black/10"
+              className="h-14 w-14 shrink-0 rounded-sm border border-white/15"
               style={{
                 background: `linear-gradient(135deg, ${item.colorHex} 0%, ${
                   item.secondaryColorHex || item.colorHex
@@ -43,24 +43,24 @@ export function PriceComparisonCard({
               }}
             />
             <div>
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-[#6B655E]">
-                {item.era && <span className="text-[#B85D3B]">{item.era.decadeLabel}</span>}
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-[#9A958C]">
+                {item.era && <span className="text-[#D8B979]">{item.era.decadeLabel}</span>}
                 {item.era && <span>&bull;</span>}
                 <span>{item.category}</span>
                 <span>&bull;</span>
                 <span>{item.gender}</span>
               </div>
-              <h3 className="mt-1 font-serif text-xl font-semibold text-[#121212]">
+              <h3 className="mt-1 font-serif text-xl font-semibold text-[#F5F1E8]">
                 {item.name}
               </h3>
-              <p className="text-xs text-[#6B655E]">Fabric: {item.fabric}</p>
+              <p className="text-xs text-[#9A958C]">Fabric: {item.fabric}</p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Segmented Size Selector */}
-            <div className="flex items-center gap-0.5 rounded-md border border-[#E4DFD7] bg-[#F6F4EF] p-0.5">
-              <span className="px-2 text-[11px] font-medium uppercase tracking-wider text-[#6B655E]">
+            <div className="flex items-center gap-0.5 rounded-md border border-white/[0.1] bg-[#18181E] p-0.5">
+              <span className="px-2 text-[11px] font-medium uppercase tracking-wider text-[#9A958C]">
                 Size
               </span>
               {SIZES.map((sz) => {
@@ -73,8 +73,8 @@ export function PriceComparisonCard({
                     className={cn(
                       'h-8 min-w-8 rounded-[4px] px-2 text-xs font-medium transition-colors',
                       active
-                        ? 'bg-[#121212] text-[#F8F6F2]'
-                        : 'text-[#6B655E] hover:text-[#121212]'
+                        ? 'bg-[#D8B979] font-semibold text-[#0A0A0C]'
+                        : 'text-[#9A958C] hover:text-[#F5F1E8]'
                     )}
                   >
                     {sz}
@@ -87,7 +87,7 @@ export function PriceComparisonCard({
               type="button"
               onClick={() => onRemove(cartItem.id)}
               title="Remove item from cart"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-[#6B655E] transition-colors hover:border-[#E4DFD7] hover:text-[#8F2D2D]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-[#9A958C] transition-colors hover:border-white/[0.1] hover:text-rose-300"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -98,17 +98,17 @@ export function PriceComparisonCard({
       <div className="p-5">
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#6B655E]">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#9A958C]">
               Retailer Comparison &bull; Size {cartItem.selectedSize}
             </span>
-            <span className="inline-flex items-center gap-1 text-[#6B655E]">
+            <span className="inline-flex items-center gap-1 text-[#9A958C]">
               <Clock className="h-3 w-3" />
               Checked {formatCheckedTimestamp(comparison.lastCheckedAt)}
             </span>
           </div>
 
           {cheapest ? (
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#265A3D]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#D8B979]">
               <IndianRupee className="h-3.5 w-3.5" />
               Best Price: {formatInr(cheapest.priceInr)} on {cheapest.platform}
               {comparison.savingsInr > 0 && (
@@ -118,7 +118,7 @@ export function PriceComparisonCard({
               )}
             </span>
           ) : (
-            <span className="font-medium text-[#8F2D2D]">
+            <span className="font-medium text-rose-300">
               Size {cartItem.selectedSize} out of stock across all 4 stores — try another size
             </span>
           )}
@@ -135,17 +135,17 @@ export function PriceComparisonCard({
                 className={cn(
                   'flex flex-col justify-between rounded-md border p-3.5 transition-colors',
                   isCheapest
-                    ? 'border-[#265A3D] bg-[#EEF5F0]/75'
+                    ? 'border-[#D8B979]/55 bg-[#1B1913]'
                     : eligible
-                    ? 'border-[#E4DFD7] bg-[#FCFBF8]'
-                    : 'border-[#E4DFD7] bg-[#F6F4EF]/60 opacity-65'
+                    ? 'border-white/[0.08] bg-[#18181E] hover:border-[#D8B979]/35'
+                    : 'border-white/[0.06] bg-[#141418] opacity-55'
                 )}
               >
                 <div>
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-sm font-semibold text-[#121212]">{offer.platform}</span>
+                    <span className="text-sm font-semibold text-[#F5F1E8]">{offer.platform}</span>
                     {isCheapest ? (
-                      <Badge variant="success" className="px-2 text-[10px]">
+                      <Badge variant="default" className="px-2 text-[10px]">
                         Best Price
                       </Badge>
                     ) : offer.unavailableReason ? (
@@ -153,25 +153,25 @@ export function PriceComparisonCard({
                         {offer.unavailableReason}
                       </Badge>
                     ) : (
-                      <span className="text-[10px] font-medium text-[#6B655E]">In Stock</span>
+                      <span className="text-[10px] font-medium text-[#9A958C]">In Stock</span>
                     )}
                   </div>
 
                   <div className="mt-2.5 flex items-baseline gap-2">
-                    <span className="font-serif text-2xl font-semibold text-[#121212]">
+                    <span className="font-serif text-2xl font-semibold text-[#F5F1E8]">
                       {formatInr(offer.priceInr)}
                     </span>
-                    <span className="text-xs text-[#6B655E] line-through">
+                    <span className="text-xs text-[#9A958C] line-through">
                       {formatInr(offer.mrpInr)}
                     </span>
                     {offer.discountPercent > 0 && (
-                      <span className="text-[11px] font-medium text-[#265A3D]">
+                      <span className="text-[11px] font-medium text-emerald-300">
                         {offer.discountPercent}% off
                       </span>
                     )}
                   </div>
 
-                  <p className="mt-1 text-[11px] text-[#6B655E]">
+                  <p className="mt-1 text-[11px] text-[#9A958C]">
                     Sizes: {offer.availableSizes.join(', ') || 'None'} &bull;{' '}
                     {offer.deliveryEstimate}
                   </p>
@@ -183,10 +183,7 @@ export function PriceComparisonCard({
                       asChild
                       size="sm"
                       variant={isCheapest ? 'default' : 'outline'}
-                      className={cn(
-                        'w-full gap-1.5',
-                        isCheapest && 'bg-[#265A3D] hover:bg-[#1E4A31]'
-                      )}
+                      className="w-full gap-1.5"
                     >
                       <a
                         href={offer.affiliateUrl}

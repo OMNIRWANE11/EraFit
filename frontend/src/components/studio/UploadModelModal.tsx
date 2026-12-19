@@ -140,7 +140,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
       className="max-h-[90vh] max-w-2xl overflow-y-auto"
     >
       <DialogHeader>
-        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#265A3D]">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-emerald-300">
           Encrypted Client Upload
         </p>
         <DialogTitle className="text-3xl">Upload Your Own Photo</DialogTitle>
@@ -152,10 +152,12 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Privacy Assurance Bar */}
-        <div className="flex items-center gap-2.5 rounded-md border border-[#C8DDD1] bg-[#EEF5F0] px-3.5 py-2.5 text-xs text-[#265A3D]">
-          <Lock className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-md border border-emerald-400/25 bg-emerald-950/50 px-3.5 py-2.5 text-xs text-emerald-200">
+          <Lock className="h-4 w-4 shrink-0 text-emerald-300" />
           <span>
-            <strong className="font-semibold">Private by default &bull; Encrypted &bull; Delete anytime</strong>{' '}
+            <strong className="font-semibold text-emerald-100">
+              Private by default &bull; Encrypted &bull; Delete anytime
+            </strong>{' '}
             — visible solely to you and never used for training.
           </span>
         </div>
@@ -172,8 +174,8 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
             />
 
             {previewUrl && file ? (
-              <div className="overflow-hidden rounded-md border border-[#E4DFD7] bg-[#FFFFFF]">
-                <div className="relative aspect-[3/4] w-full bg-[#EFECE6]">
+              <div className="overflow-hidden rounded-md border border-white/[0.1] bg-[#18181E]">
+                <div className="relative aspect-[3/4] w-full bg-[#0E0E12]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
@@ -181,10 +183,10 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                     className="h-full w-full object-cover object-top"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2 border-t border-[#E4DFD7] px-3 py-2 text-xs">
+                <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] px-3 py-2 text-xs">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-[#121212]">{file.name}</p>
-                    <p className="text-[11px] text-[#6B655E]">
+                    <p className="truncate font-medium text-[#F5F1E8]">{file.name}</p>
+                    <p className="text-[11px] text-[#9A958C]">
                       {(file.size / (1024 * 1024)).toFixed(2)} MB
                     </p>
                   </div>
@@ -193,7 +195,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                     size="sm"
                     variant="ghost"
                     onClick={handleClearFile}
-                    className="h-8 px-2 text-[#6B655E] hover:text-[#8F2D2D]"
+                    className="h-8 px-2 text-[#9A958C] hover:text-rose-300"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -215,15 +217,15 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                 className={cn(
                   'flex aspect-[3/4] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed p-5 text-center transition-colors',
                   dragActive
-                    ? 'border-[#121212] bg-[#FFFFFF]'
-                    : 'border-[#CFC9BE] bg-[#F6F4EF]/70 hover:border-[#121212] hover:bg-[#FFFFFF]'
+                    ? 'border-[#D8B979] bg-[#1F1D18]'
+                    : 'border-white/15 bg-[#18181E] hover:border-[#D8B979]/45'
                 )}
               >
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-[#E4DFD7] bg-[#FFFFFF] text-[#121212]">
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-white/[0.1] bg-[#111115] text-[#D8B979]">
                   <ImagePlus className="h-5 w-5" />
                 </div>
-                <p className="text-sm font-medium text-[#121212]">Drop full-body photo</p>
-                <p className="mt-1 text-xs text-[#6B655E]">
+                <p className="text-sm font-medium text-[#F5F1E8]">Drop full-body photo</p>
+                <p className="mt-1 text-xs text-[#9A958C]">
                   or click to browse JPG, PNG, WebP (max 8MB)
                 </p>
               </div>
@@ -232,20 +234,20 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
 
           {/* Checklist & Optional Measurements */}
           <div className="space-y-4 md:col-span-7">
-            <div className="rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-4 text-xs">
-              <p className="mb-2.5 text-[11px] font-medium uppercase tracking-wider text-[#6B655E]">
+            <div className="rounded-md border border-white/[0.08] bg-[#18181E] p-4 text-xs">
+              <p className="mb-2.5 text-[11px] font-medium uppercase tracking-wider text-[#9A958C]">
                 Atelier Photo Guidelines
               </p>
               <ul className="space-y-1.5">
-                <li className="flex items-center gap-2 text-[#265A3D]">
+                <li className="flex items-center gap-2 text-emerald-300">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   Stand straight in even daylight facing camera
                 </li>
-                <li className="flex items-center gap-2 text-[#265A3D]">
+                <li className="flex items-center gap-2 text-emerald-300">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   Full body visible from head to shoes
                 </li>
-                <li className="flex items-center gap-2 text-[#8F2D2D]">
+                <li className="flex items-center gap-2 text-rose-300">
                   <XCircle className="h-3.5 w-3.5 shrink-0" />
                   Avoid oversized coats or group photos
                 </li>
@@ -254,7 +256,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="upload-model-name" className="text-xs uppercase tracking-wider text-[#6B655E]">
+                <Label htmlFor="upload-model-name" className="text-xs uppercase tracking-wider text-[#9A958C]">
                   Model Name
                 </Label>
                 <Input
@@ -267,7 +269,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs uppercase tracking-wider text-[#6B655E]">Category</Label>
+                <Label className="text-xs uppercase tracking-wider text-[#9A958C]">Category</Label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(['FEMALE', 'MALE'] as const).map((cat) => (
                     <button
@@ -277,8 +279,8 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                       className={cn(
                         'rounded-md border py-2 text-xs font-medium transition-colors',
                         category === cat
-                          ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
-                          : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:text-[#121212]'
+                          ? 'border-[#D8B979] bg-[#D8B979] font-semibold text-[#0A0A0C]'
+                          : 'border-white/[0.08] bg-[#18181E] text-[#9A958C] hover:text-[#F5F1E8]'
                       )}
                     >
                       {cat === 'FEMALE' ? 'Female' : 'Male'}
@@ -288,7 +290,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs uppercase tracking-wider text-[#6B655E]">
+                <Label className="text-xs uppercase tracking-wider text-[#9A958C]">
                   Undertone
                 </Label>
                 <div className="grid grid-cols-3 gap-1">
@@ -300,8 +302,8 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                       className={cn(
                         'rounded-md border py-2 text-[11px] font-medium transition-colors',
                         undertone === tone
-                          ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
-                          : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:text-[#121212]'
+                          ? 'border-[#D8B979] bg-[#D8B979] font-semibold text-[#0A0A0C]'
+                          : 'border-white/[0.08] bg-[#18181E] text-[#9A958C] hover:text-[#F5F1E8]'
                       )}
                     >
                       {tone.charAt(0) + tone.slice(1).toLowerCase()}
@@ -311,14 +313,14 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
               </div>
             </div>
 
-            <div className="space-y-2 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-3.5">
-              <p className="text-xs font-medium text-[#121212]">
+            <div className="space-y-2 rounded-md border border-white/[0.08] bg-[#18181E] p-3.5">
+              <p className="text-xs font-medium text-[#F5F1E8]">
                 Optional Measurements{' '}
-                <span className="font-normal text-[#6B655E]">(for XS–XXL sizing)</span>
+                <span className="font-normal text-[#9A958C]">(for XS–XXL sizing)</span>
               </p>
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="space-y-1">
-                  <Label htmlFor="upload-height" className="text-[11px] text-[#6B655E]">
+                  <Label htmlFor="upload-height" className="text-[11px] text-[#9A958C]">
                     Height (cm)
                   </Label>
                   <Input
@@ -329,10 +331,11 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                     placeholder="168"
                     value={heightCm}
                     onChange={(e) => setHeightCm(e.target.value)}
+                    className="bg-[#111115]"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="upload-chest" className="text-[11px] text-[#6B655E]">
+                  <Label htmlFor="upload-chest" className="text-[11px] text-[#9A958C]">
                     Chest (cm)
                   </Label>
                   <Input
@@ -343,10 +346,11 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                     placeholder="92"
                     value={chestCm}
                     onChange={(e) => setChestCm(e.target.value)}
+                    className="bg-[#111115]"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="upload-waist" className="text-[11px] text-[#6B655E]">
+                  <Label htmlFor="upload-waist" className="text-[11px] text-[#9A958C]">
                     Waist (cm)
                   </Label>
                   <Input
@@ -357,6 +361,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                     placeholder="76"
                     value={waistCm}
                     onChange={(e) => setWaistCm(e.target.value)}
+                    className="bg-[#111115]"
                   />
                 </div>
               </div>
@@ -365,12 +370,12 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
         </div>
 
         {fileError && (
-          <p className="rounded-md border border-[#C98585] bg-[#FDF5F5] px-3.5 py-2 text-xs font-medium text-[#8F2D2D]">
+          <p className="rounded-md border border-rose-500/35 bg-[#1F1215] px-3.5 py-2 text-xs font-medium text-rose-300">
             {fileError}
           </p>
         )}
 
-        <div className="flex justify-end gap-2 border-t border-[#E4DFD7] pt-5">
+        <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-5">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>

@@ -20,7 +20,7 @@ export function Tabs({ items, value, onValueChange, className }: TabsProps) {
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[#E4DFD7]',
+        'flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-white/[0.08]',
         className
       )}
       role="tablist"
@@ -35,10 +35,10 @@ export function Tabs({ items, value, onValueChange, className }: TabsProps) {
             aria-selected={active}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              '-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 pt-1 text-sm font-medium tracking-wide transition-colors',
+              '-mb-px inline-flex items-center gap-1.5 border-b pb-2.5 pt-1 text-sm font-medium tracking-wide transition-colors',
               active
-                ? 'border-[#121212] text-[#121212]'
-                : 'border-transparent text-[#6B655E] hover:border-[#D5CFC6] hover:text-[#121212]'
+                ? 'border-[#D8B979] text-[#F5F1E8]'
+                : 'border-transparent text-[#9A958C] hover:border-white/25 hover:text-[#F5F1E8]'
             )}
           >
             <span>{item.label}</span>
@@ -46,7 +46,7 @@ export function Tabs({ items, value, onValueChange, className }: TabsProps) {
               <span
                 className={cn(
                   'text-[11px] font-medium tabular-nums',
-                  active ? 'text-[#B85D3B]' : 'text-[#6B655E]/75'
+                  active ? 'text-[#D8B979]' : 'text-[#9A958C]'
                 )}
               >
                 {item.badge}

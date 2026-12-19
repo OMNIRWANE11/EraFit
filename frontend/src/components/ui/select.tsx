@@ -30,7 +30,7 @@ export function Select({
         value={value}
         aria-label={ariaLabel}
         onChange={(e) => onValueChange(e.target.value)}
-        className="h-9 w-full appearance-none rounded-md border border-[#E4DFD7] bg-[#FFFFFF] pl-3 pr-8 text-sm font-medium text-[#121212] focus-visible:border-[#121212] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#121212]"
+        className="h-9 w-full appearance-none rounded-md border border-white/[0.1] bg-[#18181E] pl-3 pr-8 text-sm font-medium text-[#F5F1E8] focus-visible:border-[#D8B979]/55 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D8B979]/45"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -38,7 +38,7 @@ export function Select({
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-[#6B655E]" />
+      <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-[#9A958C]" />
     </div>
   );
 }

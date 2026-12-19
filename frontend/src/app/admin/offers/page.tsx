@@ -184,15 +184,15 @@ export default function AdminOffersPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-5 border-b border-[#E4DFD7] pb-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#B85D3B]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#D8B979]">
             Offer &amp; Affiliate Index
           </p>
-          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-[#121212]">
+          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-[#F5F1E8]">
             Manage Store URLs, INR Prices &amp; Sizes
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#6B655E]">
+          <p className="mt-2 max-w-2xl text-sm text-[#9A958C]">
             Configure Amazon, Flipkart, Myntra, and Meesho product links; EraFit automatically
             appends your Amazon Associates tag &amp; CueLinks sub-ID.
           </p>
@@ -206,15 +206,15 @@ export default function AdminOffersPage() {
           onClick={() => void handleTriggerSync()}
           className="gap-2"
         >
-          <RefreshCw className={cn('h-4 w-4 text-[#B85D3B]', syncing && 'animate-spin')} />
+          <RefreshCw className={cn('h-4 w-4 text-[#D8B979]', syncing && 'animate-spin')} />
           {syncing ? 'Running Price Sync...' : 'Trigger Price Sync'}
         </Button>
       </div>
 
       {lastSyncReport && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#C8DDD1] bg-[#EEF5F0] px-4 py-3 text-xs text-[#265A3D]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-400/30 bg-emerald-950/50 px-4 py-3 text-xs text-emerald-200">
           <div className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-300" />
             Last manual sync completed: {lastSyncReport.syncedOffersCount} offers checked across{' '}
             {lastSyncReport.itemsEvaluated} items ({lastSyncReport.validUrlsCount} valid URLs).
           </div>
@@ -223,16 +223,16 @@ export default function AdminOffersPage() {
       )}
 
       {/* Era & Clothing Item Selectors */}
-      <div className="grid gap-4 rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-5 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-md border border-white/[0.08] bg-[#111115] p-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="admin-era-select" className="text-xs uppercase tracking-wider text-[#6B655E]">
+          <Label htmlFor="admin-era-select" className="text-xs uppercase tracking-wider text-[#9A958C]">
             01 / Select Fashion Era
           </Label>
           <select
             id="admin-era-select"
             value={selectedEra}
             onChange={(e) => setSelectedEra(e.target.value)}
-            className="h-10 w-full rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-3 text-sm font-medium text-[#121212] focus:border-[#121212] focus:outline-none"
+            className="h-10 w-full rounded-md border border-white/[0.1] bg-[#18181E] px-3 text-sm font-medium text-[#F5F1E8] focus:border-[#D8B979]/55 focus:outline-none"
           >
             {eras.map((era) => (
               <option key={era.slug} value={era.slug}>
@@ -243,14 +243,14 @@ export default function AdminOffersPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="admin-item-select" className="text-xs uppercase tracking-wider text-[#6B655E]">
+          <Label htmlFor="admin-item-select" className="text-xs uppercase tracking-wider text-[#9A958C]">
             02 / Select Clothing Item
           </Label>
           <select
             id="admin-item-select"
             value={selectedItemId}
             onChange={(e) => setSelectedItemId(e.target.value)}
-            className="h-10 w-full rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-3 text-sm font-medium text-[#121212] focus:border-[#121212] focus:outline-none"
+            className="h-10 w-full rounded-md border border-white/[0.1] bg-[#18181E] px-3 text-sm font-medium text-[#F5F1E8] focus:border-[#D8B979]/55 focus:outline-none"
           >
             {eraItems.map((item) => (
               <option key={item.id} value={item.id}>
@@ -263,32 +263,32 @@ export default function AdminOffersPage() {
 
       {/* 4 Store Editors */}
       {loading || !activeItem ? (
-        <div className="h-64 animate-pulse rounded-md border border-[#E4DFD7] bg-[#FCFBF8]" />
+        <div className="h-64 animate-pulse rounded-md border border-white/[0.08] bg-[#111115]" />
       ) : (
         <form onSubmit={handleSaveOffers} className="space-y-6">
           <div className="grid gap-5 lg:grid-cols-2">
             {draftOffers.map((offer) => (
               <div
                 key={offer.platform}
-                className="overflow-hidden rounded-md border border-[#E4DFD7] bg-[#FFFFFF]"
+                className="overflow-hidden rounded-md border border-white/[0.08] bg-[#111115]"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-[#E4DFD7] bg-[#FCFBF8] px-5 py-3.5">
+                <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] bg-[#18181E]/60 px-5 py-3.5">
                   <div>
-                    <h2 className="font-serif text-xl font-semibold text-[#121212]">
+                    <h2 className="font-serif text-xl font-semibold text-[#F5F1E8]">
                       {offer.platform}
                     </h2>
-                    <p className="text-xs text-[#6B655E]">
+                    <p className="text-xs text-[#9A958C]">
                       Last checked: {formatCheckedTimestamp(offer.lastCheckedAt)}
                     </p>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#121212]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-white/[0.1] bg-[#18181E] px-3 py-1.5 text-xs font-medium text-[#F5F1E8]">
                     <input
                       type="checkbox"
                       checked={offer.inStock}
                       onChange={(e) =>
                         updateOfferField(offer.platform, 'inStock', e.target.checked)
                       }
-                      className="h-3.5 w-3.5 accent-[#265A3D]"
+                      className="h-3.5 w-3.5 accent-[#D8B979]"
                     />
                     In Stock
                   </label>
@@ -296,7 +296,7 @@ export default function AdminOffersPage() {
 
                 <div className="space-y-4 p-5">
                   <div className="space-y-1.5">
-                    <Label htmlFor={`url-${offer.platform}`} className="text-xs text-[#6B655E]">
+                    <Label htmlFor={`url-${offer.platform}`} className="text-xs text-[#9A958C]">
                       Product URL
                     </Label>
                     <Input
@@ -312,7 +312,7 @@ export default function AdminOffersPage() {
 
                   <div className="grid grid-cols-3 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor={`price-${offer.platform}`} className="text-xs text-[#6B655E]">
+                      <Label htmlFor={`price-${offer.platform}`} className="text-xs text-[#9A958C]">
                         Price (₹)
                       </Label>
                       <Input
@@ -326,7 +326,7 @@ export default function AdminOffersPage() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor={`mrp-${offer.platform}`} className="text-xs text-[#6B655E]">
+                      <Label htmlFor={`mrp-${offer.platform}`} className="text-xs text-[#9A958C]">
                         MRP (₹)
                       </Label>
                       <Input
@@ -340,7 +340,7 @@ export default function AdminOffersPage() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor={`del-${offer.platform}`} className="text-xs text-[#6B655E]">
+                      <Label htmlFor={`del-${offer.platform}`} className="text-xs text-[#9A958C]">
                         Delivery
                       </Label>
                       <Input
@@ -354,7 +354,7 @@ export default function AdminOffersPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-[#6B655E]">Available Sizes</Label>
+                    <Label className="text-xs text-[#9A958C]">Available Sizes</Label>
                     <div className="flex flex-wrap gap-1.5">
                       {SIZES.map((sz) => {
                         const checked = offer.availableSizes.includes(sz);
@@ -366,8 +366,8 @@ export default function AdminOffersPage() {
                             className={cn(
                               'h-8 min-w-10 rounded-md border px-2.5 text-xs font-medium transition-colors',
                               checked
-                                ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
-                                : 'border-[#E4DFD7] bg-[#FCFBF8] text-[#6B655E] hover:text-[#121212]'
+                                ? 'border-[#D8B979] bg-[#D8B979] font-semibold text-[#0A0A0C]'
+                                : 'border-white/[0.08] bg-[#18181E] text-[#9A958C] hover:text-[#F5F1E8]'
                             )}
                           >
                             {sz}
@@ -378,9 +378,9 @@ export default function AdminOffersPage() {
                   </div>
 
                   {offer.affiliateUrl && (
-                    <div className="rounded-md border border-[#E4DFD7] bg-[#F6F4EF]/75 p-3 text-[11px] text-[#6B655E]">
-                      <span className="inline-flex items-center gap-1 font-medium text-[#121212]">
-                        <ShieldCheck className="h-3.5 w-3.5 text-[#265A3D]" />
+                    <div className="rounded-md border border-white/[0.08] bg-[#18181E] p-3 text-[11px] text-[#9A958C]">
+                      <span className="inline-flex items-center gap-1 font-medium text-[#F5F1E8]">
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
                         Generated Affiliate URL:
                       </span>
                       <p className="mt-0.5 break-all font-mono">{offer.affiliateUrl}</p>

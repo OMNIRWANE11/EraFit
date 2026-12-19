@@ -21,17 +21,25 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'EraFit Atelier — Generational Styling, Fit Twin Studio & INR Price Finder',
+  title: 'EraFit — Noir Atelier | Generational Styling, Fit Twin Studio & INR Finder',
   description:
-    'Explore curated 1970s to Modern fashion archives, try tailored looks on your AI Fit Twin studio model, and find the lowest in-stock Indian e-commerce prices in INR.',
+    'Luxury night-mode generational styling studio across 1970s to Modern fashion, interactive AI Fit Twin try-on, and live Indian e-commerce INR price comparison.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-[#F6F4EF] font-sans text-[#121212] antialiased selection:bg-[#B85D3B]/15 selection:text-[#121212]">
+    <html lang="en" className={`${cormorant.variable} ${jakarta.variable} dark`}>
+      <body className="min-h-screen bg-[#09090B] font-sans text-[#F5F1E8] antialiased selection:bg-[#D8B979]/25 selection:text-[#F5F1E8]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[520px]"
+          style={{
+            background:
+              'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(216, 185, 121, 0.06), transparent 72%)',
+          }}
+        />
         <BootstrapProvider>
-          <div className="flex min-h-screen flex-col">
+          <div className="relative z-10 flex min-h-screen flex-col">
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />

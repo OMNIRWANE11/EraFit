@@ -29,9 +29,9 @@ export function Slider({
 
   return (
     <div className={cn('relative flex w-full items-center py-2', className)}>
-      <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-[#E4DFD7]">
+      <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-white/[0.1]">
         <div
-          className="h-full bg-[#121212] transition-[width] duration-75"
+          className="h-full bg-[#D8B979] transition-[width] duration-75"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -47,7 +47,7 @@ export function Slider({
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
       />
       <div
-        className="pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-[#121212] bg-[#FCFBF8] transition-[left] duration-75"
+        className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-[#D8B979] bg-[#0A0A0C] shadow-sm transition-[left] duration-75"
         style={{ left: `${pct}%` }}
       />
     </div>

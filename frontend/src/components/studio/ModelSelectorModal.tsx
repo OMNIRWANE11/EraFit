@@ -134,7 +134,7 @@ export function ModelSelectorModal({
       className="max-h-[90vh] max-w-4xl overflow-y-auto"
     >
       <DialogHeader>
-        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#D8B979]">
           Atelier Model Roster
         </p>
         <DialogTitle className="text-3xl">Who wears it?</DialogTitle>
@@ -145,7 +145,7 @@ export function ModelSelectorModal({
       </DialogHeader>
 
       <div className="space-y-6">
-        {/* Two Editorial Action Cards */}
+        {/* Two Dark Action Cards */}
         <div className="grid gap-3.5 sm:grid-cols-2">
           <button
             type="button"
@@ -153,23 +153,23 @@ export function ModelSelectorModal({
               onOpenChange(false);
               onOpenBuildWizard();
             }}
-            className="group flex items-start gap-4 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-4 text-left transition-colors hover:border-[#121212]"
+            className="group flex items-start gap-4 rounded-md border border-white/[0.08] bg-[#18181E] p-4 text-left transition-colors hover:border-[#D8B979]/45"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#121212] text-[#F8F6F2]">
-              <Sparkles className="h-4 w-4 text-[#B85D3B]" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#D8B979] text-[#0A0A0C]">
+              <Sparkles className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-serif text-lg font-semibold leading-none text-[#121212]">
+                <p className="font-serif text-lg font-semibold leading-none text-[#F5F1E8]">
                   Build Your Fit Twin
                 </p>
                 {quota && (
-                  <span className="text-[11px] font-medium text-[#B85D3B]">
+                  <span className="text-[11px] font-medium text-[#D8B979]">
                     {quota.customModelsUsed}/{quota.customModelsLimit} AI Used
                   </span>
                 )}
               </div>
-              <p className="text-xs leading-relaxed text-[#6B655E]">
+              <p className="text-xs leading-relaxed text-[#9A958C]">
                 Configure undertone, hair, complexion, and exact chest, waist, and hip proportions.
               </p>
             </div>
@@ -181,22 +181,22 @@ export function ModelSelectorModal({
               onOpenChange(false);
               onOpenUploadModal();
             }}
-            className="group flex items-start gap-4 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-4 text-left transition-colors hover:border-[#121212]"
+            className="group flex items-start gap-4 rounded-md border border-white/[0.08] bg-[#18181E] p-4 text-left transition-colors hover:border-[#D8B979]/45"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#E4DFD7] bg-[#F6F4EF] text-[#121212]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/[0.12] bg-[#111115] text-[#D8B979]">
               <Upload className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-serif text-lg font-semibold leading-none text-[#121212]">
+                <p className="font-serif text-lg font-semibold leading-none text-[#F5F1E8]">
                   Upload Your Own Photo
                 </p>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#265A3D]">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-300">
                   <ShieldCheck className="h-3 w-3" />
                   Private
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-[#6B655E]">
+              <p className="text-xs leading-relaxed text-[#9A958C]">
                 Full-body photo (max 8MB) &bull; encrypted storage &bull; never trains AI.
               </p>
             </div>
@@ -204,16 +204,16 @@ export function ModelSelectorModal({
         </div>
 
         {/* Underline Source Tabs & Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4DFD7] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-3">
           <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => setTab('PRESET')}
               className={cn(
-                '-mb-[13px] border-b-2 pb-3 text-xs font-medium tracking-wide transition-colors',
+                '-mb-[13px] border-b pb-3 text-xs font-medium tracking-wide transition-colors',
                 tab === 'PRESET'
-                  ? 'border-[#121212] text-[#121212]'
-                  : 'border-transparent text-[#6B655E] hover:text-[#121212]'
+                  ? 'border-[#D8B979] text-[#F5F1E8]'
+                  : 'border-transparent text-[#9A958C] hover:text-[#F5F1E8]'
               )}
             >
               Preset Models ({presetCount})
@@ -222,10 +222,10 @@ export function ModelSelectorModal({
               type="button"
               onClick={() => setTab('MY_MODELS')}
               className={cn(
-                '-mb-[13px] border-b-2 pb-3 text-xs font-medium tracking-wide transition-colors',
+                '-mb-[13px] border-b pb-3 text-xs font-medium tracking-wide transition-colors',
                 tab === 'MY_MODELS'
-                  ? 'border-[#121212] text-[#121212]'
-                  : 'border-transparent text-[#6B655E] hover:text-[#121212]'
+                  ? 'border-[#D8B979] text-[#F5F1E8]'
+                  : 'border-transparent text-[#9A958C] hover:text-[#F5F1E8]'
               )}
             >
               My Models ({myModelsCount})
@@ -233,7 +233,7 @@ export function ModelSelectorModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-md border border-[#E4DFD7] bg-[#F6F4EF] p-0.5">
+            <div className="inline-flex rounded-md border border-white/[0.08] bg-[#18181E] p-0.5">
               {(
                 [
                   ['ALL', 'All'],
@@ -248,8 +248,8 @@ export function ModelSelectorModal({
                   className={cn(
                     'rounded-[4px] px-2.5 py-1 text-xs font-medium transition-colors',
                     genderFilter === val
-                      ? 'bg-[#121212] text-[#F8F6F2]'
-                      : 'text-[#6B655E] hover:text-[#121212]'
+                      ? 'bg-[#D8B979] font-semibold text-[#0A0A0C]'
+                      : 'text-[#9A958C] hover:text-[#F5F1E8]'
                   )}
                 >
                   {label}
@@ -261,7 +261,7 @@ export function ModelSelectorModal({
               aria-label="Filter by build"
               value={buildFilter}
               onChange={(e) => setBuildFilter(e.target.value as 'ALL' | BodyBuild)}
-              className="h-8 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#121212] focus:border-[#121212] focus:outline-none"
+              className="h-8 rounded-md border border-white/[0.1] bg-[#18181E] px-2.5 text-xs font-medium text-[#F5F1E8] focus:border-[#D8B979]/55 focus:outline-none"
             >
               {BUILD_FILTERS.map((b) => (
                 <option key={b.value} value={b.value}>
@@ -274,7 +274,7 @@ export function ModelSelectorModal({
               aria-label="Filter by height"
               value={heightFilter}
               onChange={(e) => setHeightFilter(e.target.value as HeightRange)}
-              className="h-8 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#121212] focus:border-[#121212] focus:outline-none"
+              className="h-8 rounded-md border border-white/[0.1] bg-[#18181E] px-2.5 text-xs font-medium text-[#F5F1E8] focus:border-[#D8B979]/55 focus:outline-none"
             >
               <option value="ALL">All Heights</option>
               <option value="PETITE">Petite (&lt; 5&apos;5&quot;)</option>
@@ -286,13 +286,13 @@ export function ModelSelectorModal({
 
         {/* Model Grid */}
         {filteredModels.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#E4DFD7] bg-[#F6F4EF]/50 p-10 text-center">
-            <p className="font-serif text-xl font-semibold text-[#121212]">
+          <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-white/[0.12] bg-[#18181E]/60 p-10 text-center">
+            <p className="font-serif text-xl font-semibold text-[#F5F1E8]">
               {tab === 'MY_MODELS'
                 ? 'No custom or uploaded models yet'
                 : 'No preset models match these filters'}
             </p>
-            <p className="mt-1 max-w-md text-xs text-[#6B655E]">
+            <p className="mt-1 max-w-md text-xs text-[#9A958C]">
               {tab === 'MY_MODELS'
                 ? 'Create a custom AI Fit Twin or upload a private full-body photo above.'
                 : 'Reset Build, Height, or Gender filters to view all studio models.'}
@@ -341,13 +341,13 @@ export function ModelSelectorModal({
                     onOpenChange(false);
                   }}
                   className={cn(
-                    'group cursor-pointer overflow-hidden rounded-md border bg-[#FFFFFF] transition-colors',
+                    'group cursor-pointer overflow-hidden rounded-md border bg-[#18181E] transition-colors',
                     isSelected
-                      ? 'border-[#121212] ring-1 ring-[#121212]'
-                      : 'border-[#E4DFD7] hover:border-[#121212]'
+                      ? 'border-[#D8B979] ring-1 ring-[#D8B979]/40'
+                      : 'border-white/[0.08] hover:border-[#D8B979]/35'
                   )}
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EFECE6]">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#0E0E12]">
                     {model.baseImageUrl ? (
                       <Image
                         src={model.baseImageUrl}
@@ -357,13 +357,13 @@ export function ModelSelectorModal({
                         className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-[#6B655E]">
+                      <div className="flex h-full items-center justify-center text-xs text-[#9A958C]">
                         No Preview
                       </div>
                     )}
 
                     <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
-                      <span className="rounded-sm bg-[#FCFBF8]/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#121212] backdrop-blur-sm">
+                      <span className="rounded-sm border border-white/15 bg-[#09090B]/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#F5F1E8] backdrop-blur-md">
                         {model.sourceType === 'PRESET'
                           ? model.category === 'FEMALE'
                             ? 'Women'
@@ -379,7 +379,7 @@ export function ModelSelectorModal({
                           disabled={deletingId === model.id}
                           onClick={(e) => void handleDelete(e, model)}
                           title="Delete this model"
-                          className="flex h-7 w-7 items-center justify-center rounded-sm border border-[#E4DFD7] bg-[#FCFBF8]/95 text-[#6B655E] backdrop-blur-sm transition-colors hover:border-[#8F2D2D] hover:text-[#8F2D2D]"
+                          className="flex h-7 w-7 items-center justify-center rounded-sm border border-white/15 bg-[#09090B]/80 text-[#9A958C] backdrop-blur-md transition-colors hover:border-rose-400/60 hover:text-rose-300"
                         >
                           {deletingId === model.id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -391,8 +391,8 @@ export function ModelSelectorModal({
                     </div>
 
                     {model.isPrivate && isUserOwned && (
-                      <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-sm bg-[#121212]/75 px-2 py-0.5 text-[10px] font-medium text-[#F8F6F2] backdrop-blur-sm">
-                        <Lock className="h-2.5 w-2.5" />
+                      <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-sm border border-white/15 bg-[#09090B]/80 px-2 py-0.5 text-[10px] font-medium text-[#F5F1E8] backdrop-blur-md">
+                        <Lock className="h-2.5 w-2.5 text-[#D8B979]" />
                         Private
                       </span>
                     )}
@@ -401,18 +401,18 @@ export function ModelSelectorModal({
                   <div className="space-y-3 p-4">
                     <div>
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="truncate font-serif text-lg font-semibold text-[#121212]">
+                        <p className="truncate font-serif text-lg font-semibold text-[#F5F1E8]">
                           {model.name}
                         </p>
-                        <span className="shrink-0 text-[11px] font-medium text-[#B85D3B]">
+                        <span className="shrink-0 text-[11px] font-medium text-[#D8B979]">
                           {titleCase(model.computedBuild)}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-[#6B655E]">
+                      <p className="mt-0.5 text-xs text-[#9A958C]">
                         {Math.round(model.heightCm)} cm ({formatFeetInches(model.heightCm)}) &bull;{' '}
                         {titleCase(model.undertone)}
                       </p>
-                      <p className="mt-0.5 truncate text-[11px] text-[#6B655E]/85">
+                      <p className="mt-0.5 truncate text-[11px] text-[#9A958C]">
                         {model.skinTone} &bull; {model.computedBodyShape.replace('_', ' ')}
                       </p>
                     </div>

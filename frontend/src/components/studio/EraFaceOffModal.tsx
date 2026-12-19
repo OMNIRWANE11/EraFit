@@ -145,32 +145,35 @@ export function EraFaceOffModal({
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-      // Alabaster Editorial Background
-      ctx.fillStyle = '#F6F4EF';
+      // Noir Obsidian Background
+      ctx.fillStyle = '#09090B';
       ctx.fillRect(0, 0, width, height);
 
-      // Obsidian Header Banner
-      ctx.fillStyle = '#121212';
+      // Header Banner
+      ctx.fillStyle = '#111115';
       drawRoundedRect(ctx, 48, 36, width - 96, 108, 8);
       ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(216, 185, 121, 0.35)';
+      ctx.stroke();
 
-      ctx.fillStyle = '#F8F6F2';
+      ctx.fillStyle = '#F5F1E8';
       ctx.font = '600 32px Georgia, serif';
-      ctx.fillText('Which look should I wear?   Look A  vs  Look B', 84, 90);
+      ctx.fillText('Which look should I wear?   Option A  vs  Option B', 84, 90);
 
-      ctx.fillStyle = '#D5CFC6';
+      ctx.fillStyle = '#D8B979';
       ctx.font = '500 17px system-ui, -apple-system, sans-serif';
       ctx.fillText(
         `Model: ${activeModel?.name || 'EraFit Model'} (${Math.round(
           activeModel?.heightCm || 165
-        )} cm, ${activeModel?.computedBuild || 'AVERAGE'})  •  EraFit Atelier`,
+        )} cm, ${activeModel?.computedBuild || 'AVERAGE'})  •  EraFit Noir Atelier`,
         84,
         122
       );
 
       const cards: Array<{ tag: string; accent: string; look: FaceOffLookEntry; x: number }> = [
-        { tag: 'OPTION A', accent: '#B85D3B', look: lookA, x: 48 },
-        { tag: 'OPTION B', accent: '#121212', look: lookB, x: 616 },
+        { tag: 'OPTION A', accent: '#D8B979', look: lookA, x: 48 },
+        { tag: 'OPTION B', accent: 'rgba(255,255,255,0.22)', look: lookB, x: 616 },
       ];
 
       for (const card of cards) {
@@ -178,7 +181,7 @@ export function EraFaceOffModal({
         const cardH = 696;
         const cardY = 168;
 
-        ctx.fillStyle = '#FCFBF8';
+        ctx.fillStyle = '#111115';
         drawRoundedRect(ctx, card.x, cardY, cardW, cardH, 8);
         ctx.fill();
         ctx.lineWidth = 2;
@@ -203,7 +206,7 @@ export function EraFaceOffModal({
             const drawW = loaded.width * scale;
             const drawH = loaded.height * scale;
             const offsetX = imgX + (imgW - drawW) / 2;
-            const offsetY = imgY; // Preserve head framing at top
+            const offsetY = imgY; // Keep head aligned cleanly at top
             ctx.drawImage(loaded, offsetX, offsetY, drawW, drawH);
             drewImage = true;
           } catch {
@@ -212,29 +215,29 @@ export function EraFaceOffModal({
         }
 
         if (!drewImage) {
-          ctx.fillStyle = '#161513';
+          ctx.fillStyle = '#18181E';
           ctx.fillRect(imgX, imgY, imgW, imgH);
-          ctx.fillStyle = '#F8F6F2';
+          ctx.fillStyle = '#F5F1E8';
           ctx.font = '600 24px Georgia, serif';
           ctx.fillText(card.look.eraName, imgX + 24, imgY + 230);
         }
         ctx.restore();
 
         // Option Tag
-        ctx.fillStyle = card.accent;
+        ctx.fillStyle = card.tag === 'OPTION A' ? '#D8B979' : '#18181E';
         drawRoundedRect(ctx, imgX + 14, imgY + 14, 126, 34, 4);
         ctx.fill();
-        ctx.fillStyle = '#F8F6F2';
+        ctx.fillStyle = card.tag === 'OPTION A' ? '#0A0A0C' : '#F5F1E8';
         ctx.font = '600 14px system-ui, sans-serif';
         ctx.fillText(card.tag, imgX + 28, imgY + 36);
 
         // Footer Details inside card
         const totalInr = computeLookBestTotal(card.look.garments);
-        ctx.fillStyle = '#121212';
+        ctx.fillStyle = '#F5F1E8';
         ctx.font = '600 24px Georgia, serif';
         ctx.fillText(card.look.eraName, card.x + 24, cardY + 552);
 
-        ctx.fillStyle = '#6B655E';
+        ctx.fillStyle = '#9A958C';
         ctx.font = '500 17px system-ui, sans-serif';
         ctx.fillText(
           `Size ${card.look.result.recommendedSize || 'M'}  •  Harmony ${
@@ -244,7 +247,7 @@ export function EraFaceOffModal({
           cardY + 586
         );
 
-        ctx.fillStyle = '#121212';
+        ctx.fillStyle = '#D8B979';
         ctx.font = '700 26px system-ui, sans-serif';
         ctx.fillText(
           `Best Store Total: ₹${totalInr.toLocaleString('en-IN')}`,
@@ -252,14 +255,14 @@ export function EraFaceOffModal({
           cardY + 634
         );
 
-        ctx.fillStyle = '#6B655E';
+        ctx.fillStyle = '#9A958C';
         ctx.font = '400 14px system-ui, sans-serif';
         const itemSummary = card.look.garments.map((g) => g.name).join(' • ').slice(0, 58);
         ctx.fillText(itemSummary, card.x + 24, cardY + 668);
       }
 
       // Bottom Caption
-      ctx.fillStyle = '#6B655E';
+      ctx.fillStyle = '#9A958C';
       ctx.font = '500 16px system-ui, sans-serif';
       ctx.fillText(
         'Vote A or B in WhatsApp! • Live INR comparison across Amazon, Flipkart, Myntra & Meesho',
@@ -298,11 +301,11 @@ export function EraFaceOffModal({
     >
       <DialogHeader>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+          <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#D8B979]">
             Side-by-Side Fitting
           </span>
           {activeModel && (
-            <span className="text-xs text-[#6B655E]">Model: {activeModel.name}</span>
+            <span className="text-xs text-[#9A958C]">Model: {activeModel.name}</span>
           )}
         </div>
         <DialogTitle className="text-3xl">Compare Two Looks Side-by-Side</DialogTitle>
@@ -313,7 +316,7 @@ export function EraFaceOffModal({
       </DialogHeader>
 
       {!lookA ? (
-        <div className="rounded-md border border-dashed border-[#E4DFD7] bg-[#F6F4EF]/50 p-10 text-center text-sm text-[#6B655E]">
+        <div className="rounded-md border border-dashed border-white/[0.12] bg-[#18181E] p-10 text-center text-sm text-[#9A958C]">
           Render at least one try-on look first to compare silhouettes side-by-side.
         </div>
       ) : (
@@ -322,8 +325,8 @@ export function EraFaceOffModal({
             {/* LOOK A */}
             <FaceOffColumn
               sideLabel="Option A"
-              accentClass="border-[#B85D3B]"
-              badgeClass="bg-[#B85D3B] text-[#F8F6F2]"
+              accentClass="border-[#D8B979]/50"
+              badgeClass="bg-[#D8B979] text-[#0A0A0C]"
               look={lookA}
               allLooks={looks}
               onSelectLookId={setLookAId}
@@ -335,8 +338,8 @@ export function EraFaceOffModal({
             {lookB ? (
               <FaceOffColumn
                 sideLabel="Option B"
-                accentClass="border-[#121212]"
-                badgeClass="bg-[#121212] text-[#F8F6F2]"
+                accentClass="border-white/[0.12]"
+                badgeClass="border border-white/[0.15] bg-[#111115] text-[#F5F1E8]"
                 look={lookB}
                 allLooks={looks.filter((l) => l.id !== lookA.id)}
                 onSelectLookId={setLookBId}
@@ -344,17 +347,17 @@ export function EraFaceOffModal({
                 onAdd={() => void handleQuickAdd('B', lookB)}
               />
             ) : (
-              <div className="flex flex-col justify-between rounded-md border border-dashed border-[#E4DFD7] bg-[#F6F4EF]/60 p-6">
+              <div className="flex flex-col justify-between rounded-md border border-dashed border-white/[0.14] bg-[#18181E] p-6">
                 <div className="space-y-3">
-                  <span className="inline-block rounded-sm border border-[#E4DFD7] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#6B655E]">
+                  <span className="inline-block rounded-sm border border-white/[0.12] bg-[#111115] px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#9A958C]">
                     Option B &bull; Challenger
                   </span>
-                  <h3 className="font-serif text-2xl font-semibold text-[#121212]">
+                  <h3 className="font-serif text-2xl font-semibold text-[#F5F1E8]">
                     Pair another era against {lookA.eraName}
                   </h3>
-                  <p className="text-xs leading-relaxed text-[#6B655E]">
+                  <p className="text-xs leading-relaxed text-[#9A958C]">
                     Choose a decade to render Option B on{' '}
-                    <strong className="font-medium text-[#121212]">{activeModel?.name}</strong> and
+                    <strong className="font-medium text-[#F5F1E8]">{activeModel?.name}</strong> and
                     unlock side-by-side pricing &amp; WhatsApp poll export.
                   </p>
 
@@ -369,8 +372,8 @@ export function EraFaceOffModal({
                           className={cn(
                             'rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors',
                             quickEraSlug === era.slug
-                              ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
-                              : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#121212] hover:border-[#121212]'
+                              ? 'border-[#D8B979] bg-[#D8B979] font-semibold text-[#0A0A0C]'
+                              : 'border-white/[0.08] bg-[#111115] text-[#F5F1E8] hover:border-[#D8B979]/40'
                           )}
                         >
                           {era.decadeLabel}
@@ -393,7 +396,7 @@ export function EraFaceOffModal({
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4 text-[#B85D3B]" />
+                      <Sparkles className="h-4 w-4" />
                       Render {quickEraSlug.toUpperCase()} Challenger
                     </>
                   )}
@@ -403,8 +406,8 @@ export function EraFaceOffModal({
           </div>
 
           {/* Bottom Bar with WhatsApp Poll Export */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4DFD7] pt-5">
-            <p className="text-xs text-[#6B655E]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-5">
+            <p className="text-xs text-[#9A958C]">
               {lookA && lookB
                 ? 'Ready to export an A vs B PNG image sized for WhatsApp group polls.'
                 : 'Generate Option B to unlock the WhatsApp poll image export.'}
@@ -465,11 +468,11 @@ function FaceOffColumn({
   const cartSize = toCartSize(recSize);
 
   return (
-    <div className={cn('space-y-4 rounded-md border bg-[#FFFFFF] p-4', accentClass)}>
+    <div className={cn('space-y-4 rounded-md border bg-[#18181E] p-4', accentClass)}>
       <div className="flex items-center justify-between gap-2">
         <span
           className={cn(
-            'rounded-sm px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider',
+            'rounded-sm px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider',
             badgeClass
           )}
         >
@@ -481,7 +484,7 @@ function FaceOffColumn({
             aria-label={`Choose look for ${sideLabel}`}
             value={look.id}
             onChange={(e) => onSelectLookId(e.target.value)}
-            className="h-8 max-w-[200px] rounded-md border border-[#E4DFD7] bg-[#FCFBF8] px-2 text-xs font-medium text-[#121212]"
+            className="h-8 max-w-[200px] rounded-md border border-white/[0.1] bg-[#111115] px-2 text-xs font-medium text-[#F5F1E8]"
           >
             {allLooks.map((entry) => (
               <option key={entry.id} value={entry.id}>
@@ -490,13 +493,13 @@ function FaceOffColumn({
             ))}
           </select>
         ) : (
-          <span className="text-[11px] font-medium text-[#6B655E]">
+          <span className="text-[11px] font-medium text-[#9A958C]">
             {look.result.fitPreference} Fit
           </span>
         )}
       </div>
 
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-[#E4DFD7] bg-[#161513]">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-white/[0.1] bg-[#0E0E12]">
         {look.result.resultImageUrl ? (
           <Image
             src={look.result.resultImageUrl}
@@ -506,7 +509,7 @@ function FaceOffColumn({
             className="object-cover object-top"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-[#A9A299]">
+          <div className="flex h-full items-center justify-center text-xs text-[#9A958C]">
             Preview Unavailable
           </div>
         )}
@@ -515,22 +518,22 @@ function FaceOffColumn({
       <div className="space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="font-serif text-xl font-semibold text-[#121212]">{look.eraName}</h3>
-            <p className="text-xs text-[#6B655E]">
+            <h3 className="font-serif text-xl font-semibold text-[#F5F1E8]">{look.eraName}</h3>
+            <p className="text-xs text-[#9A958C]">
               {look.garments.length} piece(s) &bull; {look.result.scene.replace(/_/g, ' ')}
             </p>
           </div>
-          <p className="font-serif text-xl font-semibold text-[#121212]">
+          <p className="font-serif text-xl font-semibold text-[#D8B979]">
             {formatInr(totalInr)}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 border-t border-[#E4DFD7] pt-2.5 text-xs">
-          <span className="text-[#121212]">
-            Size <strong className="font-semibold">{recSize}</strong>
+        <div className="flex flex-wrap gap-3 border-t border-white/[0.08] pt-2.5 text-xs">
+          <span className="text-[#F5F1E8]">
+            Size <strong className="font-semibold text-[#D8B979]">{recSize}</strong>
           </span>
-          <span className="text-[#E4DFD7]">&bull;</span>
-          <span className="text-[#B85D3B]">
+          <span className="text-white/20">&bull;</span>
+          <span className="text-emerald-300">
             Harmony {look.result.colorHarmonyScore ?? 90}/100
           </span>
         </div>
@@ -539,7 +542,7 @@ function FaceOffColumn({
           {look.garments.map((g) => (
             <span
               key={g.id}
-              className="rounded-sm border border-[#E4DFD7] bg-[#F6F4EF] px-2 py-0.5 text-[11px] text-[#6B655E]"
+              className="rounded-sm border border-white/[0.08] bg-[#111115] px-2 py-0.5 text-[11px] text-[#9A958C]"
             >
               {g.name}
             </span>

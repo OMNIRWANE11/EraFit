@@ -314,7 +314,7 @@ export function StudioWorkspace() {
         title: res.cached ? 'Loaded cached look' : 'AI Try-On Ready',
         description: res.cached
           ? 'Instant cache hit (0 try-on quota used).'
-          : `Recommended Size ${finalResult.recommendedSize || 'M'} • Color Harmony ${
+          : `Recommended Size ${finalResult.recommendedSize || 'M'} \u2022 Color Harmony ${
               finalResult.colorHarmonyScore ?? 90
             }/100`,
       });
@@ -363,7 +363,7 @@ export function StudioWorkspace() {
 
       pushToast({
         title: `${era.decadeLabel} Look Ready`,
-        description: 'Compare side-by-side and export a WhatsApp poll card.',
+        description: 'Compare side-by-side and export your WhatsApp poll card.',
       });
     } catch (err) {
       pushToast({
@@ -426,29 +426,29 @@ export function StudioWorkspace() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Split Editorial Workspace (42% Calm Left Studio Rail / 58% Sticky Right Runway Stage) */}
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[42fr_58fr] lg:gap-12">
+      {/* Split Studio Layout: 42% Calm Left Rail / 58% Sticky Right Runway Stage */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[42fr_58fr] lg:gap-10">
         {/* LEFT STUDIO RAIL */}
-        <aside className="order-2 space-y-8 lg:order-1">
+        <aside className="order-2 divide-y divide-white/[0.08] rounded-md border border-white/[0.08] bg-[#111115] p-5 sm:p-6 lg:order-1">
           {/* 01 / MODEL */}
-          <section className="space-y-4 border-b border-[#E4DFD7] pb-7">
+          <section className="space-y-4 pb-6">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+              <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#D8B979]">
                 01 / Model
               </span>
               {activeModel && (
-                <span className="text-[11px] font-medium tracking-wide text-[#B85D3B]">
+                <span className="text-[11px] font-medium text-[#9A958C]">
                   {formatSourceLabel(activeModel.sourceType)}
                 </span>
               )}
             </div>
 
             {loadingModels ? (
-              <div className="h-20 animate-pulse rounded-md border border-[#E4DFD7] bg-[#FCFBF8]" />
+              <div className="h-20 animate-pulse rounded-md border border-white/[0.08] bg-[#18181E]" />
             ) : activeModel ? (
-              <div className="flex items-center justify-between gap-4 rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-3.5">
+              <div className="flex items-center justify-between gap-3.5 rounded-md border border-white/[0.08] bg-[#18181E] p-3.5 transition-colors hover:border-[#D8B979]/35">
                 <div className="flex min-w-0 items-center gap-3.5">
-                  <div className="relative h-[74px] w-[56px] shrink-0 overflow-hidden rounded-sm border border-[#E4DFD7] bg-[#EFECE6]">
+                  <div className="relative h-[74px] w-[56px] shrink-0 overflow-hidden rounded-sm border border-white/[0.1] bg-[#0E0E12]">
                     {activeModel.baseImageUrl ? (
                       <Image
                         src={activeModel.baseImageUrl}
@@ -458,17 +458,17 @@ export function StudioWorkspace() {
                         className="object-cover object-top"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[10px] text-[#6B655E]">
+                      <div className="flex h-full w-full items-center justify-center text-[10px] text-[#9A958C]">
                         Model
                       </div>
                     )}
                   </div>
 
                   <div className="min-w-0">
-                    <h2 className="truncate font-serif text-xl font-semibold leading-tight text-[#121212]">
+                    <h2 className="truncate font-serif text-xl font-semibold leading-tight text-[#F5F1E8]">
                       {activeModel.name}
                     </h2>
-                    <p className="mt-1 text-xs text-[#6B655E]">
+                    <p className="mt-1 text-xs text-[#9A958C]">
                       {Math.round(activeModel.heightCm)} cm &bull;{' '}
                       {formatTitleCase(activeModel.computedBuild)} &bull;{' '}
                       {formatTitleCase(activeModel.undertone)}
@@ -480,7 +480,7 @@ export function StudioWorkspace() {
                   <button
                     type="button"
                     onClick={() => setSelectorOpen(true)}
-                    className="rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#121212] transition-colors hover:border-[#121212]"
+                    className="rounded-md border border-white/[0.12] bg-[#111115] px-3 py-1.5 text-xs font-medium text-[#F5F1E8] transition-colors hover:border-[#D8B979]/50"
                   >
                     Change Model
                   </button>
@@ -491,23 +491,23 @@ export function StudioWorkspace() {
                       setWizardMode('edit');
                       setWizardOpen(true);
                     }}
-                    className="text-[11px] font-medium text-[#6B655E] underline-offset-4 transition-colors hover:text-[#121212] hover:underline disabled:opacity-40"
+                    className="text-[11px] font-medium text-[#9A958C] underline-offset-4 transition-colors hover:text-[#D8B979] hover:underline disabled:opacity-40"
                   >
                     Measurements
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="rounded-md border border-dashed border-[#E4DFD7] bg-[#FCFBF8] p-4 text-center text-xs text-[#6B655E]">
+              <div className="rounded-md border border-dashed border-white/[0.12] bg-[#18181E] p-4 text-center text-xs text-[#9A958C]">
                 No studio models found. Ensure backend database is seeded.
               </div>
             )}
           </section>
 
           {/* 02 / ERA & WARDROBE */}
-          <section className="space-y-4 border-b border-[#E4DFD7] pb-7">
+          <section className="space-y-4 py-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+              <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#D8B979]">
                 02 / Era &amp; Wardrobe
               </span>
               <div className="flex items-center gap-3 text-xs">
@@ -519,29 +519,29 @@ export function StudioWorkspace() {
                   className={cn(
                     'underline-offset-4 transition-colors hover:underline',
                     genderFilter === 'MATCH'
-                      ? 'font-medium text-[#121212]'
-                      : 'text-[#6B655E] hover:text-[#121212]'
+                      ? 'font-medium text-[#F5F1E8]'
+                      : 'text-[#9A958C] hover:text-[#F5F1E8]'
                   )}
                 >
                   {genderFilter === 'MATCH'
                     ? `${activeModel?.category === 'MALE' ? 'Menswear' : 'Womenswear'}`
                     : 'All Genders'}
                 </button>
-                <span className="text-[#E4DFD7]">/</span>
+                <span className="text-white/15">/</span>
                 <button
                   type="button"
                   onClick={handleAutoPickOutfit}
-                  className="font-medium text-[#121212] underline-offset-4 transition-colors hover:text-[#B85D3B] hover:underline"
+                  className="font-medium text-[#D8B979] underline-offset-4 transition-colors hover:text-[#E8CFA0] hover:underline"
                 >
                   Auto Full Look
                 </button>
                 {selectedGarments.length > 0 && (
                   <>
-                    <span className="text-[#E4DFD7]">/</span>
+                    <span className="text-white/15">/</span>
                     <button
                       type="button"
                       onClick={() => setSelectedGarments([])}
-                      className="text-[#6B655E] underline-offset-4 transition-colors hover:text-[#8F2D2D] hover:underline"
+                      className="text-[#9A958C] underline-offset-4 transition-colors hover:text-rose-400 hover:underline"
                     >
                       Clear
                     </button>
@@ -567,17 +567,17 @@ export function StudioWorkspace() {
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-16 animate-pulse rounded-md border border-[#E4DFD7] bg-[#FCFBF8]"
+                    className="h-16 animate-pulse rounded-md border border-white/[0.08] bg-[#18181E]"
                   />
                 ))}
               </div>
             ) : visibleEraItems.length === 0 ? (
-              <p className="rounded-md border border-dashed border-[#E4DFD7] bg-[#FCFBF8] p-5 text-center text-xs text-[#6B655E]">
+              <p className="rounded-md border border-dashed border-white/[0.12] bg-[#18181E] p-5 text-center text-xs text-[#9A958C]">
                 No matching pieces in this era filter. Switch to{' '}
                 <button
                   type="button"
                   onClick={() => setGenderFilter('ALL')}
-                  className="font-medium text-[#121212] underline underline-offset-4"
+                  className="font-medium text-[#D8B979] underline underline-offset-4"
                 >
                   All Genders
                 </button>
@@ -595,12 +595,12 @@ export function StudioWorkspace() {
                       className={cn(
                         'flex w-full items-center gap-3.5 rounded-md border px-3.5 py-3 text-left transition-colors',
                         selected
-                          ? 'border-[#121212] bg-[#FFFFFF]'
-                          : 'border-[#E4DFD7] bg-[#FCFBF8] hover:border-[#B8B0A4]'
+                          ? 'border-[#D8B979] bg-[#1F1D18]'
+                          : 'border-white/[0.08] bg-[#18181E] hover:border-[#D8B979]/35'
                       )}
                     >
                       <div
-                        className="h-9 w-9 shrink-0 rounded-sm border border-black/10"
+                        className="h-9 w-9 shrink-0 rounded-sm border border-white/15"
                         style={{
                           background: `linear-gradient(135deg, ${item.colorHex} 0%, ${
                             item.secondaryColorHex || item.colorHex
@@ -609,10 +609,10 @@ export function StudioWorkspace() {
                       />
 
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-medium leading-snug text-[#121212]">
+                        <p className="text-[13px] font-medium leading-snug text-[#F5F1E8]">
                           {item.name}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#6B655E]">
+                        <p className="mt-0.5 text-[11px] text-[#9A958C]">
                           {item.category} &bull; {item.fabric} &bull; {item.gender}
                         </p>
                       </div>
@@ -621,8 +621,8 @@ export function StudioWorkspace() {
                         className={cn(
                           'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors',
                           selected
-                            ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
-                            : 'border-[#D5CFC6] bg-transparent text-transparent'
+                            ? 'border-[#D8B979] bg-[#D8B979] text-[#0A0A0C]'
+                            : 'border-white/20 bg-transparent text-transparent'
                         )}
                       >
                         <Check className="h-3 w-3" />
@@ -633,26 +633,26 @@ export function StudioWorkspace() {
               </div>
             )}
 
-            {/* Selected Piece Summary Line */}
+            {/* Quiet Active Garments Strip */}
             {selectedGarments.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="mr-1 text-[11px] font-medium text-[#6B655E]">
+                <span className="mr-1 text-[11px] font-medium text-[#9A958C]">
                   Active ({selectedGarments.length}/6):
                 </span>
                 {selectedGarments.map((item) => (
                   <span
                     key={item.id}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#E4DFD7] bg-[#FCFBF8] px-2 py-0.5 text-[11px] text-[#121212]"
+                    className="inline-flex items-center gap-1.5 rounded-sm border border-white/[0.1] bg-[#18181E] px-2 py-0.5 text-[11px] text-[#F5F1E8]"
                   >
                     <span
-                      className="h-2 w-2 rounded-full border border-black/15"
+                      className="h-2 w-2 rounded-full border border-white/25"
                       style={{ backgroundColor: item.colorHex }}
                     />
                     <span>{item.name}</span>
                     <button
                       type="button"
                       onClick={() => toggleGarmentSelection(item)}
-                      className="text-[#6B655E] transition-colors hover:text-[#121212]"
+                      className="text-[#9A958C] transition-colors hover:text-[#F5F1E8]"
                       aria-label={`Remove ${item.name}`}
                     >
                       <X className="h-3 w-3" />
@@ -664,17 +664,17 @@ export function StudioWorkspace() {
           </section>
 
           {/* 03 / FIT & STYLING */}
-          <section className="space-y-5">
+          <section className="space-y-5 pt-6">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+              <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#D8B979]">
                 03 / Fit &amp; Styling
               </span>
             </div>
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <span className="block text-xs font-medium text-[#6B655E]">Silhouette Fit</span>
-                <div className="grid grid-cols-3 rounded-md border border-[#E4DFD7] bg-[#EFECE6]/60 p-0.5">
+                <span className="block text-xs font-medium text-[#9A958C]">Silhouette Fit</span>
+                <div className="grid grid-cols-3 rounded-md border border-white/[0.08] bg-[#18181E] p-0.5">
                   {FIT_OPTIONS.map((opt) => {
                     const active = fitPreference === opt.value;
                     return (
@@ -685,8 +685,8 @@ export function StudioWorkspace() {
                         className={cn(
                           'rounded-[4px] py-2 text-xs font-medium tracking-wide transition-colors',
                           active
-                            ? 'bg-[#121212] text-[#F8F6F2]'
-                            : 'text-[#6B655E] hover:text-[#121212]'
+                            ? 'bg-[#D8B979] font-semibold text-[#0A0A0C]'
+                            : 'text-[#9A958C] hover:text-[#F5F1E8]'
                         )}
                       >
                         {opt.label}
@@ -697,8 +697,8 @@ export function StudioWorkspace() {
               </div>
 
               <div className="space-y-2">
-                <span className="block text-xs font-medium text-[#6B655E]">Styling Detail</span>
-                <div className="grid grid-cols-4 rounded-md border border-[#E4DFD7] bg-[#EFECE6]/60 p-0.5">
+                <span className="block text-xs font-medium text-[#9A958C]">Styling Detail</span>
+                <div className="grid grid-cols-4 rounded-md border border-white/[0.08] bg-[#18181E] p-0.5">
                   {STYLING_OPTIONS.map((opt) => {
                     const active = stylingOption === opt.value;
                     return (
@@ -709,8 +709,8 @@ export function StudioWorkspace() {
                         className={cn(
                           'rounded-[4px] py-2 text-xs font-medium tracking-wide transition-colors',
                           active
-                            ? 'bg-[#121212] text-[#F8F6F2]'
-                            : 'text-[#6B655E] hover:text-[#121212]'
+                            ? 'bg-[#D8B979] font-semibold text-[#0A0A0C]'
+                            : 'text-[#9A958C] hover:text-[#F5F1E8]'
                         )}
                       >
                         {opt.label}
@@ -727,14 +727,14 @@ export function StudioWorkspace() {
                 size="lg"
                 disabled={!activeModel || selectedGarments.length === 0 || generating}
                 onClick={() => void handleRunTryOn()}
-                className="h-12 w-full gap-2 text-sm font-medium tracking-wider"
+                className="h-12 w-full gap-2 bg-[#D8B979] text-sm font-semibold text-[#0A0A0C] hover:bg-[#E8CFA0]"
               >
-                <Sparkles className="h-4 w-4 text-[#B85D3B]" />
-                {generating ? 'Tailoring Look...' : 'Try On Look'}
+                <Sparkles className="h-4 w-4" />
+                {generating ? 'Tailoring Outfit...' : 'Try On Outfit'}
               </Button>
 
               {quota && (
-                <p className="text-center text-[11px] tracking-wide text-[#6B655E]">
+                <p className="text-center text-[11px] tracking-wide text-[#9A958C]">
                   {quota.tryOnsUsed} / {quota.tryOnsLimit} custom studio renders used
                   {activeModel?.sourceType === 'PRESET' ? ' \u2022 Preset models complimentary' : ''}
                 </p>
