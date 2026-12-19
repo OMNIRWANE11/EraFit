@@ -1,8 +1,228 @@
 import '../src/config/env';
-import { PrismaClient } from '@prisma/client';
+import {
+  ModelCategory,
+  ModelSourceType,
+  Prisma,
+  PrismaClient,
+  SkinUndertone,
+} from '@prisma/client';
 import { SEED_ERAS, SEED_ITEMS } from '../src/data/seedData';
+import {
+  AnatomyMeasurementsInput,
+  buildIndianSizeChart,
+  computeAnatomyProfile,
+  inferColorTemperature,
+} from '../src/utils/fitEngine';
 
 const prisma = new PrismaClient();
+
+interface PresetModelSeed extends AnatomyMeasurementsInput {
+  id: string;
+  name: string;
+  category: ModelCategory;
+  isDefault: boolean;
+  ethnicity: string;
+  ageBracket: string;
+  skinTone: string;
+  undertone: SkinUndertone;
+  hairColor: string;
+  hairStyle: string;
+  facialHair: string | null;
+  glasses: string | null;
+  extraNotes: string;
+  baseImageUrl: string;
+  turnaroundImageUrl: string;
+}
+
+const PRESET_MODELS: PresetModelSeed[] = [
+  // 4 Diverse Indian Female Presets (5'2" to 5'8")
+  {
+    id: 'preset-in-f-1',
+    name: 'Ananya Iyer',
+    category: ModelCategory.FEMALE,
+    isDefault: true,
+    ethnicity: 'South Indian',
+    ageBracket: 'Early 20s',
+    skinTone: 'Warm Golden Dusky',
+    undertone: SkinUndertone.WARM,
+    hairColor: 'Jet Black',
+    hairStyle: 'Long Wavy Layers',
+    facialHair: null,
+    glasses: null,
+    extraNotes: 'Petite editorial poise tailored for retro sarees, cropped knits & high-rise fits.',
+    heightCm: 158,
+    weightKg: 49,
+    chestCm: 84,
+    waistCm: 65,
+    hipsCm: 90,
+    shoulderCm: 36,
+    baseImageUrl: 'https://placehold.co/768x1024/1E1226/FCD34D.png?text=Ananya+Iyer+%E2%80%A2+5%272%22',
+    turnaroundImageUrl: 'https://placehold.co/1024x768/1E1226/FCD34D.png?text=Ananya+Iyer+Turnaround',
+  },
+  {
+    id: 'preset-in-f-2',
+    name: 'Meera Nair',
+    category: ModelCategory.FEMALE,
+    isDefault: false,
+    ethnicity: 'Indian',
+    ageBracket: 'Mid 20s',
+    skinTone: 'Medium Wheatish',
+    undertone: SkinUndertone.NEUTRAL,
+    hairColor: 'Espresso Brown',
+    hairStyle: 'Sleek Shoulder Lob',
+    facialHair: null,
+    glasses: 'Thin Tortoiseshell Frames',
+    extraNotes: 'Toned athletic silhouette built for structured blazers & draped tops.',
+    heightCm: 166,
+    weightKg: 57,
+    chestCm: 90,
+    waistCm: 70,
+    hipsCm: 94,
+    shoulderCm: 39.5,
+    baseImageUrl: 'https://placehold.co/768x1024/171B2E/5EEAD4.png?text=Meera+Nair+%E2%80%A2+5%275%22',
+    turnaroundImageUrl: 'https://placehold.co/1024x768/171B2E/5EEAD4.png?text=Meera+Nair+Turnaround',
+  },
+  {
+    id: 'preset-in-f-3',
+    name: 'Zoya Siddiqui',
+    category: ModelCategory.FEMALE,
+    isDefault: false,
+    ethnicity: 'North Indian',
+    ageBracket: 'Late 20s',
+    skinTone: 'Fair Ivory',
+    undertone: SkinUndertone.COOL,
+    hairColor: 'Dark Chestnut',
+    hairStyle: 'Soft Curtain Waves',
+    facialHair: null,
+    glasses: null,
+    extraNotes: 'Curvy pear silhouette highlighting high-rise flares & statement blouses.',
+    heightCm: 163,
+    weightKg: 67,
+    chestCm: 95,
+    waistCm: 76,
+    hipsCm: 106,
+    shoulderCm: 38,
+    baseImageUrl: 'https://placehold.co/768x1024/23112B/F9A8D4.png?text=Zoya+Siddiqui+%E2%80%A2+5%274%22',
+    turnaroundImageUrl: 'https://placehold.co/1024x768/23112B/F9A8D4.png?text=Zoya+Siddiqui+Turnaround',
+  },
+  {
+    id: 'preset-in-f-4',
+    name: 'Kavya Deshmukh',
+    category: ModelCategory.FEMALE,
+    isDefault: false,
+    ethnicity: 'Indian',
+    ageBracket: '30s',
+    skinTone: 'Deep Espresso',
+    undertone: SkinUndertone.WARM,
+    hairColor: 'Natural Black',
+    hairStyle: 'Voluminous Textured Curls',
+    facialHair: null,
+    glasses: null,
+    extraNotes: 'Tall runway stature suited for tailored outerwear & flowing palazzo trousers.',
+    heightCm: 173,
+    weightKg: 67,
+    chestCm: 96,
+    waistCm: 81,
+    hipsCm: 99,
+    shoulderCm: 40,
+    baseImageUrl: 'https://placehold.co/768x1024/211417/FDBA74.png?text=Kavya+Deshmukh+%E2%80%A2+5%278%22',
+    turnaroundImageUrl: 'https://placehold.co/1024x768/211417/FDBA74.png?text=Kavya+Deshmukh+Turnaround',
+  },
+
+  // 4 Diverse Indian Male Presets (5'7" to 6'1")
+  {
+    id: 'preset-in-m-1',
+    name: 'Rohan Malhotra',
+    category: ModelCategory.MALE,
+    isDefault: true,
+    ethnicity: 'North Indian',
+    ageBracket: 'Mid 20s',
+    skinTone: 'Medium Wheatish',
+    undertone: SkinUndertone.WARM,
+    hairColor: 'Natural Black',
+    hairStyle: 'Textured Taper Fade',
+    facialHair: 'Light Designer Stubble',
+    glasses: null,
+    extraNotes: 'Athletic campus-to-interview proportions with broad shoulder taper.',
+    heightCm: 175,
+    weightKg: 69,
+    chestCm: 96,
+    waistCm: 78,
+    hipsCm: 93,
+    shoulderCm: 46,
+    baseImageUrl: 'https://placehold.co/768x1024/111A2E/93C5FD.png?text=Rohan+Malhotra+%E2%80%A2+5%279%22',
+    turnaroundImageUrl: 'https://placehold.co/1024x768/111A2E/93C5FD.png?text=Rohan+Malhotra+Turnaround',
+  },
+  {
+    id: 'preset-in-m-2',
+    name: 'Arjun Menon',
+    category: ModelCategory.MALE,
+    isDefault: false,
+    ethnicity: 'South Indian',
+    ageBracket: 'Early 20s',
+    skinTone: 'Deep Espresso',
+    undertone: SkinUndertone.NEUTRAL,
+    hairColor: 'Jet Black',
+    hairStyle: 'Messy Curly Crop',
+    facialHair: 'Clean Shaven',
+    glasses: 'Matte Black Round Frames',
+    extraNotes: 'Lean indie build crafted for relaxed 90s flannels & boxy Y2K street tees.',
+    heightCm: 170,
+    weightKg: 56,
+    chestCm: 89,
+    waistCm: 74,
+    hipsCm: 89,
+    shoulderCm: 42,
+    baseImageUrl: 'https://placehold.co/768x1024/131E1B/A3E635.png?text=Arjun+Menon+%E2%80%A2+5%277%22',
+    turnaroundImageUrl: 'https://placehold.co/1024x768/131E1B/A3E635.png?text=Arjun+Menon+Turnaround',
+  },
+  {
+    id: 'preset-in-m-3',
+    name: 'Kabir Verma',
+    category: ModelCategory.MALE,
+    isDefault: false,
+    ethnicity: 'Indian',
+    ageBracket: 'Late 20s',
+    skinTone: 'Light Honey',
+    undertone: SkinUndertone.COOL,
+    hairColor: 'Dark Brown',
+    hairStyle: 'Slick Side Part',
+    facialHair: 'Trimmed Full Beard',
+    glasses: null,
+    extraNotes: 'Tall broad-chested silhouette tailored for power blazers & bandhgalas.',
+    heightCm: 185.5,
+    weightKg: 90,
+    chestCm: 110,
+    waistCm: 91,
+    hipsCm: 103,
+    shoulderCm: 49.5,
+    baseImageUrl: 'https://placehold.co/768x1024/19162B/C4B5FD.png?text=Kabir+Verma+%E2%80%A2+6%271%22',
+    turnaroundImageUrl: 'https://placehold.co/1024x768/19162B/C4B5FD.png?text=Kabir+Verma+Turnaround',
+  },
+  {
+    id: 'preset-in-m-4',
+    name: 'Siddharth Bose',
+    category: ModelCategory.MALE,
+    isDefault: false,
+    ethnicity: 'East Indian',
+    ageBracket: '30s',
+    skinTone: 'Warm Olive',
+    undertone: SkinUndertone.NEUTRAL,
+    hairColor: 'Natural Black',
+    hairStyle: 'Classic Short Side-Swept',
+    facialHair: 'Neat Moustache & Goatee',
+    glasses: 'Classic Silver Wireframes',
+    extraNotes: 'Tall balanced build designed for pleated chinos & Supima mandarin polos.',
+    heightCm: 180,
+    weightKg: 81,
+    chestCm: 101,
+    waistCm: 86,
+    hipsCm: 99,
+    shoulderCm: 45.5,
+    baseImageUrl: 'https://placehold.co/768x1024/1E1B18/FDE68A.png?text=Siddharth+Bose+%E2%80%A2+5%2711%22',
+    turnaroundImageUrl: 'https://placehold.co/1024x768/1E1B18/FDE68A.png?text=Siddharth+Bose+Turnaround',
+  },
+];
 
 async function main() {
   console.log('Seeding EraFit database...');
@@ -26,9 +246,14 @@ async function main() {
     eraIdBySlug.set(era.slug, savedEra.id);
   }
 
-  // Batch-insert clothing items mapped to the persisted Era IDs
-  await prisma.clothingItem.createMany({
-    data: SEED_ITEMS.map((item) => ({
+  // Enrich all clothing items with Indian XS-XXL size charts & color temperatures
+  const enrichedItems = SEED_ITEMS.map((item) => {
+    const sizeChart = buildIndianSizeChart(item.category, item.gender, item.styleVariant);
+    const colorTemperature = inferColorTemperature(
+      item.secondaryColorHex ? [item.colorHex, item.secondaryColorHex] : [item.colorHex]
+    ) as SkinUndertone;
+
+    return {
       id: item.id,
       eraId: (item.eraSlug && eraIdBySlug.get(item.eraSlug)) || item.eraId,
       name: item.name,
@@ -41,9 +266,33 @@ async function main() {
       secondaryColorHex: item.secondaryColorHex,
       styleVariant: item.styleVariant,
       imageUrl: item.imageUrl,
-    })),
+      sizeChartJson: sizeChart as unknown as Prisma.InputJsonValue,
+      colorTemperature,
+    };
+  });
+
+  // Insert new items on fresh DBs without duplicating existing IDs
+  await prisma.clothingItem.createMany({
+    data: enrichedItems,
     skipDuplicates: true,
   });
+
+  // Ensure existing ClothingItem rows receive realistic sizeChartJson & colorTemperature
+  const chunkSize = 20;
+  for (let i = 0; i < enrichedItems.length; i += chunkSize) {
+    const chunk = enrichedItems.slice(i, i + chunkSize);
+    await Promise.all(
+      chunk.map((item) =>
+        prisma.clothingItem.update({
+          where: { id: item.id },
+          data: {
+            sizeChartJson: item.sizeChartJson,
+            colorTemperature: item.colorTemperature,
+          },
+        })
+      )
+    );
+  }
 
   const allOffers = SEED_ITEMS.flatMap((item) =>
     item.offers.map((offer) => ({
@@ -65,8 +314,7 @@ async function main() {
     skipDuplicates: true,
   });
 
-  // Ensure existing offers have updated XXL sizes, base productUrl, and affiliateUrl
-  const chunkSize = 20;
+  // Ensure existing offers stay synchronized with XXL sizes, productUrl, and affiliateUrl
   for (let i = 0; i < allOffers.length; i += chunkSize) {
     const chunk = allOffers.slice(i, i + chunkSize);
     await Promise.all(
@@ -83,7 +331,50 @@ async function main() {
     );
   }
 
-  // Seed default demo user with 2 starter mannequin profiles
+  // Seed 8 diverse pre-defined Indian PRESET FashionModel records (4 Male, 4 Female)
+  for (const preset of PRESET_MODELS) {
+    const anatomy = computeAnatomyProfile(preset);
+    const data = {
+      userId: null,
+      name: preset.name,
+      sourceType: ModelSourceType.PRESET,
+      category: preset.category,
+      isDefault: preset.isDefault,
+      isPrivate: false,
+      ethnicity: preset.ethnicity,
+      ageBracket: preset.ageBracket,
+      skinTone: preset.skinTone,
+      undertone: preset.undertone,
+      hairColor: preset.hairColor,
+      hairStyle: preset.hairStyle,
+      facialHair: preset.facialHair,
+      glasses: preset.glasses,
+      extraNotes: preset.extraNotes.slice(0, 200),
+      heightCm: preset.heightCm,
+      weightKg: preset.weightKg,
+      chestCm: preset.chestCm,
+      waistCm: preset.waistCm,
+      hipsCm: preset.hipsCm,
+      shoulderCm: preset.shoulderCm,
+      computedBuild: anatomy.computedBuild,
+      computedBodyShape: anatomy.computedBodyShape,
+      promptSummary: anatomy.promptSummary,
+      baseImageUrl: preset.baseImageUrl,
+      turnaroundImageUrl: preset.turnaroundImageUrl,
+      storagePath: null,
+    };
+
+    await prisma.fashionModel.upsert({
+      where: { id: preset.id },
+      update: data,
+      create: {
+        id: preset.id,
+        ...data,
+      },
+    });
+  }
+
+  // Preserve default demo user, starter studio quota, and legacy profiles cleanly
   const demoUser = await prisma.user.upsert({
     where: { email: 'demo@erafit.in' },
     update: { onboardingCompleted: true },
@@ -94,6 +385,18 @@ async function main() {
       gender: 'Male',
       authProvider: 'google_mock',
       onboardingCompleted: true,
+    },
+  });
+
+  await prisma.userStudioQuota.upsert({
+    where: { userId: demoUser.id },
+    update: {},
+    create: {
+      userId: demoUser.id,
+      customModelsUsed: 0,
+      customModelsLimit: 2,
+      tryOnsUsed: 0,
+      tryOnsLimit: 10,
     },
   });
 
@@ -132,7 +435,7 @@ async function main() {
   }
 
   console.log(
-    `Seeded ${SEED_ERAS.length} eras, ${SEED_ITEMS.length} clothing items, and ${allOffers.length} INR offers.`
+    `Seeded ${SEED_ERAS.length} eras, ${enrichedItems.length} clothing items (with size charts & color temps), ${allOffers.length} INR offers, and ${PRESET_MODELS.length} Indian preset AI fashion models.`
   );
 }
 

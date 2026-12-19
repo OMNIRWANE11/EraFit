@@ -8,6 +8,68 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum ModelSourceType {
+  PRESET
+  CUSTOM_AI
+  UPLOADED
+}
+
+enum ModelCategory {
+  FEMALE
+  MALE
+}
+
+enum SkinUndertone {
+  WARM
+  NEUTRAL
+  COOL
+}
+
+enum BodyBuild {
+  SLIM
+  ATHLETIC
+  AVERAGE
+  BROAD
+  CURVY
+  PLUS
+}
+
+enum BodyShape {
+  RECTANGLE
+  HOURGLASS
+  PEAR
+  INVERTED_TRIANGLE
+  APPLE
+}
+
+enum FitPreference {
+  SLIM
+  REGULAR
+  OVERSIZED
+}
+
+enum StylingOption {
+  DEFAULT
+  TUCKED
+  UNTUCKED
+  SLEEVES_ROLLED
+}
+
+enum TryOnScene {
+  STUDIO
+  COLLEGE_DAYLIGHT
+  CORPORATE_OFFICE
+  EVENING_DATE
+  FESTIVE_LIGHTS
+}
+
+enum GenerationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id                  String             @id @default(cuid())
   email               String             @unique
@@ -18,10 +80,15 @@ model User {
   onboardingCompleted Boolean            @default(false)
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
+  /// @deprecated Replaced by FashionModel for AI Model Studio; kept temporarily for existing routes.
   mannequinProfiles   MannequinProfile[]
   cartItems           CartItem[]
+  fashionModels       FashionModel[]
+  tryOnResults        TryOnResult[]
+  studioQuota         UserStudioQuota?
 }
 
+/// @deprecated Replaced by FashionModel for AI Model Studio; kept temporarily for backward compatibility.
 model MannequinProfile {
   id          String   @id @default(cuid())
   userId      String
@@ -37,6 +104,86 @@ model MannequinProfile {
   updatedAt   DateTime @updatedAt
 
   @@index([userId])
+}
+
+model FashionModel {
+  id                 String          @id @default(cuid())
+  userId             String?
+  user               User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  sourceType         ModelSourceType @default(CUSTOM_AI)
+  category           ModelCategory
+  isDefault          Boolean         @default(false)
+  isPrivate          Boolean         @default(true)
+  ethnicity          String          @default("Indian")
+  ageBracket         String          @default("20s")
+  skinTone           String          @default("Medium Wheatish")
+  undertone          SkinUndertone   @default(WARM)
+  hairColor          String          @default("Natural Black")
+  hairStyle          String          @default("Classic Textured")
+  facialHair         String?
+  glasses            String?
+  extraNotes         String?         @db.VarChar(200)
+  heightCm           Float
+  weightKg           Float
+  chestCm            Float
+  waistCm            Float
+  hipsCm             Float
+  shoulderCm         Float
+  computedBuild      BodyBuild
+  computedBodyShape  BodyShape
+  promptSummary      String
+  baseImageUrl       String?
+  turnaroundImageUrl String?
+  storagePath        String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  tryOnResults       TryOnResult[]
+
+  @@index([userId])
+  @@index([sourceType, category])
+}
+
+model TryOnResult {
+  id                String           @id @default(cuid())
+  userId            String?
+  user              User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fashionModelId    String
+  fashionModel      FashionModel     @relation(fields: [fashionModelId], references: [id], onDelete: Cascade)
+  outfitSignature   String
+  garmentIds        String[]
+  eraSlug           String
+  fitPreference     FitPreference    @default(REGULAR)
+  stylingOption     StylingOption    @default(DEFAULT)
+  scene             TryOnScene       @default(STUDIO)
+  status            GenerationStatus @default(PENDING)
+  providerName      String?
+  providerJobId     String?
+  resultImageUrl    String?
+  storagePath       String?
+  errorMessage      String?
+  recommendedSize   String?
+  fitBreakdownJson  Json?
+  colorHarmonyScore Int?
+  colorHarmonyNote  String?
+  isSavedLook       Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+
+  @@unique([fashionModelId, outfitSignature, fitPreference, stylingOption, scene])
+  @@index([userId])
+  @@index([fashionModelId])
+  @@index([status])
+}
+
+model UserStudioQuota {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customModelsUsed  Int      @default(0)
+  customModelsLimit Int      @default(2)
+  tryOnsUsed        Int      @default(0)
+  tryOnsLimit       Int      @default(10)
+  updatedAt         DateTime @updatedAt
 }
 
 model Era {
@@ -67,6 +214,9 @@ model ClothingItem {
   secondaryColorHex String?
   styleVariant      String
   imageUrl          String?
+  flatLayImageUrl   String?
+  sizeChartJson     Json?
+  colorTemperature  SkinUndertone?
   offers            ProductOffer[]
   cartItems         CartItem[]
 
