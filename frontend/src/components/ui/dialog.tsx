@@ -8,9 +8,10 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
+  className?: string;
 }
 
-export function Dialog({ open, onOpenChange, children }: DialogProps) {
+export function Dialog({ open, onOpenChange, children, className }: DialogProps) {
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -30,7 +31,10 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="relative w-full max-w-md rounded-2xl border bg-card p-6 text-card-foreground shadow-xl"
+        className={cn(
+          'relative w-full max-w-md rounded-2xl border bg-card p-6 text-card-foreground shadow-xl',
+          className
+        )}
         onClick={(e) => e.stopPropagation()}
       >
         <button

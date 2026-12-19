@@ -16,17 +16,18 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
+import { BuildModelWizard } from '@/components/studio/BuildModelWizard';
+import {
+  EraFaceOffModal,
+  FaceOffLookEntry,
+  toCartSize,
+} from '@/components/studio/EraFaceOffModal';
+import { ModelSelectorModal } from '@/components/studio/ModelSelectorModal';
 import { TryOnCanvas } from '@/components/studio/TryOnCanvas';
+import { UploadModelModal } from '@/components/studio/UploadModelModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs } from '@/components/ui/tabs';
 import { api, ApiError } from '@/lib/api';
@@ -85,17 +86,22 @@ function undertoneDotColor(undertone: FashionModel['undertone']): string {
   }
 }
 
-interface StudioWorkspaceProps {
-  /** Optional hook for Prompt 4 dedicated model switcher/creator modals */
-  onOpenModelSelector?: () => void;
-  /** Optional hook for Prompt 4 dedicated measurement editor modal */
-  onOpenEditMeasurements?: (model: FashionModel) => void;
+function pickOutfitForModel(items: ClothingItem[], category: FashionModel['category']): ClothingItem[] {
+  const preferredGender = category === 'MALE' ? 'Male' : 'Female';
+  const slots: ClothingItem['category'][] = ['Top', 'Outerwear', 'Bottom', 'Shoes'];
+  const picked: ClothingItem[] = [];
+  for (const slot of slots) {
+    const candidates = items.filter((i) => i.category === slot);
+    const match =
+      candidates.find((c) => c.gender === preferredGender) ||
+      candidates.find((c) => c.gender === 'Unisex') ||
+      candidates[0];
+    if (match) picked.push(match);
+  }
+  return picked;
 }
 
-export function StudioWorkspace({
-  onOpenModelSelector,
-  onOpenEditMeasurements,
-}: StudioWorkspaceProps) {
+export function StudioWorkspace() {
   const { user, initialized, cart, acquireStyle, pushToast } = useEraFitStore();
 
   const [models, setModels] = React.useState<FashionModel[]>([]);
@@ -119,26 +125,22 @@ export function StudioWorkspace({
   const [generating, setGenerating] = React.useState(false);
   const [addingToCart, setAddingToCart] = React.useState(false);
 
-  // Built-in lightweight modal fallback state (ready for Prompt 4 upgrade)
-  const [modelPickerOpen, setModelPickerOpen] = React.useState(false);
-  const [editModalOpen, setEditModalOpen] = React.useState(false);
-  const [savingEdit, setSavingEdit] = React.useState(false);
-  const [editDraft, setEditDraft] = React.useState({
-    name: '',
-    heightCm: 165,
-    weightKg: 58,
-    chestCm: 90,
-    waistCm: 72,
-    hipsCm: 96,
-    shoulderCm: 40,
-  });
+  // Studio Modal Controls
+  const [selectorOpen, setSelectorOpen] = React.useState(false);
+  const [wizardOpen, setWizardOpen] = React.useState(false);
+  const [wizardMode, setWizardMode] = React.useState<'create' | 'edit'>('create');
+  const [uploadOpen, setUploadOpen] = React.useState(false);
+  const [faceOffOpen, setFaceOffOpen] = React.useState(false);
+
+  // Session look history for EraFaceOffModal side-by-side comparison
+  const [lookHistory, setLookHistory] = React.useState<FaceOffLookEntry[]>([]);
+  const [generatingComparison, setGeneratingComparison] = React.useState(false);
 
   const activeModel = React.useMemo(
     () => models.find((m) => m.id === activeModelId) || models[0] || null,
     [models, activeModelId]
   );
 
-  // Sync studio models + quota cleanly once auth/guest user ID is initialized
   const refreshModels = React.useCallback(async () => {
     setLoadingModels(true);
     try {
@@ -180,7 +182,6 @@ export function StudioWorkspace({
     void refreshModels();
   }, [initialized, user?.id, refreshModels]);
 
-  // Fetch Eras once on mount
   React.useEffect(() => {
     api
       .listEras()
@@ -196,7 +197,6 @@ export function StudioWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Load items when Era tab changes
   React.useEffect(() => {
     let cancelled = false;
     setLoadingItems(true);
@@ -261,84 +261,39 @@ export function StudioWorkspace({
       if (exists) {
         return prev.filter((g) => g.id !== item.id);
       }
-      // Replace conflicting piece in the same wearable category slot
       const withoutSameCategory = prev.filter((g) => g.category !== item.category);
       return [...withoutSameCategory, item].slice(0, 6);
     });
   }
 
   function handleAutoPickOutfit() {
-    const preferredGender = activeModel?.category === 'MALE' ? 'Male' : 'Female';
-    const slots: ClothingItem['category'][] = ['Top', 'Outerwear', 'Bottom', 'Shoes'];
-    const picked: ClothingItem[] = [];
-    for (const slot of slots) {
-      const candidates = eraItems.filter((i) => i.category === slot);
-      const match =
-        candidates.find((c) => c.gender === preferredGender) ||
-        candidates.find((c) => c.gender === 'Unisex') ||
-        candidates[0];
-      if (match) picked.push(match);
-    }
+    if (!activeModel) return;
+    const picked = pickOutfitForModel(eraItems, activeModel.category);
     if (picked.length > 0) {
       setSelectedGarments(picked);
     }
   }
 
-  function handleOpenModelChange() {
-    if (onOpenModelSelector) {
-      onOpenModelSelector();
-      return;
-    }
-    setModelPickerOpen(true);
+  function resolveEraName(slug: string): string {
+    return eras.find((e) => e.slug === slug)?.name || slug.toUpperCase();
   }
 
-  function handleOpenEdit() {
-    if (!activeModel) return;
-    if (onOpenEditMeasurements) {
-      onOpenEditMeasurements(activeModel);
-      return;
+  async function pollTryOnIfPending(initial: TryOnResult): Promise<TryOnResult> {
+    let finalResult = initial;
+    if (finalResult.status === 'PENDING' || finalResult.status === 'PROCESSING') {
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        await new Promise((r) => setTimeout(r, 1200));
+        const poll = await studioApi.getTryOnStatus(finalResult.id);
+        finalResult = poll.tryOnResult;
+        if (finalResult.status === 'COMPLETED' || finalResult.status === 'FAILED') {
+          break;
+        }
+      }
     }
-    setEditDraft({
-      name: activeModel.name,
-      heightCm: activeModel.heightCm,
-      weightKg: activeModel.weightKg,
-      chestCm: activeModel.chestCm,
-      waistCm: activeModel.waistCm,
-      hipsCm: activeModel.hipsCm,
-      shoulderCm: activeModel.shoulderCm,
-    });
-    setEditModalOpen(true);
-  }
-
-  async function handleSaveMeasurementEdits(e: React.FormEvent) {
-    e.preventDefault();
-    if (!activeModel || activeModel.sourceType === 'PRESET') return;
-    setSavingEdit(true);
-    try {
-      const res = await studioApi.updateModel(activeModel.id, {
-        name: editDraft.name,
-        heightCm: Number(editDraft.heightCm),
-        weightKg: Number(editDraft.weightKg),
-        chestCm: Number(editDraft.chestCm),
-        waistCm: Number(editDraft.waistCm),
-        hipsCm: Number(editDraft.hipsCm),
-        shoulderCm: Number(editDraft.shoulderCm),
-      });
-      setModels((prev) => prev.map((m) => (m.id === res.model.id ? res.model : m)));
-      setEditModalOpen(false);
-      pushToast({
-        title: 'Measurements Updated',
-        description: `${res.model.name} updated (${res.anatomy.computedBuild} / ${res.anatomy.computedBodyShape}).`,
-      });
-    } catch (err) {
-      pushToast({
-        title: 'Update failed',
-        description: err instanceof ApiError ? err.message : 'Could not save measurements.',
-        variant: 'error',
-      });
-    } finally {
-      setSavingEdit(false);
+    if (finalResult.status === 'FAILED') {
+      throw new Error(finalResult.errorMessage || 'Try-on generation failed.');
     }
+    return finalResult;
   }
 
   async function handleRunTryOn(overrideScene?: TryOnScene) {
@@ -356,37 +311,32 @@ export function StudioWorkspace({
     }
 
     const activeScene = overrideScene || selectedScene;
+    const eraSlug = selectedGarments[0]?.eraSlug || selectedEraSlug;
     setGenerating(true);
 
     try {
       const res = await studioApi.runTryOn({
         fashionModelId: activeModel.id,
         garmentIds: selectedGarments.map((g) => g.id),
-        eraSlug: selectedGarments[0]?.eraSlug || selectedEraSlug,
+        eraSlug,
         fitPreference,
         stylingOption,
         scene: activeScene,
       });
 
-      let finalResult = res.tryOnResult;
-      if (finalResult.status === 'PENDING' || finalResult.status === 'PROCESSING') {
-        for (let attempt = 0; attempt < 30; attempt += 1) {
-          await new Promise((r) => setTimeout(r, 1200));
-          const poll = await studioApi.getTryOnStatus(finalResult.id);
-          finalResult = poll.tryOnResult;
-          if (finalResult.status === 'COMPLETED' || finalResult.status === 'FAILED') {
-            break;
-          }
-        }
-      }
-
-      if (finalResult.status === 'FAILED') {
-        throw new Error(finalResult.errorMessage || 'Try-on generation failed.');
-      }
+      const finalResult = await pollTryOnIfPending(res.tryOnResult);
 
       setTryOnResult(finalResult);
       setIsCachedResult(res.cached);
       setQuota(res.quota);
+
+      const newEntry: FaceOffLookEntry = {
+        id: finalResult.id,
+        result: finalResult,
+        garments: [...selectedGarments],
+        eraName: resolveEraName(finalResult.eraSlug),
+      };
+      setLookHistory((prev) => [newEntry, ...prev.filter((l) => l.id !== finalResult.id)].slice(0, 10));
 
       pushToast({
         title: res.cached ? 'Loaded cached look' : 'AI Try-On Ready!',
@@ -407,6 +357,51 @@ export function StudioWorkspace({
     }
   }
 
+  async function handleGenerateComparisonLook(eraSlug: string) {
+    if (!activeModel) return;
+    setGeneratingComparison(true);
+    try {
+      const { era, items } = await api.getEra(eraSlug);
+      const picked = pickOutfitForModel(items, activeModel.category);
+      if (picked.length === 0) {
+        throw new Error(`No garments available in ${era.name}.`);
+      }
+
+      const res = await studioApi.runTryOn({
+        fashionModelId: activeModel.id,
+        garmentIds: picked.map((g) => g.id),
+        eraSlug: era.slug,
+        fitPreference,
+        stylingOption,
+        scene: selectedScene,
+      });
+
+      const finalResult = await pollTryOnIfPending(res.tryOnResult);
+      setQuota(res.quota);
+
+      const challenger: FaceOffLookEntry = {
+        id: finalResult.id,
+        result: finalResult,
+        garments: picked,
+        eraName: era.name,
+      };
+      setLookHistory((prev) => [challenger, ...prev.filter((l) => l.id !== finalResult.id)].slice(0, 10));
+
+      pushToast({
+        title: `${era.decadeLabel} Look Ready!`,
+        description: `Compare side-by-side and download your WhatsApp poll card.`,
+      });
+    } catch (err) {
+      pushToast({
+        title: 'Comparison render failed',
+        description: err instanceof Error ? err.message : 'Could not generate challenger look.',
+        variant: 'error',
+      });
+    } finally {
+      setGeneratingComparison(false);
+    }
+  }
+
   async function handleAddOutfitToCart(recommendedCartSize: ClothingSize) {
     if (selectedGarments.length === 0) return;
     setAddingToCart(true);
@@ -418,6 +413,39 @@ export function StudioWorkspace({
     } finally {
       setAddingToCart(false);
     }
+  }
+
+  function handleSelectModel(model: FashionModel) {
+    if (model.id !== activeModel?.id) {
+      setActiveModelId(model.id);
+      setTryOnResult(null);
+      setLookHistory([]);
+    }
+  }
+
+  function handleModelCreated(model: FashionModel, nextQuota: UserStudioQuota) {
+    setModels((prev) => [model, ...prev.filter((m) => m.id !== model.id)]);
+    setQuota(nextQuota);
+    setActiveModelId(model.id);
+    setTryOnResult(null);
+    setLookHistory([]);
+  }
+
+  function handleModelUpdated(updated: FashionModel) {
+    setModels((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+  }
+
+  function handleModelDeleted(deletedId: string) {
+    setModels((prev) => {
+      const remaining = prev.filter((m) => m.id !== deletedId);
+      if (activeModelId === deletedId) {
+        const nextActive = remaining.find((m) => m.isDefault) || remaining[0];
+        setActiveModelId(nextActive?.id || '');
+        setTryOnResult(null);
+        setLookHistory([]);
+      }
+      return remaining;
+    });
   }
 
   const selectedIds = new Set(selectedGarments.map((g) => g.id));
@@ -433,8 +461,8 @@ export function StudioWorkspace({
           </Badge>
           <h1 className="text-3xl font-extrabold tracking-tight">Fit Twin Studio</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Try generational outfits on diverse Indian preset models or your own Fit Twin—with
-            instant XS–XXL sizing and skin-undertone color harmony insights.
+            Try generational outfits on diverse Indian preset models, generate your own Fit Twin,
+            or upload a private photo with XS–XXL sizing &amp; WhatsApp look comparisons.
           </p>
         </div>
 
@@ -473,7 +501,7 @@ export function StudioWorkspace({
                 )}
               </div>
               <CardDescription>
-                Choose a curated Indian fashion model or personalize your body measurements.
+                Choose a curated Indian fashion model, build an AI twin, or upload your photo.
               </CardDescription>
             </CardHeader>
 
@@ -542,7 +570,7 @@ export function StudioWorkspace({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={handleOpenModelChange}
+                  onClick={() => setSelectorOpen(true)}
                   className="gap-1.5"
                 >
                   <Users className="h-3.5 w-3.5 text-primary" />
@@ -553,7 +581,10 @@ export function StudioWorkspace({
                   variant="outline"
                   size="sm"
                   disabled={!activeModel}
-                  onClick={handleOpenEdit}
+                  onClick={() => {
+                    setWizardMode('edit');
+                    setWizardOpen(true);
+                  }}
                   className="gap-1.5"
                 >
                   <Pencil className="h-3.5 w-3.5 text-primary" />
@@ -813,144 +844,58 @@ export function StudioWorkspace({
             addingToCart={addingToCart}
             onAddToCart={(size) => void handleAddOutfitToCart(size)}
             onReRenderForScene={() => void handleRunTryOn(selectedScene)}
+            onOpenCompareLook={() => setFaceOffOpen(true)}
           />
         </div>
       </div>
 
-      {/* Built-In Model Selector Modal (Hooked cleanly for Prompt 4 expansion) */}
-      <Dialog open={modelPickerOpen} onOpenChange={setModelPickerOpen}>
-        <DialogHeader>
-          <DialogTitle>Select Studio Model</DialogTitle>
-          <DialogDescription>
-            Choose from 8 curated Indian preset models across builds &amp; undertones, or your saved
-            Fit Twins.
-          </DialogDescription>
-        </DialogHeader>
+      {/* 1. Photta-inspired Model Selector Modal */}
+      <ModelSelectorModal
+        open={selectorOpen}
+        onOpenChange={setSelectorOpen}
+        models={models}
+        activeModelId={activeModel?.id || ''}
+        quota={quota}
+        onSelectModel={handleSelectModel}
+        onModelDeleted={handleModelDeleted}
+        onOpenBuildWizard={() => {
+          setWizardMode('create');
+          setWizardOpen(true);
+        }}
+        onOpenUploadModal={() => setUploadOpen(true)}
+      />
 
-        <div className="max-h-[60vh] space-y-2.5 overflow-y-auto pr-1">
-          {models.map((m) => {
-            const isSelected = m.id === activeModel?.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  setActiveModelId(m.id);
-                  setTryOnResult(null);
-                  setModelPickerOpen(false);
-                }}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition',
-                  isSelected
-                    ? 'border-primary bg-primary/5 ring-1 ring-primary/40'
-                    : 'bg-card hover:border-primary/40'
-                )}
-              >
-                <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg border bg-muted">
-                  {m.baseImageUrl && (
-                    <Image
-                      src={m.baseImageUrl}
-                      alt={m.name}
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-bold text-foreground">{m.name}</p>
-                    <Badge variant="outline" className="text-[10px]">
-                      {m.category}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {Math.round(m.heightCm)} cm ({formatFeetInches(m.heightCm)}) •{' '}
-                    {m.computedBuild} • {m.undertone}
-                  </p>
-                  <p className="truncate text-[11px] text-muted-foreground">{m.skinTone}</p>
-                </div>
-                {isSelected && <Check className="h-4 w-4 shrink-0 text-primary" />}
-              </button>
-            );
-          })}
-        </div>
-      </Dialog>
+      {/* 2. 2-Step Custom AI Model Creator + Edit Measurements Wizard */}
+      <BuildModelWizard
+        open={wizardOpen}
+        onOpenChange={setWizardOpen}
+        mode={wizardMode}
+        editModel={wizardMode === 'edit' ? activeModel : null}
+        quota={quota}
+        onCreated={handleModelCreated}
+        onUpdated={handleModelUpdated}
+      />
 
-      {/* Built-In Quick Measurements Editor Modal */}
-      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-        <DialogHeader>
-          <DialogTitle>Edit Model Measurements</DialogTitle>
-          <DialogDescription>
-            {activeModel?.sourceType === 'PRESET'
-              ? 'Preset models have fixed canonical proportions. Switch to or create a custom model to save measurement edits.'
-              : 'Adjust measurements to recompute build, body shape, and XS–XXL garment fit predictions.'}
-          </DialogDescription>
-        </DialogHeader>
+      {/* 3. Privacy-First Private Photo Uploader */}
+      <UploadModelModal
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        onUploaded={handleModelCreated}
+      />
 
-        {activeModel?.sourceType === 'PRESET' ? (
-          <div className="space-y-4">
-            <div className="rounded-xl border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground">
-              <strong className="text-foreground">{activeModel.name}</strong> is a curated{' '}
-              <strong>PRESET</strong> ({Math.round(activeModel.heightCm)}cm,{' '}
-              {activeModel.computedBuild}, {activeModel.computedBodyShape}). You can try any outfit
-              on presets unlimited times, or create your own custom AI / uploaded Fit Twin in the
-              next update.
-            </div>
-            <div className="flex justify-end">
-              <Button type="button" onClick={() => setEditModalOpen(false)}>
-                Got it
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSaveMeasurementEdits} className="space-y-3">
-            <div className="space-y-1">
-              <Label htmlFor="studio-edit-name">Model Name</Label>
-              <Input
-                id="studio-edit-name"
-                value={editDraft.name}
-                onChange={(e) => setEditDraft((d) => ({ ...d, name: e.target.value }))}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              {(
-                [
-                  ['heightCm', 'Height (cm)'],
-                  ['weightKg', 'Weight (kg)'],
-                  ['chestCm', 'Chest (cm)'],
-                  ['waistCm', 'Waist (cm)'],
-                  ['hipsCm', 'Hips (cm)'],
-                  ['shoulderCm', 'Shoulder (cm)'],
-                ] as const
-              ).map(([key, label]) => (
-                <div key={key} className="space-y-1">
-                  <Label htmlFor={`edit-${key}`}>{label}</Label>
-                  <Input
-                    id={`edit-${key}`}
-                    type="number"
-                    step="0.5"
-                    value={editDraft[key]}
-                    onChange={(e) =>
-                      setEditDraft((d) => ({ ...d, [key]: Number(e.target.value) }))
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setEditModalOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={savingEdit}>
-                {savingEdit ? 'Saving...' : 'Save Measurements'}
-              </Button>
-            </div>
-          </form>
-        )}
-      </Dialog>
+      {/* 4. Side-by-Side Era Face-Off Comparison & WhatsApp Poll Export */}
+      <EraFaceOffModal
+        open={faceOffOpen}
+        onOpenChange={setFaceOffOpen}
+        activeModel={activeModel}
+        eras={eras}
+        looks={lookHistory}
+        generatingComparison={generatingComparison}
+        onGenerateSecondLook={handleGenerateComparisonLook}
+        onAddToCart={async (garmentIds, recommendedSize) => {
+          await acquireStyle(garmentIds, toCartSize(recommendedSize));
+        }}
+      />
     </div>
   );
 }

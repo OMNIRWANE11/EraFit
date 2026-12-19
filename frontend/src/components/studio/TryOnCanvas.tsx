@@ -76,6 +76,7 @@ interface TryOnCanvasProps {
   addingToCart: boolean;
   onAddToCart: (size: ClothingSize) => void;
   onReRenderForScene?: () => void;
+  onOpenCompareLook?: () => void;
 }
 
 export function TryOnCanvas({
@@ -89,6 +90,7 @@ export function TryOnCanvas({
   addingToCart,
   onAddToCart,
   onReRenderForScene,
+  onOpenCompareLook,
 }: TryOnCanvasProps) {
   const [compareMode, setCompareMode] = React.useState(false);
   const [activeStepIndex, setActiveStepIndex] = React.useState(0);
@@ -253,17 +255,28 @@ export function TryOnCanvas({
 
               {/* Subtle Top Floating Indicators */}
               {activeModel && !generating && (
-                <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="secondary" className="bg-background/90 backdrop-blur-sm">
                     {tryOnResult
                       ? `${tryOnResult.eraSlug.toUpperCase()} • ${tryOnResult.stylingOption.replace('_', ' ')}`
                       : `Model Ready: ${activeModel.name}`}
                   </Badge>
-                  {selectedGarments.length > 0 && (
-                    <Badge variant="outline" className="bg-background/90 backdrop-blur-sm">
-                      {selectedGarments.length} piece(s) selected
-                    </Badge>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {hasRenderedTryOn && activeModel.baseImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setCompareMode((prev) => !prev)}
+                        className="rounded-md border bg-background/90 px-2 py-0.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-sm hover:border-primary"
+                      >
+                        {compareMode ? 'Full Look' : 'Before / After'}
+                      </button>
+                    )}
+                    {selectedGarments.length > 0 && (
+                      <Badge variant="outline" className="bg-background/90 backdrop-blur-sm">
+                        {selectedGarments.length} piece(s) selected
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -422,18 +435,24 @@ export function TryOnCanvas({
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="button"
-            variant={compareMode ? 'secondary' : 'outline'}
+            variant={!onOpenCompareLook && compareMode ? 'secondary' : 'outline'}
             disabled={!hasRenderedTryOn || generating}
-            onClick={() => setCompareMode((prev) => !prev)}
+            onClick={() => {
+              if (onOpenCompareLook) {
+                onOpenCompareLook();
+              } else {
+                setCompareMode((prev) => !prev);
+              }
+            }}
             className="gap-2"
             title={
               hasRenderedTryOn
-                ? 'Toggle side-by-side comparison'
-                : 'Run a try-on first to compare side-by-side'
+                ? 'Open Era Face-Off side-by-side comparison'
+                : 'Run a try-on first to compare looks'
             }
           >
-            <Columns2 className="h-4 w-4" />
-            {compareMode ? 'Single Preview' : 'Compare Look'}
+            <Columns2 className="h-4 w-4 text-primary" />
+            Compare Look
           </Button>
 
           <Button
