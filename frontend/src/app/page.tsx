@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import {
   ArrowRight,
-  Box,
   Briefcase,
   CalendarHeart,
   Crown,
@@ -62,7 +61,7 @@ export default function HomePage() {
           <div className="space-y-6 lg:col-span-7">
             <Badge variant="warning" className="gap-1.5 px-3 py-1 text-xs">
               <Crown className="h-3.5 w-3.5" />
-              Generational Fashion • 3D Parametric Try-On • INR Price Finder
+              Generational Fashion • AI Model Studio • INR Price Finder
             </Badge>
             <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               Dress Across Eras.{' '}
@@ -73,8 +72,8 @@ export default function HomePage() {
               EraFit solves daily outfit confusion for <strong>college students</strong>,{' '}
               <strong>company interviews</strong>, <strong>dinner dates</strong>,{' '}
               <strong>movies</strong>, <strong>family functions</strong>, and{' '}
-              <strong>Indian &amp; international festivals</strong>. Pick an iconic decade, inspect
-              complete head-to-toe styles on a resizable 3D mannequin tailored to your measurements,
+              <strong>Indian &amp; international festivals</strong>. Pick an iconic decade, preview
+              complete head-to-toe styles in our Fit Twin Studio matched to your body profile,
               and instantly grab the cheapest in-stock size across Amazon, Flipkart, Myntra &amp;
               Meesho.
             </p>
@@ -87,8 +86,8 @@ export default function HomePage() {
               </Button>
               <Button asChild variant="outline" size="lg" className="gap-2">
                 <Link href="/try-on">
-                  <Box className="h-4 w-4 text-primary" />
-                  Open 3D Mannequin Studio
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  Open AI Model Studio
                 </Link>
               </Button>
               <Button asChild variant="secondary" size="lg" className="gap-2">
@@ -127,10 +126,10 @@ export default function HomePage() {
                     2
                   </span>
                   <div>
-                    <p className="text-sm font-semibold">Dial In Your 3D Body Proportions</p>
+                    <p className="text-sm font-semibold">Choose or Build Your Fit Twin</p>
                     <p className="text-xs text-muted-foreground">
-                      Adjust Height, Chest, Waist, Hips &amp; Shoulders in real time and save up to
-                      5 mannequin profiles.
+                      Pick from curated Indian preset models, generate your own AI persona, or
+                      upload a photo with smart size recommendations.
                     </p>
                   </div>
                 </div>
@@ -238,7 +237,7 @@ export default function HomePage() {
         <div className="mb-6">
           <h2 className="text-2xl font-bold tracking-tight">Browse by Clothing Type</h2>
           <p className="text-sm text-muted-foreground">
-            Build head-to-toe looks across all 6 wearable 3D mannequin slots.
+            Build head-to-toe looks across all 6 wearable Fit Twin Studio slots.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

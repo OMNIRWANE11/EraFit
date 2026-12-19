@@ -3,7 +3,6 @@
 import * as React from 'react';
 import Link from 'next/link';
 import {
-  Box,
   ExternalLink,
   IndianRupee,
   ShoppingBag,
@@ -45,8 +44,8 @@ export default function CartPage() {
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" className="gap-1.5">
             <Link href="/try-on">
-              <Box className="h-4 w-4 text-primary" />
-              3D Studio
+              <Sparkles className="h-4 w-4 text-primary" />
+              AI Model Studio
             </Link>
           </Button>
           {cart.length > 0 && (

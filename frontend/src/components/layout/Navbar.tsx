@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { Box, History, LogIn, LogOut, ShoppingBag, Sparkles } from 'lucide-react';
+import { History, LogIn, LogOut, ShoppingBag, Sparkles, Wand2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -12,7 +12,7 @@ import { useEraFitStore } from '@/store/useEraFitStore';
 const NAV_LINKS = [
   { href: '/', label: 'Home', icon: Sparkles },
   { href: '/eras', label: 'Era Catalog', icon: History },
-  { href: '/try-on', label: '3D Try-On', icon: Box },
+  { href: '/try-on', label: 'AI Model Studio', icon: Wand2 },
   { href: '/cart', label: 'Outfit Cart', icon: ShoppingBag },
 ];
 
@@ -44,7 +44,7 @@ export function Navbar() {
           <div className="leading-none">
             <span className="text-lg font-extrabold tracking-tight text-foreground">EraFit</span>
             <p className="hidden text-[11px] font-medium text-muted-foreground sm:block">
-              Generational Styling &amp; 3D Fit
+              Generational Styling &amp; Fit Twin Studio
             </p>
           </div>
         </Link>

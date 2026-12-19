@@ -20,7 +20,7 @@ export function Footer() {
 
         <div className="flex flex-col items-start justify-between gap-3 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <p className="font-medium text-foreground">
-            EraFit — Generational Fashion Styling, 3D Parametric Try-On &amp; Indian INR Price
+            EraFit — Generational Fashion Styling, AI Model Studio &amp; Indian INR Price
             Comparison
           </p>
           <div className="flex flex-wrap items-center gap-4">
@@ -28,7 +28,7 @@ export function Footer() {
               Era Catalog
             </Link>
             <Link href="/try-on" className="hover:text-primary hover:underline">
-              3D Studio
+              AI Model Studio
             </Link>
             <Link href="/cart" className="hover:text-primary hover:underline">
               Outfit Cart

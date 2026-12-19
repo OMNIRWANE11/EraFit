@@ -3,7 +3,6 @@
 import * as React from 'react';
 import Link from 'next/link';
 import {
-  Box,
   Check,
   Clock,
   ExternalLink,
@@ -147,8 +146,8 @@ export function ClothingCard({ item, inCart, onAdd }: ClothingCardProps) {
             Compare
           </Button>
           <Button asChild size="sm" variant="outline" className="gap-1 px-2.5">
-            <Link href="/try-on" title="Preview on 3D character">
-              <Box className="h-3.5 w-3.5 text-primary" />
+            <Link href="/try-on" title="Preview in AI Model Studio">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
             </Link>
           </Button>
           {inCart && (

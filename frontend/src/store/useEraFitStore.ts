@@ -105,7 +105,7 @@ interface EraFitState {
   deleteProfile: (profileId: string) => Promise<void>;
 
   addToCart: (clothingItemId: string, selectedSize?: ClothingSize) => Promise<void>;
-  acquireStyle: (clothingItemIds: string[]) => Promise<void>;
+  acquireStyle: (clothingItemIds: string[], selectedSize?: ClothingSize) => Promise<void>;
   updateCartItem: (
     itemId: string,
     payload: { selectedSize?: ClothingSize; isEquippedOnMannequin?: boolean; quantity?: number }
@@ -363,7 +363,7 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
       set({ cart: res.items, outfitSummary: res.outfitSummary ?? null });
       get().pushToast({
         title: 'Added to Outfit Cart',
-        description: 'Equipped on your 3D mannequin and ready for price comparison.',
+        description: 'Ready for Fit Twin Studio try-on and INR price comparison.',
       });
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Could not add item to cart.';
@@ -371,20 +371,20 @@ export const useEraFitStore = create<EraFitState>((set, get) => ({
     }
   },
 
-  acquireStyle: async (clothingItemIds) => {
+  acquireStyle: async (clothingItemIds, selectedSize = 'M') => {
     if (clothingItemIds.length === 0) return;
     try {
       const res = await api.bulkAddToCart(
         clothingItemIds.map((id) => ({
           clothingItemId: id,
-          selectedSize: 'M',
+          selectedSize,
           isEquippedOnMannequin: true,
         }))
       );
       set({ cart: res.items, outfitSummary: res.outfitSummary ?? null });
       get().pushToast({
-        title: 'Entire Style Acquired!',
-        description: `Added ${clothingItemIds.length} head-to-toe pieces to your Cart & 3D Studio.`,
+        title: 'Outfit Added to Cart!',
+        description: `Added ${clothingItemIds.length} piece(s) in Size ${selectedSize} for INR price comparison.`,
       });
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Could not acquire outfit.';

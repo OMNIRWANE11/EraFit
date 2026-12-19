@@ -5,9 +5,9 @@ import { Navbar } from '@/components/layout/Navbar';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'EraFit — Generational Fashion Styling, 3D Try-On & INR Price Comparison',
+  title: 'EraFit — Generational Fashion Styling, AI Model Studio & INR Price Comparison',
   description:
-    'Explore 1970s to Modern fashion eras, resize a lifelike 3D avatar to your proportions, and compare cheapest in-stock Indian e-commerce prices in INR.',
+    'Explore 1970s to Modern fashion eras, try outfits on diverse AI fashion models or your own Fit Twin, and compare cheapest in-stock Indian e-commerce prices in INR.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

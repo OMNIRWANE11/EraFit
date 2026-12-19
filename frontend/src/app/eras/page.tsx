@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Box, FilterX, ShoppingBag, Sparkles, Wand2 } from 'lucide-react';
+import { FilterX, ShoppingBag, Sparkles, Wand2 } from 'lucide-react';
 import { ClothingCard } from '@/components/eras/ClothingCard';
 import { EraHistoryPanel } from '@/components/eras/EraHistoryPanel';
 import { Badge } from '@/components/ui/badge';
@@ -142,8 +142,8 @@ function EraCatalogContent() {
           </Button>
           <Button asChild variant="outline" size="lg" className="gap-2">
             <Link href="/try-on">
-              <Box className="h-4 w-4 text-primary" />
-              Try in 3D ({cart.filter((c) => c.isEquippedOnMannequin).length})
+              <Sparkles className="h-4 w-4 text-primary" />
+              Try in Studio ({cart.filter((c) => c.isEquippedOnMannequin).length})
             </Link>
           </Button>
         </div>
@@ -292,14 +292,14 @@ function EraCatalogContent() {
               {cart.length} {cart.length === 1 ? 'item' : 'items'} in your Outfit Cart
             </p>
             <p className="text-xs text-muted-foreground">
-              Try your pieces on the parametric 3D mannequin or compare cheapest INR prices.
+              Preview your pieces in the AI Model Studio or compare cheapest INR prices.
             </p>
           </div>
           <div className="flex gap-2">
             <Button asChild variant="outline" className="gap-1.5">
               <Link href="/try-on">
-                <Box className="h-4 w-4 text-primary" />
-                3D Try-On Studio
+                <Sparkles className="h-4 w-4 text-primary" />
+                AI Model Studio
               </Link>
             </Button>
             <Button asChild className="gap-1.5">

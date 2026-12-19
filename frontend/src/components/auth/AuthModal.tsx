@@ -104,7 +104,7 @@ export function AuthModal() {
             <DialogTitle>Complete your EraFit profile</DialogTitle>
             <DialogDescription>
               Signed in as <span className="font-medium text-foreground">{user.email}</span>. Set
-              your display name and fit baseline to personalize your 3D mannequin.
+              your display name and fit baseline to personalize your Fit Twin studio.
             </DialogDescription>
           </DialogHeader>
 
@@ -120,7 +120,7 @@ export function AuthModal() {
           </div>
 
           <div className="space-y-2">
-            <Label>Gender (Sets starter 3D mannequin &amp; catalog default)</Label>
+            <Label>Gender (Sets starter Fit Twin &amp; catalog default)</Label>
             <div className="grid grid-cols-3 gap-2">
               {(['Male', 'Female', 'Other'] as Gender[]).map((option) => {
                 const selected = gender === option;
@@ -171,8 +171,8 @@ export function AuthModal() {
               {isAuthenticated ? 'Your Connected Account' : 'Sign in with Google'}
             </DialogTitle>
             <DialogDescription>
-              Sync up to 5 custom 3D mannequin measurement profiles and keep your outfit cart
-              saved in PostgreSQL across sessions.
+              Sync your Fit Twin studio models, measurements, and outfit cart saved in
+              PostgreSQL across sessions.
             </DialogDescription>
           </DialogHeader>
 
