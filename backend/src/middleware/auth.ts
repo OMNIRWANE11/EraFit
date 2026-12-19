@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError } from '../db/defaults';
 
@@ -24,6 +25,16 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       error: { code: err.code, message: err.message },
+    });
+  }
+
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded image exceeds the 8MB maximum file size limit.'
+        : err.message;
+    return res.status(400).json({
+      error: { code: `UPLOAD_${err.code}`, message },
     });
   }
 

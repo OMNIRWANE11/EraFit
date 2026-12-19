@@ -10,6 +10,7 @@ import erasRoutes from './routes/eras';
 import itemsRoutes from './routes/items';
 import offersRoutes from './routes/offers';
 import profilesRoutes from './routes/profiles';
+import studioRoutes from './routes/studio';
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use('/api/items', itemsRoutes);
 app.use('/api/profiles', profilesRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/offers', offersRoutes);
+app.use('/api/studio', studioRoutes);
 
 app.use(errorHandler);
 
