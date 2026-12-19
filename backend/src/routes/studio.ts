@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import fs from 'fs/promises';
 import {
   FitPreference,
@@ -21,6 +20,12 @@ import { getDataStore } from '../db/store';
 import { getUserId } from '../middleware/auth';
 import { getAiStudioProvider } from '../services/aiStudioProvider';
 import {
+  deleteModelPhoto,
+  getSignedModelUrl,
+  LOCAL_STUDIO_UPLOAD_DIR,
+  uploadModelPhoto,
+} from '../services/storageService';
+import {
   buildIndianSizeChart,
   calculateColorHarmony,
   calculateFitPrediction,
@@ -37,8 +42,6 @@ const ALLOWED_IMAGE_MIME_TO_EXT: Record<string, string> = {
   'image/png': 'png',
   'image/webp': 'webp',
 };
-
-const LOCAL_UPLOAD_DIR = path.resolve(process.cwd(), '.data', 'studio-uploads');
 
 const uploadMiddleware = multer({
   storage: multer.memoryStorage(),
@@ -158,6 +161,7 @@ const tryOnRequestSchema = z.object({
   stylingOption: stylingEnum.default('DEFAULT'),
   scene: sceneEnum.default('STUDIO'),
   isSavedLook: z.boolean().optional(),
+  forceRegenerate: z.boolean().optional(),
 });
 
 function defaultMeasurementsForCategory(category: ModelCategory) {
@@ -176,95 +180,12 @@ async function ensureUserAndQuota(userId: string) {
   });
 }
 
-async function storeUploadedPhoto(
-  userId: string,
-  file: Express.Multer.File
-): Promise<{ baseImageUrl: string; storagePath: string }> {
-  const ext = ALLOWED_IMAGE_MIME_TO_EXT[file.mimetype.toLowerCase()] || 'jpg';
-  const fileName = `${userId}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
-
-  if (env.supabaseUrl && env.supabaseServiceRoleKey) {
-    const baseUrl = env.supabaseUrl.replace(/\/$/, '');
-    const objectPath = `studio-models/${userId}/${fileName}`;
-    const uploadEndpoint = `${baseUrl}/storage/v1/object/${env.supabaseStorageBucket}/${objectPath}`;
-
-    const uploadRes = await fetch(uploadEndpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.supabaseServiceRoleKey}`,
-        apikey: env.supabaseServiceRoleKey,
-        'Content-Type': file.mimetype,
-        'x-upsert': 'true',
-      },
-      body: new Uint8Array(file.buffer),
-    });
-
-    if (!uploadRes.ok) {
-      const errText = await uploadRes.text();
-      throw new AppError(
-        502,
-        'STORAGE_UPLOAD_FAILED',
-        `Supabase Storage upload failed (${uploadRes.status}): ${errText.slice(0, 140)}`
-      );
-    }
-
-    // Attempt signed URL for private bucket access; fallback to public object path
-    const signEndpoint = `${baseUrl}/storage/v1/object/sign/${env.supabaseStorageBucket}/${objectPath}`;
-    const signRes = await fetch(signEndpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.supabaseServiceRoleKey}`,
-        apikey: env.supabaseServiceRoleKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ expiresIn: 60 * 60 * 24 * 365 }),
-    });
-
-    if (signRes.ok) {
-      const signedJson = (await signRes.json()) as { signedURL?: string };
-      if (signedJson.signedURL) {
-        return {
-          baseImageUrl: `${baseUrl}/storage/v1${signedJson.signedURL}`,
-          storagePath: objectPath,
-        };
-      }
-    }
-
-    return {
-      baseImageUrl: `${baseUrl}/storage/v1/object/public/${env.supabaseStorageBucket}/${objectPath}`,
-      storagePath: objectPath,
-    };
-  }
-
-  // TODO: Configure SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY in backend/.env to store private photos in Supabase Storage instead of local dev storage.
-  await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
-  await fs.writeFile(path.join(LOCAL_UPLOAD_DIR, fileName), file.buffer);
-
-  return {
-    baseImageUrl: `${env.publicBackendUrl}/api/studio/uploads/${fileName}`,
-    storagePath: `local:${fileName}`,
-  };
-}
-
-async function deleteStoredPhoto(storagePath: string | null) {
-  if (!storagePath) return;
-
-  if (storagePath.startsWith('local:')) {
-    const safeName = path.basename(storagePath.slice('local:'.length));
-    await fs.unlink(path.join(LOCAL_UPLOAD_DIR, safeName)).catch(() => undefined);
-    return;
-  }
-
-  if (env.supabaseUrl && env.supabaseServiceRoleKey) {
-    const baseUrl = env.supabaseUrl.replace(/\/$/, '');
-    await fetch(`${baseUrl}/storage/v1/object/${env.supabaseStorageBucket}/${storagePath}`, {
-      method: 'DELETE',
-      headers: {
-        Authorization: `Bearer ${env.supabaseServiceRoleKey}`,
-        apikey: env.supabaseServiceRoleKey,
-      },
-    }).catch(() => undefined);
-  }
+async function hydrateModelSignedUrl<
+  T extends { storagePath: string | null; baseImageUrl: string | null }
+>(model: T): Promise<T> {
+  if (!model.storagePath) return model;
+  const signedUrl = await getSignedModelUrl(model.storagePath);
+  return signedUrl ? { ...model, baseImageUrl: signedUrl } : model;
 }
 
 /**
@@ -273,7 +194,7 @@ async function deleteStoredPhoto(storagePath: string | null) {
 router.get('/uploads/:fileName', async (req, res, next) => {
   try {
     const safeName = path.basename(req.params.fileName);
-    const fullPath = path.join(LOCAL_UPLOAD_DIR, safeName);
+    const fullPath = path.join(LOCAL_STUDIO_UPLOAD_DIR, safeName);
     await fs.access(fullPath);
     return res.sendFile(fullPath);
   } catch {
@@ -297,7 +218,7 @@ router.get('/models', async (req, res, next) => {
         ? (req.query.category.toUpperCase() as ModelCategory)
         : undefined;
 
-    const models = await prisma.fashionModel.findMany({
+    const rawModels = await prisma.fashionModel.findMany({
       where: {
         AND: [
           categoryQuery ? { category: categoryQuery } : {},
@@ -308,6 +229,8 @@ router.get('/models', async (req, res, next) => {
       },
       orderBy: [{ sourceType: 'asc' }, { isDefault: 'desc' }, { createdAt: 'desc' }],
     });
+
+    const models = await Promise.all(rawModels.map((m) => hydrateModelSignedUrl(m)));
 
     return res.json({ models, quota });
   } catch (err) {
@@ -483,7 +406,13 @@ router.post('/models/upload', uploadMiddleware.single('photo'), async (req, res,
       extraNotes: payload.extraNotes ?? 'Private uploaded full-body reference photo',
     });
 
-    const stored = await storeUploadedPhoto(userId, req.file);
+    const stored = await uploadModelPhoto({
+      bucket: 'user-models',
+      userId,
+      buffer: req.file.buffer,
+      mimeType: req.file.mimetype,
+      prefix: 'upload',
+    });
 
     const model = await prisma.$transaction(async (tx) => {
       if (payload.isDefault) {
@@ -514,7 +443,7 @@ router.post('/models/upload', uploadMiddleware.single('photo'), async (req, res,
           computedBuild: anatomy.computedBuild,
           computedBodyShape: anatomy.computedBodyShape,
           promptSummary: anatomy.promptSummary,
-          baseImageUrl: stored.baseImageUrl,
+          baseImageUrl: stored.imageUrl,
           turnaroundImageUrl: null,
           storagePath: stored.storagePath,
         },
@@ -630,12 +559,20 @@ router.delete('/models/:id', async (req, res, next) => {
       throw new AppError(403, 'FORBIDDEN', 'You do not have permission to delete this model.');
     }
 
+    const associatedTryOns = await prisma.tryOnResult.findMany({
+      where: { fashionModelId: existing.id, storagePath: { not: null } },
+      select: { storagePath: true },
+    });
+
     await prisma.$transaction(async (tx) => {
       await tx.tryOnResult.deleteMany({ where: { fashionModelId: existing.id } });
       await tx.fashionModel.delete({ where: { id: existing.id } });
     });
 
-    await deleteStoredPhoto(existing.storagePath);
+    await Promise.all([
+      deleteModelPhoto(existing.storagePath),
+      ...associatedTryOns.map((t) => deleteModelPhoto(t.storagePath)),
+    ]);
 
     return res.json({ deletedId: existing.id });
   } catch (err) {
@@ -672,7 +609,13 @@ router.post('/try-on', async (req, res, next) => {
     const stylingOption = payload.stylingOption as StylingOption;
     const scene = payload.scene as TryOnScene;
 
-    // 1. Check TryOnResult cache BEFORE quota check or AI provider call
+    // Refresh signed URLs if the model or cached try-on references private storage
+    const freshModelUrl = await getSignedModelUrl(fashionModel.storagePath);
+    const effectiveModelImageUrl = freshModelUrl || fashionModel.baseImageUrl;
+
+    // 1. Check TryOnResult cache BEFORE quota check or AI provider call.
+    // When STUDIO_AI_PROVIDER=pollinations, treat old 'mock' or 'pollinations' renders as stale
+    // so they are cleanly replaced with the identity-preserving 'pollinations-edit-v2' output.
     const cachedHit = await prisma.tryOnResult.findUnique({
       where: {
         fashionModelId_outfitSignature_fitPreference_stylingOption_scene: {
@@ -685,9 +628,29 @@ router.post('/try-on', async (req, res, next) => {
       },
     });
 
-    if (cachedHit && cachedHit.status === GenerationStatus.COMPLETED) {
+    const isStalePollinationsCache = Boolean(
+      cachedHit &&
+        env.studioAiProvider === 'pollinations' &&
+        (cachedHit.providerName === 'mock' || cachedHit.providerName === 'pollinations')
+    );
+
+    if (
+      cachedHit &&
+      cachedHit.status === GenerationStatus.COMPLETED &&
+      !payload.forceRegenerate &&
+      !isStalePollinationsCache
+    ) {
+      const freshResultUrl = cachedHit.storagePath
+        ? await getSignedModelUrl(cachedHit.storagePath)
+        : effectiveModelImageUrl;
+
       return res.json({
-        tryOnResult: cachedHit,
+        tryOnResult:
+          cachedHit.providerName === 'mock' && effectiveModelImageUrl
+            ? { ...cachedHit, resultImageUrl: effectiveModelImageUrl }
+            : freshResultUrl
+            ? { ...cachedHit, resultImageUrl: freshResultUrl }
+            : cachedHit,
         cached: true,
         quota,
       });
@@ -779,11 +742,19 @@ router.post('/try-on', async (req, res, next) => {
     );
 
     const provider = getAiStudioProvider();
-    const asset = await provider.runVirtualTryOn(fashionModel.baseImageUrl, garmentImageUrls, {
+    const asset = await provider.runVirtualTryOn(effectiveModelImageUrl, garmentImageUrls, {
+      userId,
       modelName: fashionModel.name,
       category: fashionModel.category,
       eraSlug: resolvedEraSlug,
       garmentNames: orderedGarments.map((g) => g.name),
+      garmentDetails: orderedGarments.map((g) => ({
+        name: g.name,
+        category: g.category,
+        colorHex: g.colorHex,
+        fabric: g.fabric,
+        styleVariant: g.styleVariant,
+      })),
       fitPreference,
       stylingOption,
       scene,
@@ -852,6 +823,10 @@ router.post('/try-on', async (req, res, next) => {
       return { tryOnResult: saved, updatedQuota: nextQuota };
     });
 
+    if (cachedHit?.storagePath && cachedHit.storagePath !== asset.storagePath) {
+      await deleteModelPhoto(cachedHit.storagePath);
+    }
+
     return res.status(201).json({
       tryOnResult,
       cached: false,
@@ -880,6 +855,7 @@ router.get('/try-on/:id', async (req, res, next) => {
             category: true,
             userId: true,
             baseImageUrl: true,
+            storagePath: true,
           },
         },
       },
@@ -897,7 +873,20 @@ router.get('/try-on/:id', async (req, res, next) => {
       throw new AppError(403, 'FORBIDDEN', 'You do not have access to this try-on result.');
     }
 
-    return res.json({ tryOnResult });
+    const hydratedModel = await hydrateModelSignedUrl(tryOnResult.fashionModel);
+    const signedResultUrl = tryOnResult.storagePath
+      ? await getSignedModelUrl(tryOnResult.storagePath)
+      : tryOnResult.providerName === 'mock'
+      ? hydratedModel.baseImageUrl
+      : null;
+
+    return res.json({
+      tryOnResult: {
+        ...tryOnResult,
+        resultImageUrl: signedResultUrl || tryOnResult.resultImageUrl,
+        fashionModel: hydratedModel,
+      },
+    });
   } catch (err) {
     return next(err);
   }

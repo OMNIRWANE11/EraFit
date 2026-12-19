@@ -517,7 +517,7 @@ export function StudioWorkspace() {
                         alt={activeModel.name}
                         fill
                         sizes="72px"
-                        className="object-cover"
+                        className="object-cover object-top"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">

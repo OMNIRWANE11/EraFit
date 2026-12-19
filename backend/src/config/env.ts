@@ -15,10 +15,12 @@ export const env = {
   amazonAssociateTag: process.env.AMAZON_ASSOCIATE_TAG || 'erafit-21',
   cuelinksSubId: process.env.CUELINKS_SUB_ID || 'erafit',
   studioAiProvider: (process.env.STUDIO_AI_PROVIDER || 'mock').toLowerCase(),
+  pollinationsApiKey: process.env.POLLINATIONS_API_KEY || '',
+  pollinationsEditModel: process.env.POLLINATIONS_EDIT_MODEL || 'kontext',
   falKey: process.env.FAL_KEY || '',
   tryonCloudApiKey: process.env.TRYONCLOUD_API_KEY || '',
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
-  supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET || 'erafit-studio',
+  supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET || 'user-models',
   publicBackendUrl: process.env.PUBLIC_BACKEND_URL || `http://localhost:${port}`,
 };

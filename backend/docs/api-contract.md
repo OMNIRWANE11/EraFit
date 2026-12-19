@@ -204,7 +204,7 @@ Deletes a user-owned `CUSTOM_AI` or `UPLOADED` model, its associated `TryOnResul
 
 Runs (or returns cached) virtual try-on generation for `[fashionModelId, outfitSignature, fitPreference, stylingOption, scene]` along with fit prediction and color harmony insights.
 
-- **Cache behavior:** Deduplicates & sorts `garmentIds` alphabetically (`id1|id2`) into `outfitSignature`. If a `COMPLETED` `TryOnResult` exists for the composite key, returns `200 OK` with `"cached": true` and does **not** deduct `tryOnsUsed`.
+- **Cache behavior:** Deduplicates & sorts `garmentIds` alphabetically (`id1|id2`) into `outfitSignature`. If a `COMPLETED` `TryOnResult` exists for the composite key (unless `forceRegenerate: true`, or when `STUDIO_AI_PROVIDER=pollinations` sees a stale `'mock'`/`'pollinations'` cache row), returns `200 OK` with `"cached": true` and does **not** deduct `tryOnsUsed`.
 - **Quota behavior:** On a cache miss, checks `quota.tryOnsUsed < quota.tryOnsLimit` only for non-`PRESET` models (`CUSTOM_AI` / `UPLOADED`) and increments `tryOnsUsed` on success.
 
 **Request JSON:**
@@ -216,7 +216,8 @@ Runs (or returns cached) virtual try-on generation for `[fashionModelId, outfitS
   "fitPreference": "REGULAR",
   "stylingOption": "TUCKED",
   "scene": "FESTIVE_LIGHTS",
-  "isSavedLook": false
+  "isSavedLook": false,
+  "forceRegenerate": false
 }
 ```
 

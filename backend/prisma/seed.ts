@@ -56,8 +56,10 @@ const PRESET_MODELS: PresetModelSeed[] = [
     waistCm: 65,
     hipsCm: 90,
     shoulderCm: 36,
-    baseImageUrl: 'https://placehold.co/768x1024/1E1226/FCD34D.png?text=Ananya+Iyer+%E2%80%A2+5%272%22',
-    turnaroundImageUrl: 'https://placehold.co/1024x768/1E1226/FCD34D.png?text=Ananya+Iyer+Turnaround',
+    baseImageUrl:
+      'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=768&h=1024&q=85',
+    turnaroundImageUrl:
+      'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=768&h=1024&q=85',
   },
   {
     id: 'preset-in-f-2',
@@ -79,8 +81,10 @@ const PRESET_MODELS: PresetModelSeed[] = [
     waistCm: 70,
     hipsCm: 94,
     shoulderCm: 39.5,
-    baseImageUrl: 'https://placehold.co/768x1024/171B2E/5EEAD4.png?text=Meera+Nair+%E2%80%A2+5%275%22',
-    turnaroundImageUrl: 'https://placehold.co/1024x768/171B2E/5EEAD4.png?text=Meera+Nair+Turnaround',
+    baseImageUrl:
+      'https://images.pexels.com/photos/12579925/pexels-photo-12579925.jpeg?auto=compress&cs=tinysrgb&w=800',
+    turnaroundImageUrl:
+      'https://images.pexels.com/photos/12579925/pexels-photo-12579925.jpeg?auto=compress&cs=tinysrgb&w=800',
   },
   {
     id: 'preset-in-f-3',
@@ -102,8 +106,10 @@ const PRESET_MODELS: PresetModelSeed[] = [
     waistCm: 76,
     hipsCm: 106,
     shoulderCm: 38,
-    baseImageUrl: 'https://placehold.co/768x1024/23112B/F9A8D4.png?text=Zoya+Siddiqui+%E2%80%A2+5%274%22',
-    turnaroundImageUrl: 'https://placehold.co/1024x768/23112B/F9A8D4.png?text=Zoya+Siddiqui+Turnaround',
+    baseImageUrl:
+      'https://images.pexels.com/photos/3527049/pexels-photo-3527049.jpeg?auto=compress&cs=tinysrgb&w=800',
+    turnaroundImageUrl:
+      'https://images.pexels.com/photos/3527049/pexels-photo-3527049.jpeg?auto=compress&cs=tinysrgb&w=800',
   },
   {
     id: 'preset-in-f-4',
@@ -125,8 +131,10 @@ const PRESET_MODELS: PresetModelSeed[] = [
     waistCm: 81,
     hipsCm: 99,
     shoulderCm: 40,
-    baseImageUrl: 'https://placehold.co/768x1024/211417/FDBA74.png?text=Kavya+Deshmukh+%E2%80%A2+5%278%22',
-    turnaroundImageUrl: 'https://placehold.co/1024x768/211417/FDBA74.png?text=Kavya+Deshmukh+Turnaround',
+    baseImageUrl:
+      'https://images.pexels.com/photos/13204678/pexels-photo-13204678.jpeg?auto=compress&cs=tinysrgb&w=800',
+    turnaroundImageUrl:
+      'https://images.pexels.com/photos/13204678/pexels-photo-13204678.jpeg?auto=compress&cs=tinysrgb&w=800',
   },
 
   // 4 Diverse Indian Male Presets (5'7" to 6'1")
@@ -150,8 +158,10 @@ const PRESET_MODELS: PresetModelSeed[] = [
     waistCm: 78,
     hipsCm: 93,
     shoulderCm: 46,
-    baseImageUrl: 'https://placehold.co/768x1024/111A2E/93C5FD.png?text=Rohan+Malhotra+%E2%80%A2+5%279%22',
-    turnaroundImageUrl: 'https://placehold.co/1024x768/111A2E/93C5FD.png?text=Rohan+Malhotra+Turnaround',
+    baseImageUrl:
+      'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=768&h=1024&q=85',
+    turnaroundImageUrl:
+      'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=768&h=1024&q=85',
   },
   {
     id: 'preset-in-m-2',
@@ -173,8 +183,10 @@ const PRESET_MODELS: PresetModelSeed[] = [
     waistCm: 74,
     hipsCm: 89,
     shoulderCm: 42,
-    baseImageUrl: 'https://placehold.co/768x1024/131E1B/A3E635.png?text=Arjun+Menon+%E2%80%A2+5%277%22',
-    turnaroundImageUrl: 'https://placehold.co/1024x768/131E1B/A3E635.png?text=Arjun+Menon+Turnaround',
+    baseImageUrl:
+      'https://images.unsplash.com/photo-1781106785847-9402eb0f3ab9?auto=format&fit=crop&w=768&h=1024&q=85',
+    turnaroundImageUrl:
+      'https://images.unsplash.com/photo-1781106785847-9402eb0f3ab9?auto=format&fit=crop&w=768&h=1024&q=85',
   },
   {
     id: 'preset-in-m-3',
@@ -196,8 +208,10 @@ const PRESET_MODELS: PresetModelSeed[] = [
     waistCm: 91,
     hipsCm: 103,
     shoulderCm: 49.5,
-    baseImageUrl: 'https://placehold.co/768x1024/19162B/C4B5FD.png?text=Kabir+Verma+%E2%80%A2+6%271%22',
-    turnaroundImageUrl: 'https://placehold.co/1024x768/19162B/C4B5FD.png?text=Kabir+Verma+Turnaround',
+    baseImageUrl:
+      'https://images.unsplash.com/photo-1772736243181-5cbf50be1b50?auto=format&fit=crop&w=768&h=1024&q=85',
+    turnaroundImageUrl:
+      'https://images.unsplash.com/photo-1772736243181-5cbf50be1b50?auto=format&fit=crop&w=768&h=1024&q=85',
   },
   {
     id: 'preset-in-m-4',
@@ -219,8 +233,10 @@ const PRESET_MODELS: PresetModelSeed[] = [
     waistCm: 86,
     hipsCm: 99,
     shoulderCm: 45.5,
-    baseImageUrl: 'https://placehold.co/768x1024/1E1B18/FDE68A.png?text=Siddharth+Bose+%E2%80%A2+5%2711%22',
-    turnaroundImageUrl: 'https://placehold.co/1024x768/1E1B18/FDE68A.png?text=Siddharth+Bose+Turnaround',
+    baseImageUrl:
+      'https://images.unsplash.com/photo-1780472872612-269d68330229?auto=format&fit=crop&w=768&h=1024&q=85',
+    turnaroundImageUrl:
+      'https://images.unsplash.com/photo-1780472872612-269d68330229?auto=format&fit=crop&w=768&h=1024&q=85',
   },
 ];
 

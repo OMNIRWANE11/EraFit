@@ -346,7 +346,7 @@ export function ModelSelectorModal({
                         alt={model.name}
                         fill
                         sizes="(max-width: 768px) 100vw, 260px"
-                        className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                        className="object-cover object-top transition duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
@@ -425,7 +425,7 @@ export function ModelSelectorModal({
                       {isSelected ? (
                         <>
                           <Check className="h-3.5 w-3.5" />
-                          ✓ Selected
+                          Selected
                         </>
                       ) : (
                         'Select'
