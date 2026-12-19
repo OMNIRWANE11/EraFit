@@ -20,7 +20,7 @@ export function Tabs({ items, value, onValueChange, className }: TabsProps) {
   return (
     <div
       className={cn(
-        'inline-flex flex-wrap gap-1.5 rounded-xl border bg-muted/70 p-1.5',
+        'flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[#E4DFD7]',
         className
       )}
       role="tablist"
@@ -35,18 +35,18 @@ export function Tabs({ items, value, onValueChange, className }: TabsProps) {
             aria-selected={active}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-all',
+              '-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 pt-1 text-sm font-medium tracking-wide transition-colors',
               active
-                ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
-                : 'text-muted-foreground hover:bg-card/50 hover:text-foreground'
+                ? 'border-[#121212] text-[#121212]'
+                : 'border-transparent text-[#6B655E] hover:border-[#D5CFC6] hover:text-[#121212]'
             )}
           >
             <span>{item.label}</span>
             {item.badge && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
-                  active ? 'bg-primary/15 text-primary' : 'bg-secondary text-secondary-foreground'
+                  'text-[11px] font-medium tabular-nums',
+                  active ? 'text-[#B85D3B]' : 'text-[#6B655E]/75'
                 )}
               >
                 {item.badge}

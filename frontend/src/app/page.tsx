@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Briefcase,
   CalendarHeart,
-  Crown,
   Footprints,
   GraduationCap,
   HardHat,
@@ -16,9 +15,7 @@ import {
   Sparkles,
   Utensils,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { OCCASIONS } from '@/lib/utils';
 import { ClothingCategory, OccasionTag } from '@/types/erafit';
 
@@ -49,35 +46,55 @@ const ERA_HIGHLIGHTS = [
   { slug: '1980s', label: '1980s', title: 'Power Tailoring & Synth', colors: ['#1D4ED8', '#BE185D', '#1E293B'] },
   { slug: '1990s', label: '1990s', title: 'Grunge & Indie Denim', colors: ['#991B1B', '#365314', '#1E3A8A'] },
   { slug: '2000s', label: '2000s (Y2K)', title: 'Cargo & Street Pop', colors: ['#7C3AED', '#EC4899', '#22D3EE'] },
-  { slug: 'modern', label: 'Modern', title: 'Quiet Luxury & Fusion', colors: ['#0F766E', '#0F172A', '#C2410C'] },
+  { slug: 'modern', label: 'Modern', title: 'Quiet Luxury & Fusion', colors: ['#0F766E', '#0F172A', '#B85D3B'] },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    num: '01',
+    title: 'Pick a Decade & Occasion',
+    desc: 'Study fashion history from the 1970s to Modern fusion and acquire a curated 6-piece outfit in one click.',
+  },
+  {
+    num: '02',
+    title: 'Style on Your Fit Twin',
+    desc: 'Select Indian preset models, commission your own AI Fit Twin, or upload a private photo for instant tailoring notes.',
+  },
+  {
+    num: '03',
+    title: 'Compare Live INR Prices',
+    desc: 'Choose S–XXL sizes and surface the lowest in-stock price across Amazon, Flipkart, Myntra, and Meesho.',
+  },
 ];
 
 export default function HomePage() {
   return (
     <div className="pb-16">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b bg-gradient-to-br from-amber-50/70 via-background to-orange-50/50 py-14 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-          <div className="space-y-6 lg:col-span-7">
-            <Badge variant="warning" className="gap-1.5 px-3 py-1 text-xs">
-              <Crown className="h-3.5 w-3.5" />
-              Generational Fashion • AI Model Studio • INR Price Finder
-            </Badge>
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+      {/* Editorial Hero Section */}
+      <section className="border-b border-[#E4DFD7] bg-[#FCFBF8]">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:items-center lg:px-8">
+          <div className="space-y-7 lg:col-span-7">
+            <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#B85D3B]">
+              Generational Fashion &bull; Fit Twin Studio &bull; INR Price Index
+            </p>
+            <h1 className="font-serif text-4xl font-semibold leading-[1.06] tracking-tight text-[#121212] sm:text-5xl lg:text-[62px]">
               Dress Across Eras.{' '}
-              <span className="text-primary">Fit Your Exact Frame.</span>{' '}
+              <span className="italic text-[#B85D3B]">Fit Your Exact Frame.</span>{' '}
               Pay the Lowest INR.
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              EraFit solves daily outfit confusion for <strong>college students</strong>,{' '}
-              <strong>company interviews</strong>, <strong>dinner dates</strong>,{' '}
-              <strong>movies</strong>, <strong>family functions</strong>, and{' '}
-              <strong>Indian &amp; international festivals</strong>. Pick an iconic decade, preview
-              complete head-to-toe styles in our Fit Twin Studio matched to your body profile,
-              and instantly grab the cheapest in-stock size across Amazon, Flipkart, Myntra &amp;
-              Meesho.
+            <p className="max-w-2xl text-sm leading-relaxed text-[#6B655E] sm:text-base">
+              EraFit solves daily wardrobe decisions for{' '}
+              <strong className="font-medium text-[#121212]">college students</strong>,{' '}
+              <strong className="font-medium text-[#121212]">company interviews</strong>,{' '}
+              <strong className="font-medium text-[#121212]">dinner dates</strong>,{' '}
+              <strong className="font-medium text-[#121212]">movies</strong>,{' '}
+              <strong className="font-medium text-[#121212]">family functions</strong>, and{' '}
+              <strong className="font-medium text-[#121212]">Indian &amp; international festivals</strong>.
+              Preview complete silhouettes in our Fit Studio and buy at the lowest in-stock price across
+              Amazon, Flipkart, Myntra &amp; Meesho.
             </p>
-            <div className="flex flex-wrap gap-3">
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button asChild size="lg" className="gap-2">
                 <Link href="/eras">
                   Explore Era Catalog
@@ -86,123 +103,120 @@ export default function HomePage() {
               </Button>
               <Button asChild variant="outline" size="lg" className="gap-2">
                 <Link href="/try-on">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  Open AI Model Studio
+                  <Sparkles className="h-4 w-4 text-[#B85D3B]" />
+                  Open Fit Studio
                 </Link>
               </Button>
-              <Button asChild variant="secondary" size="lg" className="gap-2">
+              <Button asChild variant="ghost" size="lg" className="gap-2 text-[#121212]">
                 <Link href="/cart">
                   <ShoppingBag className="h-4 w-4" />
-                  Compare Cart Prices (₹)
+                  Compare Cart (₹)
                 </Link>
               </Button>
             </div>
           </div>
 
-          {/* 3-Step Visual Summary Card */}
+          {/* 3-Step Numbered Editorial Atelier Index */}
           <div className="lg:col-span-5">
-            <Card className="border-primary/20 bg-card/95 shadow-lg">
-              <CardHeader>
-                <CardTitle className="text-xl">How EraFit Works</CardTitle>
-                <CardDescription>
-                  From cultural fashion inspiration to verified Indian checkout in 3 steps.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex gap-3 rounded-xl border bg-muted/40 p-3.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                    1
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">Pick a Decade &amp; Occasion</p>
-                    <p className="text-xs text-muted-foreground">
-                      Read cultural history from the 1970s to Modern fusion and acquire a full
-                      6-piece outfit in one click.
-                    </p>
-                  </div>
+            <div className="rounded-md border border-[#E4DFD7] bg-[#F6F4EF]/65 p-6 sm:p-7">
+              <div className="mb-5 flex items-baseline justify-between border-b border-[#E4DFD7] pb-4">
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#B85D3B]">
+                    Process
+                  </p>
+                  <h2 className="mt-0.5 font-serif text-2xl font-semibold text-[#121212]">
+                    How the Atelier Works
+                  </h2>
                 </div>
-                <div className="flex gap-3 rounded-xl border bg-muted/40 p-3.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                    2
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">Choose or Build Your Fit Twin</p>
-                    <p className="text-xs text-muted-foreground">
-                      Pick from curated Indian preset models, generate your own AI persona, or
-                      upload a photo with smart size recommendations.
-                    </p>
+                <span className="text-xs text-[#6B655E]">01 — 03</span>
+              </div>
+
+              <div className="divide-y divide-[#E4DFD7]">
+                {WORKFLOW_STEPS.map((item) => (
+                  <div key={item.num} className="flex gap-4 py-4 first:pt-1 last:pb-1">
+                    <span className="font-serif text-lg font-semibold text-[#B85D3B]">
+                      {item.num}
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-[#121212]">{item.title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#6B655E]">
+                        {item.desc}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex gap-3 rounded-xl border bg-muted/40 p-3.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                    3
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">Compare Stock &amp; INR Prices</p>
-                    <p className="text-xs text-muted-foreground">
-                      Choose S, M, L, or XL and automatically highlight the cheapest in-stock seller
-                      across Amazon, Flipkart, Myntra &amp; Meesho.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Era Timeline Quick Strip */}
-      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
-        <div className="mb-5 flex items-end justify-between">
+      {/* Era Timeline Showcase */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-[#E4DFD7] pb-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Jump Into an Era</h2>
-            <p className="text-sm text-muted-foreground">
-              Five curated fashion timelines ready for full head-to-toe styling.
+            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#B85D3B]">
+              Archival Index
             </p>
+            <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#121212]">
+              Five Curated Decades
+            </h2>
           </div>
           <Link
             href="/eras"
-            className="text-sm font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#121212] underline-offset-4 transition-colors hover:text-[#B85D3B] hover:underline"
           >
-            View all eras →
+            View all eras
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
           {ERA_HIGHLIGHTS.map((era) => (
             <Link
               key={era.slug}
               href={`/eras?era=${era.slug}`}
-              className="group rounded-2xl border bg-card p-4 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+              className="group flex flex-col justify-between rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-5 transition-colors hover:border-[#121212] hover:bg-[#FFFFFF]"
             >
-              <div className="mb-3 flex items-center justify-between">
-                <Badge variant="secondary">{era.label}</Badge>
-                <div className="flex gap-1">
-                  {era.colors.map((hex) => (
-                    <span
-                      key={hex}
-                      className="h-3.5 w-3.5 rounded-full border border-black/10"
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
+              <div>
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#B85D3B]">
+                    {era.label}
+                  </span>
+                  <div className="flex gap-1">
+                    {era.colors.map((hex) => (
+                      <span
+                        key={hex}
+                        className="h-3 w-3 rounded-full border border-black/15"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
                 </div>
+                <p className="font-serif text-xl font-semibold leading-snug text-[#121212]">
+                  {era.title}
+                </p>
               </div>
-              <p className="font-semibold text-foreground group-hover:text-primary">
-                {era.title}
+              <p className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-[#6B655E] transition-colors group-hover:text-[#121212]">
+                Explore capsule
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">Explore full outfit →</p>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Quick-Filter Cards: Occasions */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Filter by Occasion</h2>
-          <p className="text-sm text-muted-foreground">
-            Solve what to wear for every moment on your calendar.
+      {/* Magazine Grid: Occasions */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+        <div className="mb-7 border-b border-[#E4DFD7] pb-4">
+          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#B85D3B]">
+            Dressing Calendar
           </p>
+          <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#121212]">
+            Filter by Occasion
+          </h2>
         </div>
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {OCCASIONS.map((occ) => {
             const Icon = OCCASION_ICONS[occ.tag];
@@ -210,36 +224,39 @@ export default function HomePage() {
               <Link
                 key={occ.tag}
                 href={`/eras?occasion=${encodeURIComponent(occ.tag)}`}
-                className="group block"
+                className="group flex flex-col justify-between rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-5 transition-colors hover:border-[#121212] hover:bg-[#FFFFFF]"
               >
-                <Card className="h-full transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
-                  <CardHeader className="pb-2">
-                    <div className="mb-2 flex items-center justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <Badge variant="outline">{occ.badge}</Badge>
+                <div>
+                  <div className="mb-4 flex items-center justify-between">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-md border border-[#E4DFD7] bg-[#F6F4EF] text-[#121212] transition-colors group-hover:border-[#121212]">
+                      <Icon className="h-4 w-4" />
                     </div>
-                    <CardTitle className="text-lg group-hover:text-primary">{occ.tag}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">{occ.subtitle}</p>
-                  </CardContent>
-                </Card>
+                    <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#B85D3B]">
+                      {occ.badge}
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-xl font-semibold text-[#121212]">{occ.tag}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#6B655E]">
+                    {occ.subtitle}
+                  </p>
+                </div>
               </Link>
             );
           })}
         </div>
       </section>
 
-      {/* Quick-Filter Cards: Clothing Types */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold tracking-tight">Browse by Clothing Type</h2>
-          <p className="text-sm text-muted-foreground">
-            Build head-to-toe looks across all 6 wearable Fit Twin Studio slots.
+      {/* Head-to-Toe Fit Slots */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+        <div className="mb-7 border-b border-[#E4DFD7] pb-4">
+          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#B85D3B]">
+            Wardrobe Architecture
           </p>
+          <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#121212]">
+            Browse by Garment Category
+          </h2>
         </div>
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CATEGORY_CARDS.map((item) => {
             const Icon = item.icon;
@@ -247,23 +264,17 @@ export default function HomePage() {
               <Link
                 key={item.category}
                 href={`/eras?category=${encodeURIComponent(item.category)}`}
-                className="group block"
+                className="group flex items-start gap-4 rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-5 transition-colors hover:border-[#121212] hover:bg-[#FFFFFF]"
               >
-                <Card className="h-full transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
-                  <CardContent className="flex items-start gap-4 p-5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground group-hover:bg-primary group-hover:text-primary-foreground">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-foreground group-hover:text-primary">
-                        {item.category}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#E4DFD7] bg-[#F6F4EF] text-[#121212] transition-colors group-hover:bg-[#121212] group-hover:text-[#F8F6F2]">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl font-semibold text-[#121212]">
+                    {item.category}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#6B655E]">{item.desc}</p>
+                </div>
               </Link>
             );
           })}

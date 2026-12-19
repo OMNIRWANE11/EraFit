@@ -6,11 +6,10 @@ import { useSearchParams } from 'next/navigation';
 import { FilterX, ShoppingBag, Sparkles, Wand2 } from 'lucide-react';
 import { ClothingCard } from '@/components/eras/ClothingCard';
 import { EraHistoryPanel } from '@/components/eras/EraHistoryPanel';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs } from '@/components/ui/tabs';
 import { api } from '@/lib/api';
-import { CATEGORIES, OCCASIONS } from '@/lib/utils';
+import { CATEGORIES, cn, OCCASIONS } from '@/lib/utils';
 import { useEraFitStore } from '@/store/useEraFitStore';
 import { ClothingCategory, ClothingItem, Era } from '@/types/erafit';
 
@@ -113,23 +112,23 @@ function EraCatalogContent() {
     genderFilter !== 'All' || occasionFilter !== 'All' || categoryFilter !== 'All';
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-      {/* Page Header & Era Selector */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      {/* Page Header */}
+      <div className="flex flex-col gap-5 border-b border-[#E4DFD7] pb-7 md:flex-row md:items-end md:justify-between">
         <div>
-          <Badge variant="secondary" className="mb-2 gap-1">
-            <Sparkles className="h-3 w-3 text-primary" />
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#B85D3B]">
             Generational Fashion Timeline
-          </Badge>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+          </p>
+          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-[#121212] sm:text-5xl">
             Era Style Catalog &amp; History
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Choose an era to read its cultural evolution and assemble a head-to-toe outfit.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6B655E]">
+            Study each decade&apos;s cultural evolution and assemble complete head-to-toe archival
+            looks.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           <Button
             type="button"
             size="lg"
@@ -137,19 +136,19 @@ function EraCatalogContent() {
             disabled={loading || items.length === 0 || acquiring}
             onClick={handleAcquireEntireStyle}
           >
-            <Wand2 className="h-4 w-4" />
+            <Wand2 className="h-4 w-4 text-[#B85D3B]" />
             {acquiring ? 'Acquiring Style...' : 'Acquire Entire Style'}
           </Button>
           <Button asChild variant="outline" size="lg" className="gap-2">
             <Link href="/try-on">
-              <Sparkles className="h-4 w-4 text-primary" />
-              Try in Studio ({cart.filter((c) => c.isEquippedOnMannequin).length})
+              <Sparkles className="h-4 w-4 text-[#B85D3B]" />
+              Try in Fit Studio ({cart.filter((c) => c.isEquippedOnMannequin).length})
             </Link>
           </Button>
         </div>
       </div>
 
-      {/* Era Tabs */}
+      {/* Editorial Era Underline Tabs */}
       {eras.length > 0 && (
         <Tabs
           value={selectedEraSlug}
@@ -165,59 +164,71 @@ function EraCatalogContent() {
       {/* Era History Panel */}
       {activeEra && <EraHistoryPanel era={activeEra} />}
 
-      {/* Filter Toolbar */}
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      {/* Minimalist Filter Bar */}
+      <div className="flex flex-col gap-4 rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Gender:
+          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#6B655E]">
+            Gender
           </span>
           {(['All', 'Male', 'Female'] as const).map((g) => (
-            <Button
+            <button
               key={g}
               type="button"
-              size="sm"
-              variant={genderFilter === g ? 'default' : 'outline'}
               onClick={() => setGenderFilter(g)}
+              className={cn(
+                'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
+                genderFilter === g
+                  ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                  : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:border-[#121212] hover:text-[#121212]'
+              )}
             >
               {g}
-            </Button>
+            </button>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Slot:
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#6B655E]">
+            Slot
           </span>
-          <Button
+          <button
             type="button"
-            size="sm"
-            variant={categoryFilter === 'All' ? 'secondary' : 'ghost'}
             onClick={() => setCategoryFilter('All')}
+            className={cn(
+              'rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
+              categoryFilter === 'All'
+                ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:text-[#121212]'
+            )}
           >
             All Slots
-          </Button>
+          </button>
           {CATEGORIES.map((cat) => (
-            <Button
+            <button
               key={cat}
               type="button"
-              size="sm"
-              variant={categoryFilter === cat ? 'default' : 'outline'}
               onClick={() => setCategoryFilter(cat)}
+              className={cn(
+                'rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
+                categoryFilter === cat
+                  ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                  : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:border-[#121212] hover:text-[#121212]'
+              )}
             >
               {cat}
-            </Button>
+            </button>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Occasion:
+          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#6B655E]">
+            Occasion
           </span>
           <select
             aria-label="Filter by occasion"
             value={occasionFilter}
             onChange={(e) => setOccasionFilter(e.target.value)}
-            className="h-8 rounded-lg border border-input bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-8 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#121212] focus:border-[#121212] focus:outline-none"
           >
             <option value="All">All Occasions</option>
             {OCCASIONS.map((o) => (
@@ -232,7 +243,7 @@ function EraCatalogContent() {
               type="button"
               size="sm"
               variant="ghost"
-              className="gap-1 text-xs text-muted-foreground"
+              className="gap-1 text-xs text-[#6B655E]"
               onClick={() => {
                 setGenderFilter('All');
                 setOccasionFilter('All');
@@ -248,15 +259,20 @@ function EraCatalogContent() {
 
       {/* Head-to-Toe Item Grid */}
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="h-80 animate-pulse rounded-2xl border bg-muted/50" />
+            <div
+              key={idx}
+              className="h-80 animate-pulse rounded-md border border-[#E4DFD7] bg-[#FCFBF8]"
+            />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed bg-card p-12 text-center">
-          <p className="text-lg font-semibold">No items match these filters in {activeEra?.decadeLabel}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
+        <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#E4DFD7] bg-[#FCFBF8] p-12 text-center">
+          <p className="font-serif text-2xl font-semibold text-[#121212]">
+            No items match these filters in {activeEra?.decadeLabel}
+          </p>
+          <p className="mt-1 text-sm text-[#6B655E]">
             Try clearing the occasion or slot filter, or switch decades above.
           </p>
           <Button
@@ -286,20 +302,20 @@ function EraCatalogContent() {
       )}
 
       {cart.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-primary/5 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-5">
           <div>
-            <p className="font-semibold text-foreground">
-              {cart.length} {cart.length === 1 ? 'item' : 'items'} in your Outfit Cart
+            <p className="font-serif text-xl font-semibold text-[#121212]">
+              {cart.length} {cart.length === 1 ? 'piece' : 'pieces'} in your Outfit Cart
             </p>
-            <p className="text-xs text-muted-foreground">
-              Preview your pieces in the AI Model Studio or compare cheapest INR prices.
+            <p className="text-xs text-[#6B655E]">
+              Try selected looks inside the Fit Studio or compare cheapest INR prices.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             <Button asChild variant="outline" className="gap-1.5">
               <Link href="/try-on">
-                <Sparkles className="h-4 w-4 text-primary" />
-                AI Model Studio
+                <Sparkles className="h-4 w-4 text-[#B85D3B]" />
+                Fit Studio
               </Link>
             </Button>
             <Button asChild className="gap-1.5">
@@ -319,8 +335,8 @@ export default function ErasPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-muted-foreground sm:px-6">
-          Loading generational catalog...
+        <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-[#6B655E] sm:px-6 lg:px-8">
+          Loading generational archive...
         </div>
       }
     >

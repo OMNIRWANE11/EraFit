@@ -2,20 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import {
-  Check,
-  History,
-  Pencil,
-  Ruler,
-  Shirt,
-  ShoppingBag,
-  Sparkles,
-  UserCheck,
-  Users,
-  Wand2,
-  X,
-} from 'lucide-react';
+import { Check, Sparkles, X } from 'lucide-react';
 import { BuildModelWizard } from '@/components/studio/BuildModelWizard';
 import {
   EraFaceOffModal,
@@ -25,10 +12,7 @@ import {
 import { ModelSelectorModal } from '@/components/studio/ModelSelectorModal';
 import { TryOnCanvas } from '@/components/studio/TryOnCanvas';
 import { UploadModelModal } from '@/components/studio/UploadModelModal';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 import { Tabs } from '@/components/ui/tabs';
 import { api, ApiError } from '@/lib/api';
 import {
@@ -54,35 +38,21 @@ const STYLING_OPTIONS: Array<{ value: StylingOption; label: string }> = [
   { value: 'DEFAULT', label: 'Default' },
   { value: 'TUCKED', label: 'Tucked' },
   { value: 'UNTUCKED', label: 'Untucked' },
-  { value: 'SLEEVES_ROLLED', label: 'Sleeves Rolled' },
+  { value: 'SLEEVES_ROLLED', label: 'Rolled' },
 ];
 
-function formatFeetInches(heightCm: number): string {
-  const totalInches = Math.round(heightCm / 2.54);
-  const feet = Math.floor(totalInches / 12);
-  const inches = totalInches % 12;
-  return `${feet}'${inches}"`;
+function formatTitleCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 }
 
-function sourceBadgeLabel(sourceType: FashionModel['sourceType']): string {
+function formatSourceLabel(sourceType: FashionModel['sourceType']): string {
   switch (sourceType) {
     case 'PRESET':
-      return 'Preset Model';
+      return 'Preset';
     case 'CUSTOM_AI':
-      return 'Custom AI Twin';
+      return 'Fit Twin';
     case 'UPLOADED':
-      return 'Uploaded Photo';
-  }
-}
-
-function undertoneDotColor(undertone: FashionModel['undertone']): string {
-  switch (undertone) {
-    case 'WARM':
-      return '#D97706';
-    case 'COOL':
-      return '#3B82F6';
-    default:
-      return '#10B981';
+      return 'Private Photo';
   }
 }
 
@@ -304,7 +274,7 @@ export function StudioWorkspace() {
     if (selectedGarments.length === 0) {
       pushToast({
         title: 'Select at least 1 garment',
-        description: 'Pick a top, bottom, or full look from the Era & Outfit Picker.',
+        description: 'Choose garments from the Era & Wardrobe panel.',
         variant: 'error',
       });
       return;
@@ -336,10 +306,12 @@ export function StudioWorkspace() {
         garments: [...selectedGarments],
         eraName: resolveEraName(finalResult.eraSlug),
       };
-      setLookHistory((prev) => [newEntry, ...prev.filter((l) => l.id !== finalResult.id)].slice(0, 10));
+      setLookHistory((prev) =>
+        [newEntry, ...prev.filter((l) => l.id !== finalResult.id)].slice(0, 10)
+      );
 
       pushToast({
-        title: res.cached ? 'Loaded cached look' : 'AI Try-On Ready!',
+        title: res.cached ? 'Loaded cached look' : 'AI Try-On Ready',
         description: res.cached
           ? 'Instant cache hit (0 try-on quota used).'
           : `Recommended Size ${finalResult.recommendedSize || 'M'} • Color Harmony ${
@@ -385,11 +357,13 @@ export function StudioWorkspace() {
         garments: picked,
         eraName: era.name,
       };
-      setLookHistory((prev) => [challenger, ...prev.filter((l) => l.id !== finalResult.id)].slice(0, 10));
+      setLookHistory((prev) =>
+        [challenger, ...prev.filter((l) => l.id !== finalResult.id)].slice(0, 10)
+      );
 
       pushToast({
-        title: `${era.decadeLabel} Look Ready!`,
-        description: `Compare side-by-side and download your WhatsApp poll card.`,
+        title: `${era.decadeLabel} Look Ready`,
+        description: 'Compare side-by-side and export a WhatsApp poll card.',
       });
     } catch (err) {
       pushToast({
@@ -451,312 +425,256 @@ export function StudioWorkspace() {
   const selectedIds = new Set(selectedGarments.map((g) => g.id));
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      {/* Studio Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <Badge variant="secondary" className="mb-2 gap-1">
-            <Sparkles className="h-3 w-3 text-primary" />
-            AI Model Studio &amp; Smart Fit Engine
-          </Badge>
-          <h1 className="text-3xl font-extrabold tracking-tight">Fit Twin Studio</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Try generational outfits on diverse Indian preset models, generate your own Fit Twin,
-            or upload a private photo with XS–XXL sizing &amp; WhatsApp look comparisons.
-          </p>
-        </div>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      {/* Split Editorial Workspace (42% Calm Left Studio Rail / 58% Sticky Right Runway Stage) */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[42fr_58fr] lg:gap-12">
+        {/* LEFT STUDIO RAIL */}
+        <aside className="order-2 space-y-8 lg:order-1">
+          {/* 01 / MODEL */}
+          <section className="space-y-4 border-b border-[#E4DFD7] pb-7">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+                01 / Model
+              </span>
+              {activeModel && (
+                <span className="text-[11px] font-medium tracking-wide text-[#B85D3B]">
+                  {formatSourceLabel(activeModel.sourceType)}
+                </span>
+              )}
+            </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <Link href="/eras" className="gap-1.5">
-              <History className="h-4 w-4 text-primary" />
-              Era Catalog
-            </Link>
-          </Button>
-          <Button asChild className="gap-1.5">
-            <Link href="/cart">
-              <ShoppingBag className="h-4 w-4" />
-              Compare Prices ({cart.length})
-            </Link>
-          </Button>
-        </div>
-      </div>
-
-      {/* Main 2-Column Workspace (Desktop: 40% Left Controls / 60% Right Canvas; Mobile: Canvas Top / Controls Bottom) */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[2fr_3fr]">
-        {/* LEFT COLUMN (40% desktop, bottom on mobile) */}
-        <div className="order-2 space-y-5 lg:order-1">
-          {/* 1. Active Model Card ("Who wears it?") */}
-          <Card className="border-primary/20">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <UserCheck className="h-4 w-4 text-primary" />
-                  Who wears it?
-                </CardTitle>
-                {activeModel && (
-                  <Badge variant="secondary" className="text-[11px]">
-                    {sourceBadgeLabel(activeModel.sourceType)}
-                  </Badge>
-                )}
-              </div>
-              <CardDescription>
-                Choose a curated Indian fashion model, build an AI twin, or upload your photo.
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="space-y-4">
-              {loadingModels ? (
-                <div className="h-24 animate-pulse rounded-xl border bg-muted/50" />
-              ) : activeModel ? (
-                <div className="flex items-center gap-3.5 rounded-xl border bg-muted/30 p-3">
-                  <div className="relative h-24 w-[72px] shrink-0 overflow-hidden rounded-lg border bg-card">
+            {loadingModels ? (
+              <div className="h-20 animate-pulse rounded-md border border-[#E4DFD7] bg-[#FCFBF8]" />
+            ) : activeModel ? (
+              <div className="flex items-center justify-between gap-4 rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-3.5">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="relative h-[74px] w-[56px] shrink-0 overflow-hidden rounded-sm border border-[#E4DFD7] bg-[#EFECE6]">
                     {activeModel.baseImageUrl ? (
                       <Image
                         src={activeModel.baseImageUrl}
                         alt={activeModel.name}
                         fill
-                        sizes="72px"
+                        sizes="56px"
                         className="object-cover object-top"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+                      <div className="flex h-full w-full items-center justify-center text-[10px] text-[#6B655E]">
                         Model
                       </div>
                     )}
                   </div>
 
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="truncate text-base font-bold text-foreground">
-                        {activeModel.name}
-                      </p>
-                      <Badge variant="outline" className="text-[10px]">
-                        {activeModel.category}
-                      </Badge>
-                    </div>
-
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                        <Ruler className="h-3 w-3 text-primary" />
-                        {Math.round(activeModel.heightCm)} cm ({formatFeetInches(activeModel.heightCm)})
-                      </span>
-                      <span>
-                        Build: <strong className="text-foreground">{activeModel.computedBuild}</strong>
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: undertoneDotColor(activeModel.undertone) }}
-                        />
-                        {activeModel.undertone} Undertone
-                      </span>
-                    </div>
-
-                    <p className="text-[11px] text-muted-foreground">
-                      C {activeModel.chestCm} • W {activeModel.waistCm} • H {activeModel.hipsCm} •
-                      Sh {activeModel.shoulderCm} cm
+                  <div className="min-w-0">
+                    <h2 className="truncate font-serif text-xl font-semibold leading-tight text-[#121212]">
+                      {activeModel.name}
+                    </h2>
+                    <p className="mt-1 text-xs text-[#6B655E]">
+                      {Math.round(activeModel.heightCm)} cm &bull;{' '}
+                      {formatTitleCase(activeModel.computedBuild)} &bull;{' '}
+                      {formatTitleCase(activeModel.undertone)}
                     </p>
                   </div>
                 </div>
-              ) : (
-                <div className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">
-                  No studio models found. Ensure backend database is seeded.
-                </div>
-              )}
 
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSelectorOpen(true)}
-                  className="gap-1.5"
-                >
-                  <Users className="h-3.5 w-3.5 text-primary" />
-                  Change Model
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!activeModel}
-                  onClick={() => {
-                    setWizardMode('edit');
-                    setWizardOpen(true);
-                  }}
-                  className="gap-1.5"
-                >
-                  <Pencil className="h-3.5 w-3.5 text-primary" />
-                  Edit Measurements
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* 2. Era & Outfit Picker */}
-          <Card>
-            <CardHeader className="space-y-3 pb-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Shirt className="h-4 w-4 text-primary" />
-                  Era &amp; Outfit Picker
-                </CardTitle>
-                <div className="flex items-center gap-1.5">
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <button
                     type="button"
-                    onClick={() =>
-                      setGenderFilter((prev) => (prev === 'MATCH' ? 'ALL' : 'MATCH'))
-                    }
-                    className={cn(
-                      'rounded-lg border px-2 py-1 text-[11px] font-semibold transition',
-                      genderFilter === 'MATCH'
-                        ? 'border-primary/40 bg-primary/10 text-primary'
-                        : 'bg-card text-muted-foreground hover:text-foreground'
-                    )}
+                    onClick={() => setSelectorOpen(true)}
+                    className="rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#121212] transition-colors hover:border-[#121212]"
                   >
-                    {genderFilter === 'MATCH'
-                      ? `${activeModel?.category === 'MALE' ? 'Menswear' : 'Womenswear'} Match`
-                      : 'All Genders'}
+                    Change Model
                   </button>
                   <button
                     type="button"
-                    onClick={handleAutoPickOutfit}
-                    className="rounded-lg border bg-secondary px-2 py-1 text-[11px] font-semibold text-secondary-foreground hover:bg-secondary/80"
+                    disabled={!activeModel}
+                    onClick={() => {
+                      setWizardMode('edit');
+                      setWizardOpen(true);
+                    }}
+                    className="text-[11px] font-medium text-[#6B655E] underline-offset-4 transition-colors hover:text-[#121212] hover:underline disabled:opacity-40"
                   >
-                    Auto Full Look
+                    Measurements
                   </button>
                 </div>
               </div>
+            ) : (
+              <div className="rounded-md border border-dashed border-[#E4DFD7] bg-[#FCFBF8] p-4 text-center text-xs text-[#6B655E]">
+                No studio models found. Ensure backend database is seeded.
+              </div>
+            )}
+          </section>
 
-              {eras.length > 0 && (
-                <Tabs
-                  value={selectedEraSlug}
-                  onValueChange={setSelectedEraSlug}
-                  className="w-full"
-                  items={eras.map((e) => ({
-                    value: e.slug,
-                    label: e.decadeLabel,
-                  }))}
-                />
-              )}
-            </CardHeader>
-
-            <CardContent className="space-y-3">
-              {loadingItems ? (
-                <div className="grid grid-cols-2 gap-2">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="h-20 animate-pulse rounded-xl border bg-muted/40" />
-                  ))}
-                </div>
-              ) : visibleEraItems.length === 0 ? (
-                <p className="rounded-xl border border-dashed p-4 text-center text-xs text-muted-foreground">
-                  No matching items in this era filter. Switch to &ldquo;All Genders&rdquo; above.
-                </p>
-              ) : (
-                <div className="grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-                  {visibleEraItems.map((item) => {
-                    const selected = selectedIds.has(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => toggleGarmentSelection(item)}
-                        className={cn(
-                          'flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition',
-                          selected
-                            ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                            : 'bg-card hover:border-primary/40'
-                        )}
-                      >
-                        <div
-                          className="h-10 w-10 shrink-0 rounded-lg border border-black/10 shadow-sm"
-                          style={{
-                            background: `linear-gradient(135deg, ${item.colorHex} 0%, ${
-                              item.secondaryColorHex || item.colorHex
-                            } 100%)`,
-                          }}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold text-foreground">{item.name}</p>
-                          <p className="text-[11px] text-muted-foreground">
-                            {item.category} • {item.gender}
-                          </p>
-                        </div>
-                        {selected && (
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                            <Check className="h-3 w-3" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Selected Garment Stack Chips */}
-              <div className="border-t pt-3">
-                <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-muted-foreground">
-                    Selected Outfit ({selectedGarments.length}/6 slots)
-                  </span>
-                  {selectedGarments.length > 0 && (
+          {/* 02 / ERA & WARDROBE */}
+          <section className="space-y-4 border-b border-[#E4DFD7] pb-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+                02 / Era &amp; Wardrobe
+              </span>
+              <div className="flex items-center gap-3 text-xs">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setGenderFilter((prev) => (prev === 'MATCH' ? 'ALL' : 'MATCH'))
+                  }
+                  className={cn(
+                    'underline-offset-4 transition-colors hover:underline',
+                    genderFilter === 'MATCH'
+                      ? 'font-medium text-[#121212]'
+                      : 'text-[#6B655E] hover:text-[#121212]'
+                  )}
+                >
+                  {genderFilter === 'MATCH'
+                    ? `${activeModel?.category === 'MALE' ? 'Menswear' : 'Womenswear'}`
+                    : 'All Genders'}
+                </button>
+                <span className="text-[#E4DFD7]">/</span>
+                <button
+                  type="button"
+                  onClick={handleAutoPickOutfit}
+                  className="font-medium text-[#121212] underline-offset-4 transition-colors hover:text-[#B85D3B] hover:underline"
+                >
+                  Auto Full Look
+                </button>
+                {selectedGarments.length > 0 && (
+                  <>
+                    <span className="text-[#E4DFD7]">/</span>
                     <button
                       type="button"
                       onClick={() => setSelectedGarments([])}
-                      className="text-[11px] font-medium text-muted-foreground hover:text-destructive"
+                      className="text-[#6B655E] underline-offset-4 transition-colors hover:text-[#8F2D2D] hover:underline"
                     >
-                      Clear all
+                      Clear
                     </button>
-                  )}
-                </div>
-                {selectedGarments.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    Click any clothing items above to assemble your outfit.
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedGarments.map((item) => (
-                      <span
-                        key={item.id}
-                        className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground"
-                      >
-                        <span
-                          className="h-2.5 w-2.5 rounded-full border border-black/15"
-                          style={{ backgroundColor: item.colorHex }}
-                        />
-                        <span className="max-w-[140px] truncate">{item.name}</span>
-                        <button
-                          type="button"
-                          onClick={() => toggleGarmentSelection(item)}
-                          className="text-muted-foreground hover:text-destructive"
-                          aria-label={`Remove ${item.name}`}
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
+                  </>
                 )}
               </div>
-            </CardContent>
-          </Card>
+            </div>
 
-          {/* 3. Fit & Styling Dials + Primary CTA */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Wand2 className="h-4 w-4 text-primary" />
-                Fit &amp; Styling Dials
-              </CardTitle>
-            </CardHeader>
+            {eras.length > 0 && (
+              <Tabs
+                value={selectedEraSlug}
+                onValueChange={setSelectedEraSlug}
+                className="w-full gap-x-4"
+                items={eras.map((e) => ({
+                  value: e.slug,
+                  label: e.decadeLabel,
+                }))}
+              />
+            )}
 
-            <CardContent className="space-y-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Silhouette Fit
-                </Label>
-                <div className="grid grid-cols-3 gap-2">
+            {loadingItems ? (
+              <div className="space-y-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-16 animate-pulse rounded-md border border-[#E4DFD7] bg-[#FCFBF8]"
+                  />
+                ))}
+              </div>
+            ) : visibleEraItems.length === 0 ? (
+              <p className="rounded-md border border-dashed border-[#E4DFD7] bg-[#FCFBF8] p-5 text-center text-xs text-[#6B655E]">
+                No matching pieces in this era filter. Switch to{' '}
+                <button
+                  type="button"
+                  onClick={() => setGenderFilter('ALL')}
+                  className="font-medium text-[#121212] underline underline-offset-4"
+                >
+                  All Genders
+                </button>
+                .
+              </p>
+            ) : (
+              <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
+                {visibleEraItems.map((item) => {
+                  const selected = selectedIds.has(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => toggleGarmentSelection(item)}
+                      className={cn(
+                        'flex w-full items-center gap-3.5 rounded-md border px-3.5 py-3 text-left transition-colors',
+                        selected
+                          ? 'border-[#121212] bg-[#FFFFFF]'
+                          : 'border-[#E4DFD7] bg-[#FCFBF8] hover:border-[#B8B0A4]'
+                      )}
+                    >
+                      <div
+                        className="h-9 w-9 shrink-0 rounded-sm border border-black/10"
+                        style={{
+                          background: `linear-gradient(135deg, ${item.colorHex} 0%, ${
+                            item.secondaryColorHex || item.colorHex
+                          } 100%)`,
+                        }}
+                      />
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-medium leading-snug text-[#121212]">
+                          {item.name}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#6B655E]">
+                          {item.category} &bull; {item.fabric} &bull; {item.gender}
+                        </p>
+                      </div>
+
+                      <span
+                        className={cn(
+                          'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors',
+                          selected
+                            ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                            : 'border-[#D5CFC6] bg-transparent text-transparent'
+                        )}
+                      >
+                        <Check className="h-3 w-3" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Selected Piece Summary Line */}
+            {selectedGarments.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="mr-1 text-[11px] font-medium text-[#6B655E]">
+                  Active ({selectedGarments.length}/6):
+                </span>
+                {selectedGarments.map((item) => (
+                  <span
+                    key={item.id}
+                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#E4DFD7] bg-[#FCFBF8] px-2 py-0.5 text-[11px] text-[#121212]"
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full border border-black/15"
+                      style={{ backgroundColor: item.colorHex }}
+                    />
+                    <span>{item.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleGarmentSelection(item)}
+                      className="text-[#6B655E] transition-colors hover:text-[#121212]"
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 03 / FIT & STYLING */}
+          <section className="space-y-5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+                03 / Fit &amp; Styling
+              </span>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <span className="block text-xs font-medium text-[#6B655E]">Silhouette Fit</span>
+                <div className="grid grid-cols-3 rounded-md border border-[#E4DFD7] bg-[#EFECE6]/60 p-0.5">
                   {FIT_OPTIONS.map((opt) => {
                     const active = fitPreference === opt.value;
                     return (
@@ -765,10 +683,10 @@ export function StudioWorkspace() {
                         type="button"
                         onClick={() => setFitPreference(opt.value)}
                         className={cn(
-                          'rounded-xl border px-3 py-2 text-xs font-bold transition',
+                          'rounded-[4px] py-2 text-xs font-medium tracking-wide transition-colors',
                           active
-                            ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                            : 'bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                            ? 'bg-[#121212] text-[#F8F6F2]'
+                            : 'text-[#6B655E] hover:text-[#121212]'
                         )}
                       >
                         {opt.label}
@@ -778,11 +696,9 @@ export function StudioWorkspace() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Styling Detail
-                </Label>
-                <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2">
+                <span className="block text-xs font-medium text-[#6B655E]">Styling Detail</span>
+                <div className="grid grid-cols-4 rounded-md border border-[#E4DFD7] bg-[#EFECE6]/60 p-0.5">
                   {STYLING_OPTIONS.map((opt) => {
                     const active = stylingOption === opt.value;
                     return (
@@ -791,10 +707,10 @@ export function StudioWorkspace() {
                         type="button"
                         onClick={() => setStylingOption(opt.value)}
                         className={cn(
-                          'rounded-xl border px-3 py-2 text-xs font-semibold transition',
+                          'rounded-[4px] py-2 text-xs font-medium tracking-wide transition-colors',
                           active
-                            ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                            : 'bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                            ? 'bg-[#121212] text-[#F8F6F2]'
+                            : 'text-[#6B655E] hover:text-[#121212]'
                         )}
                       >
                         {opt.label}
@@ -803,36 +719,32 @@ export function StudioWorkspace() {
                   })}
                 </div>
               </div>
+            </div>
 
-              {/* Live Try-On Quota Indicator */}
-              {quota && (
-                <div className="flex items-center justify-between rounded-xl border bg-muted/40 px-3.5 py-2 text-xs">
-                  <span className="font-medium text-muted-foreground">
-                    Custom/Upload Studio Quota
-                  </span>
-                  <span className="font-bold text-foreground">
-                    {quota.tryOnsUsed} / {quota.tryOnsLimit} used
-                    {activeModel?.sourceType === 'PRESET' ? ' (Presets Free)' : ''}
-                  </span>
-                </div>
-              )}
-
+            <div className="space-y-2.5 pt-1">
               <Button
                 type="button"
                 size="lg"
                 disabled={!activeModel || selectedGarments.length === 0 || generating}
                 onClick={() => void handleRunTryOn()}
-                className="w-full gap-2 text-sm font-bold shadow-md"
+                className="h-12 w-full gap-2 text-sm font-medium tracking-wider"
               >
-                <Sparkles className="h-4 w-4" />
-                {generating ? 'Rendering Outfit...' : '✨ Try On Outfit'}
+                <Sparkles className="h-4 w-4 text-[#B85D3B]" />
+                {generating ? 'Tailoring Look...' : 'Try On Look'}
               </Button>
-            </CardContent>
-          </Card>
-        </div>
 
-        {/* RIGHT COLUMN (60% desktop, top on mobile) */}
-        <div className="order-1 lg:order-2">
+              {quota && (
+                <p className="text-center text-[11px] tracking-wide text-[#6B655E]">
+                  {quota.tryOnsUsed} / {quota.tryOnsLimit} custom studio renders used
+                  {activeModel?.sourceType === 'PRESET' ? ' \u2022 Preset models complimentary' : ''}
+                </p>
+              )}
+            </div>
+          </section>
+        </aside>
+
+        {/* RIGHT STICKY RUNWAY STAGE */}
+        <div className="order-1 lg:sticky lg:top-20 lg:order-2">
           <TryOnCanvas
             activeModel={activeModel}
             selectedScene={selectedScene}
@@ -849,7 +761,7 @@ export function StudioWorkspace() {
         </div>
       </div>
 
-      {/* 1. Photta-inspired Model Selector Modal */}
+      {/* 1. Model Selector Modal */}
       <ModelSelectorModal
         open={selectorOpen}
         onOpenChange={setSelectorOpen}

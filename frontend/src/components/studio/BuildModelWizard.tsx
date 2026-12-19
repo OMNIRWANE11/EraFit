@@ -7,11 +7,8 @@ import {
   ChevronDown,
   ChevronUp,
   Loader2,
-  Ruler,
-  Sparkles,
   UserCheck,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -270,7 +267,6 @@ export function BuildModelWizard({
   const [hipsCm, setHipsCm] = React.useState(94);
   const [shoulderCm, setShoulderCm] = React.useState(39.5);
 
-  // Initialize state whenever modal opens or mode/editModel changes
   React.useEffect(() => {
     if (!open) return;
 
@@ -420,7 +416,7 @@ export function BuildModelWizard({
 
       onCreated(res.model, res.quota);
       pushToast({
-        title: 'AI Fit Twin Generated!',
+        title: 'AI Fit Twin Generated',
         description: `${res.model.name} is ready (${res.anatomy.computedBuild} / ${res.anatomy.computedBodyShape}).`,
       });
       onOpenChange(false);
@@ -440,25 +436,24 @@ export function BuildModelWizard({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      className="max-w-3xl max-h-[90vh] overflow-y-auto"
+      className="max-h-[90vh] max-w-3xl overflow-y-auto"
     >
       <DialogHeader>
-        <div className="mb-1 flex flex-wrap items-center gap-2">
-          <Badge variant="warning" className="gap-1">
-            <Sparkles className="h-3 w-3" />
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
             {isEditMode && !isPresetClone
-              ? 'Edit Body Measurements'
+              ? 'Atelier Tailoring Specs'
               : isPresetClone
-              ? 'Customize & Clone Preset'
-              : `Step ${step} of 2 • Build Your Fit Twin`}
-          </Badge>
+              ? 'Personalize Preset'
+              : `Step ${step} of 2 \u2022 Fit Twin Commission`}
+          </span>
           {quota && (!isEditMode || isPresetClone) && (
-            <Badge variant="outline" className="text-[11px]">
-              Custom Models: {quota.customModelsUsed}/{quota.customModelsLimit}
-            </Badge>
+            <span className="text-[11px] text-[#6B655E]">
+              Custom Quota: {quota.customModelsUsed}/{quota.customModelsLimit}
+            </span>
           )}
         </div>
-        <DialogTitle className="text-2xl">
+        <DialogTitle className="text-3xl">
           {isEditMode && !isPresetClone
             ? `Update ${editModel?.name || 'Model'} Measurements`
             : isPresetClone
@@ -469,27 +464,29 @@ export function BuildModelWizard({
         </DialogTitle>
         <DialogDescription>
           {isEditMode && !isPresetClone
-            ? 'Measurements update immediately without spending AI image generation credits.'
+            ? 'Adjust body proportions without spending image generation credits.'
             : step === 1
-            ? 'Select your visual look, skin tone, and undertone before setting body proportions.'
-            : 'Dial in your measurements in metric or imperial to auto-compute build and Indian sizing.'}
+            ? 'Configure likeness, skin tone, and undertone before setting body proportions.'
+            : 'Dial in measurements in metric or imperial to auto-compute silhouette and Indian sizing.'}
         </DialogDescription>
       </DialogHeader>
 
       {isPresetClone && (
-        <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50/75 px-3.5 py-2.5 text-xs text-amber-950">
-          <strong>{editModel?.name}</strong> is a read-only preset. Saving custom measurements below
-          creates your own personalized Fit Twin ({quota?.customModelsUsed ?? 0}/
-          {quota?.customModelsLimit ?? 2} custom quota).
+        <div className="mb-5 rounded-md border border-[#E8CFC4] bg-[#FAF1EC] px-4 py-3 text-xs text-[#6B3B28]">
+          <strong className="font-semibold text-[#121212]">{editModel?.name}</strong> is a shared
+          preset. Saving custom proportions creates your own private Fit Twin (
+          {quota?.customModelsUsed ?? 0}/{quota?.customModelsLimit ?? 2} quota).
         </div>
       )}
 
       {step === 1 ? (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {/* Model Name + Category */}
           <div className="grid gap-4 sm:grid-cols-12">
             <div className="space-y-1.5 sm:col-span-7">
-              <Label htmlFor="wizard-model-name">Model Name</Label>
+              <Label htmlFor="wizard-model-name" className="text-xs uppercase tracking-wider text-[#6B655E]">
+                Model Name
+              </Label>
               <Input
                 id="wizard-model-name"
                 value={name}
@@ -500,7 +497,7 @@ export function BuildModelWizard({
             </div>
 
             <div className="space-y-1.5 sm:col-span-5">
-              <Label>Category</Label>
+              <Label className="text-xs uppercase tracking-wider text-[#6B655E]">Category</Label>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
@@ -513,10 +510,10 @@ export function BuildModelWizard({
                     type="button"
                     onClick={() => handleCategorySwitch(val)}
                     className={cn(
-                      'flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition',
+                      'flex h-10 items-center justify-center gap-1.5 rounded-md border text-xs font-medium transition-colors',
                       category === val
-                        ? 'border-orange-600 bg-orange-600 text-white shadow-sm'
-                        : 'bg-card text-foreground hover:border-orange-400'
+                        ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                        : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#121212] hover:border-[#121212]'
                     )}
                   >
                     <UserCheck className="h-3.5 w-3.5" />
@@ -528,8 +525,8 @@ export function BuildModelWizard({
           </div>
 
           {/* Region / Look */}
-          <div className="space-y-2 rounded-2xl border bg-muted/25 p-3.5">
-            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="space-y-2.5 border-t border-[#E4DFD7] pt-5">
+            <Label className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#6B655E]">
               Region / Look
             </Label>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -539,10 +536,10 @@ export function BuildModelWizard({
                   type="button"
                   onClick={() => setEthnicity(reg)}
                   className={cn(
-                    'rounded-xl border px-3 py-2 text-xs font-semibold transition',
+                    'rounded-md border px-3 py-2 text-xs font-medium transition-colors',
                     ethnicity === reg
-                      ? 'border-orange-600 bg-orange-50 text-orange-800 ring-1 ring-orange-600'
-                      : 'bg-card text-muted-foreground hover:border-orange-300 hover:text-foreground'
+                      ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                      : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:border-[#121212] hover:text-[#121212]'
                   )}
                 >
                   {reg}
@@ -552,8 +549,8 @@ export function BuildModelWizard({
           </div>
 
           {/* Age Bracket */}
-          <div className="space-y-2 rounded-2xl border bg-muted/25 p-3.5">
-            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="space-y-2.5 border-t border-[#E4DFD7] pt-5">
+            <Label className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#6B655E]">
               Age Bracket
             </Label>
             <div className="flex flex-wrap gap-2">
@@ -563,10 +560,10 @@ export function BuildModelWizard({
                   type="button"
                   onClick={() => setAgeBracket(age)}
                   className={cn(
-                    'rounded-xl border px-3.5 py-2 text-xs font-semibold transition',
+                    'rounded-md border px-3.5 py-2 text-xs font-medium transition-colors',
                     ageBracket === age
-                      ? 'border-orange-600 bg-orange-600 text-white shadow-sm'
-                      : 'bg-card text-muted-foreground hover:border-orange-300 hover:text-foreground'
+                      ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                      : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:border-[#121212] hover:text-[#121212]'
                   )}
                 >
                   {age}
@@ -576,22 +573,22 @@ export function BuildModelWizard({
           </div>
 
           {/* Skin Tone Swatches + Undertone Toggle */}
-          <div className="space-y-3 rounded-2xl border bg-muted/25 p-3.5">
+          <div className="space-y-3 border-t border-[#E4DFD7] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <Label className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#6B655E]">
                 Skin Tone &amp; Undertone
               </Label>
-              <div className="inline-flex rounded-xl border bg-card p-0.5">
+              <div className="inline-flex rounded-md border border-[#E4DFD7] bg-[#F6F4EF] p-0.5">
                 {(['WARM', 'NEUTRAL', 'COOL'] as const).map((ut) => (
                   <button
                     key={ut}
                     type="button"
                     onClick={() => setUndertone(ut)}
                     className={cn(
-                      'rounded-lg px-2.5 py-1 text-[11px] font-bold transition',
+                      'rounded-[4px] px-2.5 py-1 text-[11px] font-medium transition-colors',
                       undertone === ut
-                        ? 'bg-orange-600 text-white'
-                        : 'text-muted-foreground hover:text-foreground'
+                        ? 'bg-[#121212] text-[#F8F6F2]'
+                        : 'text-[#6B655E] hover:text-[#121212]'
                     )}
                   >
                     {ut.charAt(0) + ut.slice(1).toLowerCase()}
@@ -609,19 +606,19 @@ export function BuildModelWizard({
                     type="button"
                     onClick={() => setSkinTone(swatch.label)}
                     className={cn(
-                      'flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition',
+                      'flex items-center gap-2.5 rounded-md border p-2.5 text-left transition-colors',
                       selected
-                        ? 'border-orange-600 bg-orange-50 ring-1 ring-orange-600'
-                        : 'bg-card hover:border-orange-300'
+                        ? 'border-[#121212] bg-[#FFFFFF] ring-1 ring-[#121212]'
+                        : 'border-[#E4DFD7] bg-[#FFFFFF] hover:border-[#B8B0A4]'
                     )}
                   >
                     <span
-                      className="h-7 w-7 shrink-0 rounded-full border border-black/15 shadow-inner"
+                      className="h-6 w-6 shrink-0 rounded-full border border-black/15"
                       style={{ backgroundColor: swatch.hex }}
                     />
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-foreground">{swatch.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{swatch.short}</p>
+                      <p className="truncate text-xs font-medium text-[#121212]">{swatch.label}</p>
+                      <p className="text-[10px] text-[#6B655E]">{swatch.short}</p>
                     </div>
                   </button>
                 );
@@ -630,24 +627,24 @@ export function BuildModelWizard({
           </div>
 
           {/* Collapsible Accordion: Hair, Beard, Glasses, Notes */}
-          <div className="overflow-hidden rounded-2xl border bg-card">
+          <div className="overflow-hidden rounded-md border border-[#E4DFD7] bg-[#FFFFFF]">
             <button
               type="button"
               onClick={() => setMoreDetailOpen((prev) => !prev)}
-              className="flex w-full items-center justify-between bg-muted/30 px-4 py-3 text-left text-xs font-bold text-foreground hover:bg-muted/50"
+              className="flex w-full items-center justify-between bg-[#F6F4EF]/70 px-4 py-3 text-left text-xs font-medium text-[#121212] transition-colors hover:bg-[#EFECE6]"
             >
               <span>More detail — hair, beard, glasses, notes</span>
               {moreDetailOpen ? (
-                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                <ChevronUp className="h-4 w-4 text-[#6B655E]" />
               ) : (
-                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                <ChevronDown className="h-4 w-4 text-[#6B655E]" />
               )}
             </button>
 
             {moreDetailOpen && (
-              <div className="space-y-4 border-t p-4">
+              <div className="space-y-4 border-t border-[#E4DFD7] p-4">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Hair Color</Label>
+                  <Label className="text-xs text-[#6B655E]">Hair Color</Label>
                   <div className="flex flex-wrap gap-1.5">
                     {HAIR_COLORS.map((hc) => (
                       <button
@@ -655,10 +652,10 @@ export function BuildModelWizard({
                         type="button"
                         onClick={() => setHairColor(hc)}
                         className={cn(
-                          'rounded-lg border px-2.5 py-1 text-xs font-medium transition',
+                          'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                           hairColor === hc
-                            ? 'border-orange-600 bg-orange-600 text-white'
-                            : 'bg-card text-muted-foreground hover:text-foreground'
+                            ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                            : 'border-[#E4DFD7] bg-[#FCFBF8] text-[#6B655E] hover:text-[#121212]'
                         )}
                       >
                         {hc}
@@ -668,7 +665,7 @@ export function BuildModelWizard({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Hair Style</Label>
+                  <Label className="text-xs text-[#6B655E]">Hair Style</Label>
                   <div className="flex flex-wrap gap-1.5">
                     {HAIR_STYLES_BY_CAT[category].map((hs) => (
                       <button
@@ -676,10 +673,10 @@ export function BuildModelWizard({
                         type="button"
                         onClick={() => setHairStyle(hs)}
                         className={cn(
-                          'rounded-lg border px-2.5 py-1 text-xs font-medium transition',
+                          'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                           hairStyle === hs
-                            ? 'border-orange-600 bg-orange-50 text-orange-800 ring-1 ring-orange-600'
-                            : 'bg-card text-muted-foreground hover:text-foreground'
+                            ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                            : 'border-[#E4DFD7] bg-[#FCFBF8] text-[#6B655E] hover:text-[#121212]'
                         )}
                       >
                         {hs}
@@ -690,7 +687,7 @@ export function BuildModelWizard({
 
                 {category === 'MALE' && (
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Facial Hair</Label>
+                    <Label className="text-xs text-[#6B655E]">Facial Hair</Label>
                     <div className="flex flex-wrap gap-1.5">
                       {FACIAL_HAIR_OPTIONS.map((fh) => (
                         <button
@@ -698,10 +695,10 @@ export function BuildModelWizard({
                           type="button"
                           onClick={() => setFacialHair(fh)}
                           className={cn(
-                            'rounded-lg border px-2.5 py-1 text-xs font-medium transition',
+                            'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                             facialHair === fh
-                              ? 'border-orange-600 bg-orange-50 text-orange-800 ring-1 ring-orange-600'
-                              : 'bg-card text-muted-foreground hover:text-foreground'
+                              ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                              : 'border-[#E4DFD7] bg-[#FCFBF8] text-[#6B655E] hover:text-[#121212]'
                           )}
                         >
                           {fh}
@@ -712,7 +709,7 @@ export function BuildModelWizard({
                 )}
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Glasses</Label>
+                  <Label className="text-xs text-[#6B655E]">Glasses</Label>
                   <div className="flex flex-wrap gap-1.5">
                     {GLASSES_OPTIONS.map((gl) => (
                       <button
@@ -720,10 +717,10 @@ export function BuildModelWizard({
                         type="button"
                         onClick={() => setGlasses(gl)}
                         className={cn(
-                          'rounded-lg border px-2.5 py-1 text-xs font-medium transition',
+                          'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                           glasses === gl
-                            ? 'border-orange-600 bg-orange-50 text-orange-800 ring-1 ring-orange-600'
-                            : 'bg-card text-muted-foreground hover:text-foreground'
+                            ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                            : 'border-[#E4DFD7] bg-[#FCFBF8] text-[#6B655E] hover:text-[#121212]'
                         )}
                       >
                         {gl}
@@ -734,12 +731,10 @@ export function BuildModelWizard({
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="wizard-extra-notes" className="text-xs">
+                    <Label htmlFor="wizard-extra-notes" className="text-xs text-[#6B655E]">
                       Anything else
                     </Label>
-                    <span className="text-[11px] text-muted-foreground">
-                      {extraNotes.length}/200
-                    </span>
+                    <span className="text-[11px] text-[#6B655E]">{extraNotes.length}/200</span>
                   </div>
                   <textarea
                     id="wizard-extra-notes"
@@ -747,15 +742,15 @@ export function BuildModelWizard({
                     maxLength={200}
                     value={extraNotes}
                     onChange={(e) => setExtraNotes(e.target.value.slice(0, 200))}
-                    placeholder="Optional notes, e.g. confident editorial stance, warm smile, festival ready..."
-                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    placeholder="Optional notes, e.g. confident editorial stance, warm smile..."
+                    className="w-full rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-3 py-2 text-xs text-[#121212] placeholder:text-[#6B655E]/70 focus:border-[#121212] focus:outline-none"
                   />
                 </div>
               </div>
             )}
           </div>
 
-          <div className="flex justify-end gap-2 border-t pt-4">
+          <div className="flex justify-end gap-2 border-t border-[#E4DFD7] pt-5">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
@@ -766,11 +761,12 @@ export function BuildModelWizard({
           </div>
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Edit Name Input when opening straight into Edit Mode */}
+        <div className="space-y-6">
           {isEditMode && (
             <div className="space-y-1.5">
-              <Label htmlFor="wizard-edit-name">Model Name</Label>
+              <Label htmlFor="wizard-edit-name" className="text-xs uppercase tracking-wider text-[#6B655E]">
+                Model Name
+              </Label>
               <Input
                 id="wizard-edit-name"
                 value={name}
@@ -780,11 +776,11 @@ export function BuildModelWizard({
             </div>
           )}
 
-          {/* Top Bar: Unit Toggle + Quick Pick Build */}
-          <div className="flex flex-col gap-3 rounded-2xl border bg-muted/25 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-foreground">
-                Don&apos;t know my measurements? Quick Pick Build
+          {/* Quick Pick Build + Unit Toggle */}
+          <div className="flex flex-col gap-3 rounded-md border border-[#E4DFD7] bg-[#F6F4EF]/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-[#121212]">
+                Quick Pick Build Presets
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {QUICK_BUILDS[category].map((preset) => (
@@ -792,7 +788,7 @@ export function BuildModelWizard({
                     key={preset.label}
                     type="button"
                     onClick={() => applyQuickPreset(preset)}
-                    className="rounded-lg border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-orange-500 hover:bg-orange-50"
+                    className="rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#121212] transition-colors hover:border-[#121212]"
                   >
                     {preset.label}
                   </button>
@@ -800,15 +796,15 @@ export function BuildModelWizard({
               </div>
             </div>
 
-            <div className="inline-flex shrink-0 self-start rounded-xl border bg-card p-1">
+            <div className="inline-flex shrink-0 self-start rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-0.5">
               <button
                 type="button"
                 onClick={() => setUnitSystem('METRIC')}
                 className={cn(
-                  'rounded-lg px-3 py-1 text-xs font-bold transition',
+                  'rounded-[4px] px-3 py-1 text-xs font-medium transition-colors',
                   unitSystem === 'METRIC'
-                    ? 'bg-orange-600 text-white'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#121212] text-[#F8F6F2]'
+                    : 'text-[#6B655E] hover:text-[#121212]'
                 )}
               >
                 cm / kg
@@ -817,10 +813,10 @@ export function BuildModelWizard({
                 type="button"
                 onClick={() => setUnitSystem('IMPERIAL')}
                 className={cn(
-                  'rounded-lg px-3 py-1 text-xs font-bold transition',
+                  'rounded-[4px] px-3 py-1 text-xs font-medium transition-colors',
                   unitSystem === 'IMPERIAL'
-                    ? 'bg-orange-600 text-white'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#121212] text-[#F8F6F2]'
+                    : 'text-[#6B655E] hover:text-[#121212]'
                 )}
               >
                 ft-in / lbs
@@ -829,11 +825,11 @@ export function BuildModelWizard({
           </div>
 
           {/* Interactive Sliders + Numeric Inputs */}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3.5 sm:grid-cols-2">
             {/* Height */}
-            <div className="space-y-2 rounded-xl border bg-card p-3.5">
+            <div className="space-y-2 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <Label className="text-xs font-bold">Height</Label>
+                <Label className="text-xs font-medium text-[#121212]">Height</Label>
                 {unitSystem === 'METRIC' ? (
                   <div className="flex items-center gap-1.5">
                     <Input
@@ -844,7 +840,7 @@ export function BuildModelWizard({
                       onChange={(e) => setHeightCm(clamp(Number(e.target.value) || 130, 130, 220))}
                       className="h-7 w-16 px-2 text-right text-xs"
                     />
-                    <span className="text-xs text-muted-foreground">cm</span>
+                    <span className="text-xs text-[#6B655E]">cm</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-1 text-xs">
@@ -895,9 +891,9 @@ export function BuildModelWizard({
             </div>
 
             {/* Weight */}
-            <div className="space-y-2 rounded-xl border bg-card p-3.5">
+            <div className="space-y-2 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <Label className="text-xs font-bold">Weight</Label>
+                <Label className="text-xs font-medium text-[#121212]">Weight</Label>
                 {unitSystem === 'METRIC' ? (
                   <div className="flex items-center gap-1.5">
                     <Input
@@ -908,7 +904,7 @@ export function BuildModelWizard({
                       onChange={(e) => setWeightKg(clamp(Number(e.target.value) || 35, 35, 180))}
                       className="h-7 w-16 px-2 text-right text-xs"
                     />
-                    <span className="text-xs text-muted-foreground">kg</span>
+                    <span className="text-xs text-[#6B655E]">kg</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-1.5">
@@ -922,7 +918,7 @@ export function BuildModelWizard({
                       }
                       className="h-7 w-16 px-2 text-right text-xs"
                     />
-                    <span className="text-xs text-muted-foreground">lbs</span>
+                    <span className="text-xs text-[#6B655E]">lbs</span>
                   </div>
                 )}
               </div>
@@ -962,9 +958,12 @@ export function BuildModelWizard({
                 unitSystem === 'METRIC' ? field.max : cmToInches(field.max);
 
               return (
-                <div key={field.label} className="space-y-2 rounded-xl border bg-card p-3.5">
+                <div
+                  key={field.label}
+                  className="space-y-2 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-3.5"
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <Label className="text-xs font-bold">{field.label}</Label>
+                    <Label className="text-xs font-medium text-[#121212]">{field.label}</Label>
                     <div className="flex items-center gap-1.5">
                       <Input
                         type="number"
@@ -979,7 +978,7 @@ export function BuildModelWizard({
                         }}
                         className="h-7 w-16 px-2 text-right text-xs"
                       />
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-[#6B655E]">
                         {unitSystem === 'METRIC' ? 'cm' : 'in'}
                       </span>
                     </div>
@@ -999,48 +998,42 @@ export function BuildModelWizard({
             })}
           </div>
 
-          {/* Live Auto-Detected Anatomy & Size Preview Box */}
-          <div className="rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50/75 via-amber-50/50 to-card p-4">
-            <div className="mb-2.5 flex items-center gap-2">
-              <Ruler className="h-4 w-4 text-orange-600" />
-              <p className="text-xs font-bold uppercase tracking-wider text-orange-900">
-                Live Anatomy &amp; Size Preview
+          {/* Live Auto-Detected Anatomy & Size Preview */}
+          <div className="grid grid-cols-2 divide-y divide-[#E4DFD7] rounded-md border border-[#E4DFD7] bg-[#FFFFFF] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div className="p-3.5">
+              <p className="text-[10px] uppercase tracking-wider text-[#6B655E]">Detected Build</p>
+              <p className="mt-1 font-serif text-lg font-semibold text-[#121212]">
+                {anatomyPreview.build}
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border bg-card p-2.5">
-                <p className="text-[10px] font-medium text-muted-foreground">Detected Build</p>
-                <p className="text-sm font-extrabold text-foreground">{anatomyPreview.build}</p>
-              </div>
-              <div className="rounded-xl border bg-card p-2.5">
-                <p className="text-[10px] font-medium text-muted-foreground">Silhouette Shape</p>
-                <p className="text-sm font-extrabold text-foreground">
-                  {anatomyPreview.shape.replace('_', ' ')}
-                </p>
-              </div>
-              <div className="rounded-xl border bg-card p-2.5">
-                <p className="text-[10px] font-medium text-muted-foreground">Typical Indian Size</p>
-                <p className="text-sm font-extrabold text-orange-700">
-                  Size {anatomyPreview.indianSize}
-                </p>
-              </div>
-              <div className="rounded-xl border bg-card p-2.5">
-                <p className="text-[10px] font-medium text-muted-foreground">BMI / Height</p>
-                <p className="text-sm font-extrabold text-foreground">
-                  {anatomyPreview.bmi} • {feetPart}&apos;{inchesPart}&quot;
-                </p>
-              </div>
+            <div className="p-3.5">
+              <p className="text-[10px] uppercase tracking-wider text-[#6B655E]">Silhouette</p>
+              <p className="mt-1 font-serif text-lg font-semibold text-[#121212]">
+                {anatomyPreview.shape.replace('_', ' ')}
+              </p>
+            </div>
+            <div className="p-3.5">
+              <p className="text-[10px] uppercase tracking-wider text-[#6B655E]">Indian Size</p>
+              <p className="mt-1 font-serif text-lg font-semibold text-[#B85D3B]">
+                Size {anatomyPreview.indianSize}
+              </p>
+            </div>
+            <div className="p-3.5">
+              <p className="text-[10px] uppercase tracking-wider text-[#6B655E]">BMI / Height</p>
+              <p className="mt-1 font-serif text-lg font-semibold text-[#121212]">
+                {anatomyPreview.bmi} &bull; {feetPart}&apos;{inchesPart}&quot;
+              </p>
             </div>
           </div>
 
           {(!isEditMode || isPresetClone) && customQuotaFull && (
-            <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2 text-xs font-medium text-destructive">
+            <p className="rounded-md border border-[#C98585] bg-[#FDF5F5] px-4 py-2.5 text-xs font-medium text-[#8F2D2D]">
               Custom AI model quota ({quota?.customModelsUsed}/{quota?.customModelsLimit}) reached.
               Delete an existing custom model in &ldquo;My Models&rdquo; or upload a private photo.
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4DFD7] pt-5">
             {!isEditMode || isPresetClone ? (
               <Button
                 type="button"
@@ -1068,14 +1061,14 @@ export function BuildModelWizard({
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    {isEditMode && !isPresetClone ? 'Saving...' : 'Generating AI Model...'}
+                    {isEditMode && !isPresetClone ? 'Saving...' : 'Commissioning Model...'}
                   </>
                 ) : isEditMode && !isPresetClone ? (
                   'Save Measurements'
                 ) : isPresetClone ? (
-                  '✨ Clone as Custom Model'
+                  'Clone as Custom Model'
                 ) : (
-                  '✨ Generate My Model'
+                  'Generate My Model'
                 )}
               </Button>
             </div>

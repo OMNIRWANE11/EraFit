@@ -2,16 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import {
-  Download,
-  Loader2,
-  Palette,
-  Ruler,
-  ShoppingBag,
-  Sparkles,
-  Swords,
-} from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Download, Loader2, ShoppingBag, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -154,36 +145,32 @@ export function EraFaceOffModal({
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-      // Background
-      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-      bgGrad.addColorStop(0, '#FFF7ED');
-      bgGrad.addColorStop(0.5, '#FFFFFF');
-      bgGrad.addColorStop(1, '#FEF3C7');
-      ctx.fillStyle = bgGrad;
+      // Alabaster Editorial Background
+      ctx.fillStyle = '#F6F4EF';
       ctx.fillRect(0, 0, width, height);
 
-      // Header Banner
-      ctx.fillStyle = '#EA580C';
-      drawRoundedRect(ctx, 48, 36, width - 96, 108, 22);
+      // Obsidian Header Banner
+      ctx.fillStyle = '#121212';
+      drawRoundedRect(ctx, 48, 36, width - 96, 108, 8);
       ctx.fill();
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 34px system-ui, -apple-system, Segoe UI, sans-serif';
-      ctx.fillText('Which look should I buy?  Option A  vs  Option B', 84, 92);
+      ctx.fillStyle = '#F8F6F2';
+      ctx.font = '600 32px Georgia, serif';
+      ctx.fillText('Which look should I wear?   Look A  vs  Look B', 84, 90);
 
-      ctx.fillStyle = '#FFEDD5';
-      ctx.font = '600 18px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillStyle = '#D5CFC6';
+      ctx.font = '500 17px system-ui, -apple-system, sans-serif';
       ctx.fillText(
         `Model: ${activeModel?.name || 'EraFit Model'} (${Math.round(
           activeModel?.heightCm || 165
-        )} cm, ${activeModel?.computedBuild || 'AVERAGE'})  •  EraFit AI Studio`,
+        )} cm, ${activeModel?.computedBuild || 'AVERAGE'})  •  EraFit Atelier`,
         84,
-        125
+        122
       );
 
-      const cards: Array<{ tag: string; color: string; look: FaceOffLookEntry; x: number }> = [
-        { tag: 'OPTION A', color: '#EA580C', look: lookA, x: 48 },
-        { tag: 'OPTION B', color: '#0F172A', look: lookB, x: 616 },
+      const cards: Array<{ tag: string; accent: string; look: FaceOffLookEntry; x: number }> = [
+        { tag: 'OPTION A', accent: '#B85D3B', look: lookA, x: 48 },
+        { tag: 'OPTION B', accent: '#121212', look: lookB, x: 616 },
       ];
 
       for (const card of cards) {
@@ -191,11 +178,11 @@ export function EraFaceOffModal({
         const cardH = 696;
         const cardY = 168;
 
-        ctx.fillStyle = '#FFFFFF';
-        drawRoundedRect(ctx, card.x, cardY, cardW, cardH, 24);
+        ctx.fillStyle = '#FCFBF8';
+        drawRoundedRect(ctx, card.x, cardY, cardW, cardH, 8);
         ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = card.color;
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = card.accent;
         ctx.stroke();
 
         // Image area
@@ -205,7 +192,7 @@ export function EraFaceOffModal({
         const imgH = 490;
 
         ctx.save();
-        drawRoundedRect(ctx, imgX, imgY, imgW, imgH, 16);
+        drawRoundedRect(ctx, imgX, imgY, imgW, imgH, 4);
         ctx.clip();
 
         let drewImage = false;
@@ -216,7 +203,7 @@ export function EraFaceOffModal({
             const drawW = loaded.width * scale;
             const drawH = loaded.height * scale;
             const offsetX = imgX + (imgW - drawW) / 2;
-            const offsetY = imgY + (imgH - drawH) / 2;
+            const offsetY = imgY; // Preserve head framing at top
             ctx.drawImage(loaded, offsetX, offsetY, drawW, drawH);
             drewImage = true;
           } catch {
@@ -225,56 +212,57 @@ export function EraFaceOffModal({
         }
 
         if (!drewImage) {
-          const fallbackGrad = ctx.createLinearGradient(imgX, imgY, imgX + imgW, imgY + imgH);
-          fallbackGrad.addColorStop(0, '#1E1B4B');
-          fallbackGrad.addColorStop(1, '#431407');
-          ctx.fillStyle = fallbackGrad;
+          ctx.fillStyle = '#161513';
           ctx.fillRect(imgX, imgY, imgW, imgH);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '700 24px system-ui, sans-serif';
+          ctx.fillStyle = '#F8F6F2';
+          ctx.font = '600 24px Georgia, serif';
           ctx.fillText(card.look.eraName, imgX + 24, imgY + 230);
         }
         ctx.restore();
 
-        // Option Badge
-        ctx.fillStyle = card.color;
-        drawRoundedRect(ctx, imgX + 16, imgY + 16, 134, 38, 10);
+        // Option Tag
+        ctx.fillStyle = card.accent;
+        drawRoundedRect(ctx, imgX + 14, imgY + 14, 126, 34, 4);
         ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 17px system-ui, sans-serif';
-        ctx.fillText(card.tag, imgX + 34, imgY + 41);
+        ctx.fillStyle = '#F8F6F2';
+        ctx.font = '600 14px system-ui, sans-serif';
+        ctx.fillText(card.tag, imgX + 28, imgY + 36);
 
         // Footer Details inside card
         const totalInr = computeLookBestTotal(card.look.garments);
-        ctx.fillStyle = '#0F172A';
-        ctx.font = '800 24px system-ui, sans-serif';
+        ctx.fillStyle = '#121212';
+        ctx.font = '600 24px Georgia, serif';
         ctx.fillText(card.look.eraName, card.x + 24, cardY + 552);
 
-        ctx.fillStyle = '#475569';
-        ctx.font = '600 18px system-ui, sans-serif';
+        ctx.fillStyle = '#6B655E';
+        ctx.font = '500 17px system-ui, sans-serif';
         ctx.fillText(
-          `Size ${card.look.result.recommendedSize || 'M'}  •  Color Harmony ${
+          `Size ${card.look.result.recommendedSize || 'M'}  •  Harmony ${
             card.look.result.colorHarmonyScore ?? 90
           }/100`,
           card.x + 24,
-          cardY + 588
+          cardY + 586
         );
 
-        ctx.fillStyle = '#047857';
-        ctx.font = '800 28px system-ui, sans-serif';
-        ctx.fillText(`Best Store Total: ₹${totalInr.toLocaleString('en-IN')}`, card.x + 24, cardY + 636);
+        ctx.fillStyle = '#121212';
+        ctx.font = '700 26px system-ui, sans-serif';
+        ctx.fillText(
+          `Best Store Total: ₹${totalInr.toLocaleString('en-IN')}`,
+          card.x + 24,
+          cardY + 634
+        );
 
-        ctx.fillStyle = '#64748B';
-        ctx.font = '500 15px system-ui, sans-serif';
-        const itemSummary = card.look.garments.map((g) => g.name).join(' • ').slice(0, 56);
+        ctx.fillStyle = '#6B655E';
+        ctx.font = '400 14px system-ui, sans-serif';
+        const itemSummary = card.look.garments.map((g) => g.name).join(' • ').slice(0, 58);
         ctx.fillText(itemSummary, card.x + 24, cardY + 668);
       }
 
       // Bottom Caption
-      ctx.fillStyle = '#475569';
-      ctx.font = '700 18px system-ui, sans-serif';
+      ctx.fillStyle = '#6B655E';
+      ctx.font = '500 16px system-ui, sans-serif';
       ctx.fillText(
-        'Vote A or B in WhatsApp! • Compare live prices on Amazon, Flipkart, Myntra & Meesho',
+        'Vote A or B in WhatsApp! • Live INR comparison across Amazon, Flipkart, Myntra & Meesho',
         48,
         height - 20
       );
@@ -288,8 +276,8 @@ export function EraFaceOffModal({
       document.body.removeChild(link);
 
       pushToast({
-        title: 'WhatsApp Poll Card Downloaded!',
-        description: 'Ready to share A vs B in your group chat.',
+        title: 'Poll Card Downloaded',
+        description: 'Ready to share Look A vs Look B on WhatsApp.',
       });
     } catch (err) {
       pushToast({
@@ -306,39 +294,36 @@ export function EraFaceOffModal({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      className="max-w-5xl max-h-[90vh] overflow-y-auto"
+      className="max-h-[90vh] max-w-5xl overflow-y-auto"
     >
       <DialogHeader>
-        <div className="mb-1 flex flex-wrap items-center gap-2">
-          <Badge variant="warning" className="gap-1">
-            <Swords className="h-3 w-3" />
-            Era Face-Off Comparison
-          </Badge>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+            Side-by-Side Fitting
+          </span>
           {activeModel && (
-            <Badge variant="outline" className="text-[11px]">
-              Model: {activeModel.name}
-            </Badge>
+            <span className="text-xs text-[#6B655E]">Model: {activeModel.name}</span>
           )}
         </div>
-        <DialogTitle className="text-2xl">Compare Two Looks Side-by-Side</DialogTitle>
+        <DialogTitle className="text-3xl">Compare Two Looks Side-by-Side</DialogTitle>
         <DialogDescription>
-          Compare recommended sizes, undertone color harmony, and lowest Indian store totals—then
-          download a WhatsApp poll card for friends.
+          Evaluate fit predictions, undertone color harmony, and lowest Indian store totals—then
+          export an A vs B WhatsApp poll card.
         </DialogDescription>
       </DialogHeader>
 
       {!lookA ? (
-        <div className="rounded-2xl border border-dashed bg-muted/30 p-10 text-center text-sm text-muted-foreground">
-          Generate at least one try-on look first to compare outfits side-by-side.
+        <div className="rounded-md border border-dashed border-[#E4DFD7] bg-[#F6F4EF]/50 p-10 text-center text-sm text-[#6B655E]">
+          Render at least one try-on look first to compare silhouettes side-by-side.
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div className="grid gap-5 md:grid-cols-2">
             {/* LOOK A */}
             <FaceOffColumn
               sideLabel="Option A"
-              accentClass="border-orange-500 ring-1 ring-orange-500/20"
-              badgeClass="bg-orange-600 text-white"
+              accentClass="border-[#B85D3B]"
+              badgeClass="bg-[#B85D3B] text-[#F8F6F2]"
               look={lookA}
               allLooks={looks}
               onSelectLookId={setLookAId}
@@ -346,12 +331,12 @@ export function EraFaceOffModal({
               onAdd={() => void handleQuickAdd('A', lookA)}
             />
 
-            {/* LOOK B (Either existing second look or quick-generate second era) */}
+            {/* LOOK B */}
             {lookB ? (
               <FaceOffColumn
                 sideLabel="Option B"
-                accentClass="border-border"
-                badgeClass="bg-foreground text-background"
+                accentClass="border-[#121212]"
+                badgeClass="bg-[#121212] text-[#F8F6F2]"
                 look={lookB}
                 allLooks={looks.filter((l) => l.id !== lookA.id)}
                 onSelectLookId={setLookBId}
@@ -359,17 +344,18 @@ export function EraFaceOffModal({
                 onAdd={() => void handleQuickAdd('B', lookB)}
               />
             ) : (
-              <div className="flex flex-col justify-between rounded-2xl border border-dashed border-orange-300 bg-orange-50/40 p-5">
+              <div className="flex flex-col justify-between rounded-md border border-dashed border-[#E4DFD7] bg-[#F6F4EF]/60 p-6">
                 <div className="space-y-3">
-                  <Badge variant="outline" className="bg-card">
-                    Option B • Challenger Look
-                  </Badge>
-                  <h3 className="text-lg font-bold text-foreground">
-                    Pick a second Era to pit against {lookA.eraName}
+                  <span className="inline-block rounded-sm border border-[#E4DFD7] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#6B655E]">
+                    Option B &bull; Challenger
+                  </span>
+                  <h3 className="font-serif text-2xl font-semibold text-[#121212]">
+                    Pair another era against {lookA.eraName}
                   </h3>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    Click an era below to render Look B on <strong>{activeModel?.name}</strong> and
-                    unlock side-by-side sizing, price diff, and WhatsApp poll export.
+                  <p className="text-xs leading-relaxed text-[#6B655E]">
+                    Choose a decade to render Option B on{' '}
+                    <strong className="font-medium text-[#121212]">{activeModel?.name}</strong> and
+                    unlock side-by-side pricing &amp; WhatsApp poll export.
                   </p>
 
                   <div className="grid grid-cols-2 gap-2 pt-2">
@@ -381,10 +367,10 @@ export function EraFaceOffModal({
                           type="button"
                           onClick={() => setQuickEraSlug(era.slug)}
                           className={cn(
-                            'rounded-xl border px-3 py-2 text-left text-xs font-bold transition',
+                            'rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors',
                             quickEraSlug === era.slug
-                              ? 'border-orange-600 bg-orange-600 text-white'
-                              : 'bg-card text-foreground hover:border-orange-400'
+                              ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                              : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#121212] hover:border-[#121212]'
                           )}
                         >
                           {era.decadeLabel}
@@ -398,7 +384,7 @@ export function EraFaceOffModal({
                   size="lg"
                   disabled={generatingComparison}
                   onClick={() => void onGenerateSecondLook(quickEraSlug)}
-                  className="mt-5 w-full gap-2"
+                  className="mt-6 w-full gap-2"
                 >
                   {generatingComparison ? (
                     <>
@@ -407,8 +393,8 @@ export function EraFaceOffModal({
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
-                      Generate {quickEraSlug.toUpperCase()} Challenger Look
+                      <Sparkles className="h-4 w-4 text-[#B85D3B]" />
+                      Render {quickEraSlug.toUpperCase()} Challenger
                     </>
                   )}
                 </Button>
@@ -417,11 +403,11 @@ export function EraFaceOffModal({
           </div>
 
           {/* Bottom Bar with WhatsApp Poll Export */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-            <p className="text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4DFD7] pt-5">
+            <p className="text-xs text-[#6B655E]">
               {lookA && lookB
-                ? 'Ready to share! Export creates a high-res A vs B PNG image for WhatsApp.'
-                : 'Generate a second look in Option B to download your A vs B WhatsApp poll card.'}
+                ? 'Ready to export an A vs B PNG image sized for WhatsApp group polls.'
+                : 'Generate Option B to unlock the WhatsApp poll image export.'}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -479,9 +465,14 @@ function FaceOffColumn({
   const cartSize = toCartSize(recSize);
 
   return (
-    <div className={cn('space-y-3 rounded-2xl border bg-card p-4', accentClass)}>
+    <div className={cn('space-y-4 rounded-md border bg-[#FFFFFF] p-4', accentClass)}>
       <div className="flex items-center justify-between gap-2">
-        <span className={cn('rounded-lg px-2.5 py-1 text-xs font-extrabold', badgeClass)}>
+        <span
+          className={cn(
+            'rounded-sm px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider',
+            badgeClass
+          )}
+        >
           {sideLabel}
         </span>
 
@@ -490,7 +481,7 @@ function FaceOffColumn({
             aria-label={`Choose look for ${sideLabel}`}
             value={look.id}
             onChange={(e) => onSelectLookId(e.target.value)}
-            className="h-8 max-w-[200px] rounded-lg border border-input bg-background px-2 text-xs font-semibold text-foreground"
+            className="h-8 max-w-[200px] rounded-md border border-[#E4DFD7] bg-[#FCFBF8] px-2 text-xs font-medium text-[#121212]"
           >
             {allLooks.map((entry) => (
               <option key={entry.id} value={entry.id}>
@@ -499,55 +490,56 @@ function FaceOffColumn({
             ))}
           </select>
         ) : (
-          <Badge variant="outline" className="text-[11px]">
+          <span className="text-[11px] font-medium text-[#6B655E]">
             {look.result.fitPreference} Fit
-          </Badge>
+          </span>
         )}
       </div>
 
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border bg-muted">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-[#E4DFD7] bg-[#161513]">
         {look.result.resultImageUrl ? (
           <Image
             src={look.result.resultImageUrl}
             alt={look.eraName}
             fill
             sizes="(max-width: 768px) 100vw, 420px"
-            className="object-cover"
+            className="object-cover object-top"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+          <div className="flex h-full items-center justify-center text-xs text-[#A9A299]">
             Preview Unavailable
           </div>
         )}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-foreground">{look.eraName}</h3>
-            <p className="text-xs text-muted-foreground">
-              {look.garments.length} piece(s) • {look.result.scene.replace(/_/g, ' ')}
+            <h3 className="font-serif text-xl font-semibold text-[#121212]">{look.eraName}</h3>
+            <p className="text-xs text-[#6B655E]">
+              {look.garments.length} piece(s) &bull; {look.result.scene.replace(/_/g, ' ')}
             </p>
           </div>
-          <p className="text-lg font-extrabold text-emerald-700">{formatInr(totalInr)}</p>
+          <p className="font-serif text-xl font-semibold text-[#121212]">
+            {formatInr(totalInr)}
+          </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary" className="gap-1 text-xs">
-            <Ruler className="h-3 w-3 text-orange-600" />
-            Size {recSize}
-          </Badge>
-          <Badge variant="success" className="gap-1 text-xs">
-            <Palette className="h-3 w-3" />
+        <div className="flex flex-wrap gap-3 border-t border-[#E4DFD7] pt-2.5 text-xs">
+          <span className="text-[#121212]">
+            Size <strong className="font-semibold">{recSize}</strong>
+          </span>
+          <span className="text-[#E4DFD7]">&bull;</span>
+          <span className="text-[#B85D3B]">
             Harmony {look.result.colorHarmonyScore ?? 90}/100
-          </Badge>
+          </span>
         </div>
 
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {look.garments.map((g) => (
             <span
               key={g.id}
-              className="rounded-md border bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground"
+              className="rounded-sm border border-[#E4DFD7] bg-[#F6F4EF] px-2 py-0.5 text-[11px] text-[#6B655E]"
             >
               {g.name}
             </span>

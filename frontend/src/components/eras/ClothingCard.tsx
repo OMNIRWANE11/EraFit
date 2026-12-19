@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import {
   Dialog,
   DialogDescription,
@@ -70,126 +69,145 @@ export function ClothingCard({ item, inCart, onAdd }: ClothingCardProps) {
 
   return (
     <>
-      <Card className="flex h-full flex-col overflow-hidden transition hover:border-primary/40 hover:shadow-md">
+      <div className="group flex h-full flex-col overflow-hidden rounded-md border border-[#E4DFD7] bg-[#FFFFFF] transition-colors hover:border-[#121212]">
+        {/* Textile Swatch Field */}
         <div
-          className="relative flex h-28 items-end justify-between p-4"
+          className="relative flex h-32 items-end justify-between border-b border-[#E4DFD7] p-4"
           style={{
             background: `linear-gradient(135deg, ${item.colorHex} 0%, ${
               item.secondaryColorHex || item.colorHex
             } 100%)`,
           }}
         >
-          <div className="flex gap-1.5">
-            <Badge className="bg-black/65 text-white backdrop-blur-sm">{item.category}</Badge>
-            <Badge variant="secondary" className="bg-white/90 text-foreground">
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-sm bg-[#121212]/75 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#F8F6F2] backdrop-blur-sm">
+              {item.category}
+            </span>
+            <span className="rounded-sm bg-[#FCFBF8]/90 px-2 py-0.5 text-[10px] font-medium text-[#121212] backdrop-blur-sm">
               {item.gender}
-            </Badge>
+            </span>
           </div>
+
           {bestOffer && (
-            <div className="rounded-lg bg-white/95 px-2.5 py-1 text-right shadow-sm">
-              <p className="text-[10px] font-medium uppercase text-muted-foreground">
-                From ({bestOffer.platform})
+            <div className="rounded-sm border border-[#E4DFD7] bg-[#FCFBF8]/95 px-2.5 py-1 text-right backdrop-blur-sm">
+              <p className="text-[9px] font-medium uppercase tracking-wider text-[#6B655E]">
+                From &bull; {bestOffer.platform}
               </p>
-              <p className="text-sm font-bold text-foreground">{formatInr(bestOffer.priceInr)}</p>
+              <p className="font-serif text-base font-semibold leading-tight text-[#121212]">
+                {formatInr(bestOffer.priceInr)}
+              </p>
             </div>
           )}
         </div>
 
-        <CardHeader className="pb-2">
-          <h3 className="text-base font-bold leading-snug text-foreground">{item.name}</h3>
-          <p className="text-xs font-medium text-muted-foreground">Fabric: {item.fabric}</p>
-        </CardHeader>
+        {/* Copy */}
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div className="space-y-3">
+            <div>
+              <h3 className="font-serif text-xl font-semibold leading-snug text-[#121212]">
+                {item.name}
+              </h3>
+              <p className="mt-0.5 text-xs font-medium text-[#B85D3B]">
+                {item.fabric}
+              </p>
+            </div>
 
-        <CardContent className="flex-1 space-y-3">
-          <p className="text-xs leading-relaxed text-muted-foreground">{item.description}</p>
-          <div className="flex flex-wrap gap-1">
-            {item.occasions.slice(0, 3).map((occ) => (
-              <span
-                key={occ}
-                className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-              >
-                {occ}
-              </span>
-            ))}
+            <p className="text-xs leading-relaxed text-[#6B655E]">{item.description}</p>
+
+            <div className="flex flex-wrap gap-1.5">
+              {item.occasions.slice(0, 3).map((occ) => (
+                <span
+                  key={occ}
+                  className="rounded-sm border border-[#E4DFD7] bg-[#F6F4EF] px-2 py-0.5 text-[10px] font-medium text-[#6B655E]"
+                >
+                  {occ}
+                </span>
+              ))}
+            </div>
           </div>
-        </CardContent>
 
-        <CardFooter className="gap-1.5 border-t bg-muted/20 p-3">
-          <Button
-            type="button"
-            size="sm"
-            variant={inCart ? 'secondary' : 'default'}
-            className="flex-1 gap-1.5"
-            onClick={() => onAdd(item.id)}
-          >
-            {inCart ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                In Cart
-              </>
-            ) : (
-              <>
-                <Plus className="h-3.5 w-3.5" />
-                Add
-              </>
-            )}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="gap-1"
-            onClick={() => setCompareOpen(true)}
-            title="Compare Indian store prices"
-          >
-            <IndianRupee className="h-3.5 w-3.5 text-emerald-700" />
-            Compare
-          </Button>
-          <Button asChild size="sm" variant="outline" className="gap-1 px-2.5">
-            <Link href="/try-on" title="Preview in AI Model Studio">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-            </Link>
-          </Button>
-          {inCart && (
-            <Button asChild size="sm" variant="outline" className="px-2.5" title="View in Cart">
-              <Link href="/cart">
-                <ShoppingBag className="h-3.5 w-3.5" />
+          <div className="mt-5 flex items-center gap-1.5 border-t border-[#E4DFD7] pt-4">
+            <Button
+              type="button"
+              size="sm"
+              variant={inCart ? 'secondary' : 'default'}
+              className="flex-1 gap-1.5"
+              onClick={() => onAdd(item.id)}
+            >
+              {inCart ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#265A3D]" />
+                  In Cart
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Piece
+                </>
+              )}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="gap-1"
+              onClick={() => setCompareOpen(true)}
+              title="Compare Indian store prices"
+            >
+              <IndianRupee className="h-3.5 w-3.5 text-[#265A3D]" />
+              Compare
+            </Button>
+            <Button asChild size="sm" variant="outline" className="px-2.5">
+              <Link href="/try-on" title="Preview in Fit Studio">
+                <Sparkles className="h-3.5 w-3.5 text-[#B85D3B]" />
               </Link>
             </Button>
-          )}
-        </CardFooter>
-      </Card>
+            {inCart && (
+              <Button asChild size="sm" variant="outline" className="px-2.5" title="View in Cart">
+                <Link href="/cart">
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
 
       {/* Store Price Comparison Modal */}
       <Dialog open={compareOpen} onOpenChange={setCompareOpen}>
         <DialogHeader>
-          <DialogTitle className="text-lg">{item.name}</DialogTitle>
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+            INR Price Index
+          </p>
+          <DialogTitle>{item.name}</DialogTitle>
           <DialogDescription>
-            Compare real-time INR stock &amp; prices across Amazon, Flipkart, Myntra, and Meesho.
+            Compare verified INR stock &amp; prices across Amazon, Flipkart, Myntra, and Meesho.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1 rounded-xl border bg-muted/30 p-1">
-              <span className="px-2 text-xs font-semibold text-muted-foreground">Size</span>
+            <div className="flex items-center gap-1 rounded-md border border-[#E4DFD7] bg-[#F6F4EF] p-0.5">
+              <span className="px-2 text-[11px] font-medium uppercase tracking-wider text-[#6B655E]">
+                Size
+              </span>
               {SIZES.map((sz) => (
                 <button
                   key={sz}
                   type="button"
                   onClick={() => setSelectedSize(sz)}
                   className={cn(
-                    'h-7 min-w-7 rounded-lg px-2 text-xs font-bold transition',
+                    'h-7 min-w-7 rounded-[4px] px-2 text-xs font-medium transition-colors',
                     selectedSize === sz
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-card'
+                      ? 'bg-[#121212] text-[#F8F6F2]'
+                      : 'text-[#6B655E] hover:text-[#121212]'
                   )}
                 >
                   {sz}
                 </button>
               ))}
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-[11px] text-[#6B655E]">
               <Clock className="h-3 w-3" />
               {loadingCompare
                 ? 'Checking...'
@@ -202,31 +220,32 @@ export function ClothingCard({ item, inCart, onAdd }: ClothingCardProps) {
               <div
                 key={offer.id}
                 className={cn(
-                  'flex items-center justify-between gap-3 rounded-xl border p-3',
+                  'flex items-center justify-between gap-3 rounded-md border p-3.5',
                   offer.isCheapest
-                    ? 'border-emerald-500 bg-emerald-50/75'
+                    ? 'border-[#265A3D] bg-[#EEF5F0]'
                     : offer.isEligible
-                    ? 'bg-card'
-                    : 'bg-muted/50 opacity-70'
+                    ? 'border-[#E4DFD7] bg-[#FFFFFF]'
+                    : 'border-[#E4DFD7] bg-[#F6F4EF]/60 opacity-65'
                 )}
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold">{offer.platform}</span>
+                    <span className="text-sm font-semibold text-[#121212]">
+                      {offer.platform}
+                    </span>
                     {offer.isCheapest ? (
                       <Badge variant="success" className="gap-1 px-2 text-[10px]">
-                        <Sparkles className="h-2.5 w-2.5" />
                         Best Price
                       </Badge>
                     ) : offer.unavailableReason ? (
-                      <Badge variant="outline" className="text-[10px] text-amber-800">
+                      <Badge variant="warning" className="text-[10px]">
                         {offer.unavailableReason}
                       </Badge>
                     ) : null}
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    <span className="font-bold text-foreground">{formatInr(offer.priceInr)}</span>{' '}
-                    <span className="line-through">{formatInr(offer.mrpInr)}</span> •{' '}
+                  <p className="mt-0.5 text-xs text-[#6B655E]">
+                    <span className="font-semibold text-[#121212]">{formatInr(offer.priceInr)}</span>{' '}
+                    <span className="line-through">{formatInr(offer.mrpInr)}</span> &bull;{' '}
                     {offer.deliveryEstimate}
                   </p>
                 </div>
@@ -238,7 +257,7 @@ export function ClothingCard({ item, inCart, onAdd }: ClothingCardProps) {
                     variant={offer.isCheapest ? 'default' : 'outline'}
                     className={cn(
                       'shrink-0 gap-1',
-                      offer.isCheapest && 'bg-emerald-600 hover:bg-emerald-700'
+                      offer.isCheapest && 'bg-[#265A3D] hover:bg-[#1E4A31]'
                     )}
                   >
                     <a
@@ -260,9 +279,9 @@ export function ClothingCard({ item, inCart, onAdd }: ClothingCardProps) {
           </div>
 
           {activeComparison.savingsInr > 0 && activeComparison.cheapestOffer && (
-            <p className="rounded-xl bg-emerald-50 p-2.5 text-center text-xs font-semibold text-emerald-800">
+            <p className="rounded-md border border-[#C8DDD1] bg-[#EEF5F0] p-3 text-center text-xs font-medium text-[#265A3D]">
               Best Price on {activeComparison.cheapestOffer.platform} saves{' '}
-              {formatInr(activeComparison.savingsInr)} compared to other in-stock stores!
+              {formatInr(activeComparison.savingsInr)} compared to other in-stock retailers.
             </p>
           )}
         </div>

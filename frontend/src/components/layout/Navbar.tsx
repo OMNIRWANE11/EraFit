@@ -3,17 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { History, LogIn, LogOut, ShoppingBag, Sparkles, Wand2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEraFitStore } from '@/store/useEraFitStore';
 
 const NAV_LINKS = [
-  { href: '/', label: 'Home', icon: Sparkles },
-  { href: '/eras', label: 'Era Catalog', icon: History },
-  { href: '/try-on', label: 'AI Model Studio', icon: Wand2 },
-  { href: '/cart', label: 'Outfit Cart', icon: ShoppingBag },
+  { href: '/', label: 'Home' },
+  { href: '/eras', label: 'Era Catalog' },
+  { href: '/try-on', label: 'Fit Studio' },
+  { href: '/cart', label: 'Cart' },
 ];
 
 export function Navbar() {
@@ -22,12 +20,9 @@ export function Navbar() {
     isAuthenticated,
     user,
     cart,
-    profiles,
-    activeProfileId,
     setAuthModalOpen,
     resetOnSignOut,
   } = useEraFitStore();
-  const activeProfile = profiles.find((p) => p.id === activeProfileId);
 
   async function handleSignOut() {
     await signOut({ redirect: false });
@@ -35,23 +30,21 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div className="leading-none">
-            <span className="text-lg font-extrabold tracking-tight text-foreground">EraFit</span>
-            <p className="hidden text-[11px] font-medium text-muted-foreground sm:block">
-              Generational Styling &amp; Fit Twin Studio
-            </p>
-          </div>
+    <header className="sticky top-0 z-40 border-b border-[#E4DFD7] bg-[#F6F4EF]/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Left: Editorial Wordmark */}
+        <Link href="/" className="group flex flex-col leading-none">
+          <span className="font-serif text-xl font-semibold uppercase tracking-[0.16em] text-[#121212] sm:text-2xl">
+            ERAFIT
+          </span>
+          <span className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.34em] text-[#6B655E] transition-colors group-hover:text-[#B85D3B]">
+            ATELIER
+          </span>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-2">
+        {/* Center: Quiet Horizontal Links */}
+        <nav className="flex h-full items-center gap-4 sm:gap-7">
           {NAV_LINKS.map((item) => {
-            const Icon = item.icon;
             const active =
               item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
             return (
@@ -59,86 +52,79 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                  'relative inline-flex h-full items-center gap-1.5 text-xs font-medium tracking-wide transition-colors sm:text-[13px]',
                   active
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                    ? 'text-[#121212]'
+                    : 'text-[#6B655E] hover:text-[#121212]'
                 )}
               >
-                <Icon className="h-4 w-4" />
-                <span className="hidden md:inline">{item.label}</span>
+                <span>{item.label}</span>
                 {item.href === '/cart' && cart.length > 0 && (
-                  <Badge
-                    variant={active ? 'secondary' : 'default'}
-                    className="ml-0.5 h-5 min-w-5 justify-center px-1.5 text-[11px]"
+                  <span
+                    className={cn(
+                      'inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums',
+                      active
+                        ? 'bg-[#121212] text-[#F8F6F2]'
+                        : 'bg-[#E4DFD7] text-[#121212]'
+                    )}
                   >
                     {cart.length}
-                  </Badge>
+                  </span>
+                )}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#121212]"
+                  />
                 )}
               </Link>
             );
           })}
         </nav>
 
+        {/* Right: Clean Hairline User / Sign In */}
         <div className="flex items-center gap-2">
-          {activeProfile && (
-            <Link
-              href="/try-on"
-              className="hidden items-center gap-1.5 rounded-xl border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/40 hover:text-foreground lg:inline-flex"
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span>Fit: {activeProfile.profileName}</span>
-            </Link>
-          )}
-
           {isAuthenticated && user ? (
             <div className="flex items-center gap-1.5">
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
-                className="gap-2 rounded-xl"
                 onClick={() => setAuthModalOpen(true)}
+                className="inline-flex h-9 items-center gap-2 rounded-md border border-[#E4DFD7] bg-[#FCFBF8] px-3 text-xs font-medium text-[#121212] transition-colors hover:border-[#121212]"
               >
                 {user.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.avatarUrl}
                     alt={user.name}
-                    className="h-5 w-5 rounded-full object-cover"
+                    className="h-5 w-5 rounded-full object-cover object-top"
                   />
                 ) : (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#121212] text-[10px] font-semibold text-[#F8F6F2]">
                     {(user.name || user.email).charAt(0).toUpperCase()}
                   </span>
                 )}
-                <span className="max-w-[100px] truncate">
+                <span className="hidden max-w-[96px] truncate sm:inline">
                   {(user.name || user.email).split(' ')[0]}
                 </span>
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
-                className="gap-1.5 rounded-xl text-muted-foreground hover:text-destructive"
-                title="Sign Out"
                 onClick={() => void handleSignOut()}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-transparent text-[#6B655E] transition-colors hover:border-[#E4DFD7] hover:bg-[#FCFBF8] hover:text-[#121212]"
               >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Sign Out</span>
-              </Button>
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
             </div>
           ) : (
-            <Button
+            <button
               type="button"
-              variant="default"
-              size="sm"
-              className="gap-1.5 rounded-xl"
               onClick={() => setAuthModalOpen(true)}
+              className="inline-flex h-9 items-center rounded-md border border-[#E4DFD7] bg-[#FCFBF8] px-3.5 text-xs font-medium tracking-wide text-[#121212] transition-colors hover:border-[#121212] hover:bg-[#FFFFFF]"
             >
-              <LogIn className="h-4 w-4" />
-              <span>Sign In</span>
-            </Button>
+              Sign In
+            </button>
           )}
         </div>
       </div>

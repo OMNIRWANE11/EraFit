@@ -6,12 +6,10 @@ import {
   ImagePlus,
   Loader2,
   Lock,
-  ShieldCheck,
   Trash2,
   Upload,
   XCircle,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -139,29 +137,26 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      className="max-w-2xl max-h-[90vh] overflow-y-auto"
+      className="max-h-[90vh] max-w-2xl overflow-y-auto"
     >
       <DialogHeader>
-        <div className="mb-1 flex items-center gap-2">
-          <Badge variant="success" className="gap-1">
-            <ShieldCheck className="h-3 w-3" />
-            Private Upload
-          </Badge>
-        </div>
-        <DialogTitle className="text-2xl">Upload Your Own Photo</DialogTitle>
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#265A3D]">
+          Encrypted Client Upload
+        </p>
+        <DialogTitle className="text-3xl">Upload Your Own Photo</DialogTitle>
         <DialogDescription>
-          Try generational outfits directly on your own photo while keeping full control over your
-          image privacy.
+          Try archival and modern outfits on your own full-body portrait while retaining full
+          deletion control.
         </DialogDescription>
       </DialogHeader>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Privacy Assurance Bar */}
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/75 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
-          <Lock className="h-4 w-4 shrink-0 text-emerald-700" />
+        <div className="flex items-center gap-2.5 rounded-md border border-[#C8DDD1] bg-[#EEF5F0] px-3.5 py-2.5 text-xs text-[#265A3D]">
+          <Lock className="h-4 w-4 shrink-0" />
           <span>
-            <strong>Private by default • Encrypted • Delete anytime</strong> — Your photo is only
-            visible to you and never used to train AI models.
+            <strong className="font-semibold">Private by default &bull; Encrypted &bull; Delete anytime</strong>{' '}
+            — visible solely to you and never used for training.
           </span>
         </div>
 
@@ -177,19 +172,19 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
             />
 
             {previewUrl && file ? (
-              <div className="relative overflow-hidden rounded-2xl border bg-muted">
-                <div className="relative aspect-[3/4] w-full">
+              <div className="overflow-hidden rounded-md border border-[#E4DFD7] bg-[#FFFFFF]">
+                <div className="relative aspect-[3/4] w-full bg-[#EFECE6]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
                     alt="Uploaded model preview"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2 border-t bg-card px-3 py-2 text-xs">
+                <div className="flex items-center justify-between gap-2 border-t border-[#E4DFD7] px-3 py-2 text-xs">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-foreground">{file.name}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="truncate font-medium text-[#121212]">{file.name}</p>
+                    <p className="text-[11px] text-[#6B655E]">
                       {(file.size / (1024 * 1024)).toFixed(2)} MB
                     </p>
                   </div>
@@ -198,7 +193,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                     size="sm"
                     variant="ghost"
                     onClick={handleClearFile}
-                    className="h-8 px-2 text-muted-foreground hover:text-destructive"
+                    className="h-8 px-2 text-[#6B655E] hover:text-[#8F2D2D]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -218,17 +213,17 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                 }}
                 onClick={() => fileInputRef.current?.click()}
                 className={cn(
-                  'flex aspect-[3/4] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition',
+                  'flex aspect-[3/4] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed p-5 text-center transition-colors',
                   dragActive
-                    ? 'border-orange-600 bg-orange-50'
-                    : 'border-muted-foreground/25 bg-muted/30 hover:border-orange-400 hover:bg-muted/50'
+                    ? 'border-[#121212] bg-[#FFFFFF]'
+                    : 'border-[#CFC9BE] bg-[#F6F4EF]/70 hover:border-[#121212] hover:bg-[#FFFFFF]'
                 )}
               >
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-700">
-                  <ImagePlus className="h-6 w-6" />
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-[#E4DFD7] bg-[#FFFFFF] text-[#121212]">
+                  <ImagePlus className="h-5 w-5" />
                 </div>
-                <p className="text-sm font-bold text-foreground">Drag &amp; drop full-body photo</p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="text-sm font-medium text-[#121212]">Drop full-body photo</p>
+                <p className="mt-1 text-xs text-[#6B655E]">
                   or click to browse JPG, PNG, WebP (max 8MB)
                 </p>
               </div>
@@ -237,27 +232,31 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
 
           {/* Checklist & Optional Measurements */}
           <div className="space-y-4 md:col-span-7">
-            <div className="rounded-xl border bg-muted/30 p-3.5 text-xs">
-              <p className="mb-2 font-bold text-foreground">Photo Do &amp; Don&apos;t Checklist</p>
-              <ul className="space-y-1.5 text-muted-foreground">
-                <li className="flex items-center gap-2 text-emerald-800">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                  Stand straight in good light facing the camera
+            <div className="rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-4 text-xs">
+              <p className="mb-2.5 text-[11px] font-medium uppercase tracking-wider text-[#6B655E]">
+                Atelier Photo Guidelines
+              </p>
+              <ul className="space-y-1.5">
+                <li className="flex items-center gap-2 text-[#265A3D]">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  Stand straight in even daylight facing camera
                 </li>
-                <li className="flex items-center gap-2 text-emerald-800">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                <li className="flex items-center gap-2 text-[#265A3D]">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   Full body visible from head to shoes
                 </li>
-                <li className="flex items-center gap-2 text-rose-800">
-                  <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" />
-                  Avoid baggy coats or group photos
+                <li className="flex items-center gap-2 text-[#8F2D2D]">
+                  <XCircle className="h-3.5 w-3.5 shrink-0" />
+                  Avoid oversized coats or group photos
                 </li>
               </ul>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1 sm:col-span-2">
-                <Label htmlFor="upload-model-name">Model Name</Label>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="upload-model-name" className="text-xs uppercase tracking-wider text-[#6B655E]">
+                  Model Name
+                </Label>
                 <Input
                   id="upload-model-name"
                   value={name}
@@ -267,8 +266,8 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                 />
               </div>
 
-              <div className="space-y-1">
-                <Label>Category</Label>
+              <div className="space-y-1.5">
+                <Label className="text-xs uppercase tracking-wider text-[#6B655E]">Category</Label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(['FEMALE', 'MALE'] as const).map((cat) => (
                     <button
@@ -276,10 +275,10 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                       type="button"
                       onClick={() => setCategory(cat)}
                       className={cn(
-                        'rounded-xl border py-2 text-xs font-bold transition',
+                        'rounded-md border py-2 text-xs font-medium transition-colors',
                         category === cat
-                          ? 'border-orange-600 bg-orange-600 text-white'
-                          : 'bg-card text-muted-foreground hover:text-foreground'
+                          ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                          : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:text-[#121212]'
                       )}
                     >
                       {cat === 'FEMALE' ? 'Female' : 'Male'}
@@ -288,8 +287,10 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <Label>Skin Undertone</Label>
+              <div className="space-y-1.5">
+                <Label className="text-xs uppercase tracking-wider text-[#6B655E]">
+                  Undertone
+                </Label>
                 <div className="grid grid-cols-3 gap-1">
                   {(['WARM', 'NEUTRAL', 'COOL'] as const).map((tone) => (
                     <button
@@ -297,10 +298,10 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                       type="button"
                       onClick={() => setUndertone(tone)}
                       className={cn(
-                        'rounded-xl border py-2 text-[11px] font-bold transition',
+                        'rounded-md border py-2 text-[11px] font-medium transition-colors',
                         undertone === tone
-                          ? 'border-orange-600 bg-orange-50 text-orange-800 ring-1 ring-orange-600'
-                          : 'bg-card text-muted-foreground hover:text-foreground'
+                          ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                          : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#6B655E] hover:text-[#121212]'
                       )}
                     >
                       {tone.charAt(0) + tone.slice(1).toLowerCase()}
@@ -310,16 +311,14 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border bg-muted/20 p-3">
-              <p className="text-xs font-semibold text-foreground">
+            <div className="space-y-2 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-3.5">
+              <p className="text-xs font-medium text-[#121212]">
                 Optional Measurements{' '}
-                <span className="font-normal text-muted-foreground">
-                  (for accurate Indian XS–XXL size recommendations)
-                </span>
+                <span className="font-normal text-[#6B655E]">(for XS–XXL sizing)</span>
               </p>
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="space-y-1">
-                  <Label htmlFor="upload-height" className="text-[11px]">
+                  <Label htmlFor="upload-height" className="text-[11px] text-[#6B655E]">
                     Height (cm)
                   </Label>
                   <Input
@@ -333,7 +332,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="upload-chest" className="text-[11px]">
+                  <Label htmlFor="upload-chest" className="text-[11px] text-[#6B655E]">
                     Chest (cm)
                   </Label>
                   <Input
@@ -347,7 +346,7 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="upload-waist" className="text-[11px]">
+                  <Label htmlFor="upload-waist" className="text-[11px] text-[#6B655E]">
                     Waist (cm)
                   </Label>
                   <Input
@@ -366,12 +365,12 @@ export function UploadModelModal({ open, onOpenChange, onUploaded }: UploadModel
         </div>
 
         {fileError && (
-          <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+          <p className="rounded-md border border-[#C98585] bg-[#FDF5F5] px-3.5 py-2 text-xs font-medium text-[#8F2D2D]">
             {fileError}
           </p>
         )}
 
-        <div className="flex justify-end gap-2 border-t pt-4">
+        <div className="flex justify-end gap-2 border-t border-[#E4DFD7] pt-5">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>

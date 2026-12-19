@@ -2,17 +2,9 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import {
-  ExternalLink,
-  IndianRupee,
-  ShoppingBag,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
+import { ExternalLink, ShoppingBag, Sparkles, Trash2 } from 'lucide-react';
 import { PriceComparisonCard } from '@/components/cart/PriceComparisonCard';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { computeCartSummary } from '@/lib/pricing';
 import { formatInr } from '@/lib/utils';
 import { useEraFitStore } from '@/store/useEraFitStore';
@@ -25,34 +17,33 @@ export default function CartPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-5 border-b border-[#E4DFD7] pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Badge variant="secondary" className="mb-2 gap-1">
-            <IndianRupee className="h-3 w-3 text-primary" />
-            Indian E-Commerce Price Engine
-          </Badge>
-          <h1 className="text-3xl font-extrabold tracking-tight">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#B85D3B]">
+            Indian E-Commerce Price Index
+          </p>
+          <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-[#121212] sm:text-5xl">
             Outfit Cart &amp; Cheapest INR Comparison
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Select your size (S–XXL) per piece to filter in-stock offers across Amazon, Flipkart,
-            Myntra, and Meesho with monetized store links.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6B655E]">
+            Choose your size (S–XXL) per piece to surface in-stock offers across Amazon, Flipkart,
+            Myntra, and Meesho with verified outbound links.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           <Button asChild variant="outline" className="gap-1.5">
             <Link href="/try-on">
-              <Sparkles className="h-4 w-4 text-primary" />
-              AI Model Studio
+              <Sparkles className="h-4 w-4 text-[#B85D3B]" />
+              Fit Studio
             </Link>
           </Button>
           {cart.length > 0 && (
             <Button
               type="button"
               variant="ghost"
-              className="gap-1.5 text-muted-foreground hover:text-destructive"
+              className="gap-1.5 text-[#6B655E] hover:text-[#8F2D2D]"
               onClick={() => void clearCart()}
             >
               <Trash2 className="h-4 w-4" />
@@ -63,85 +54,82 @@ export default function CartPage() {
       </div>
 
       {cart.length === 0 ? (
-        <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center p-12 text-center">
-            <ShoppingBag className="mb-3 h-10 w-10 text-muted-foreground" />
-            <h2 className="text-xl font-bold">Your Outfit Cart is empty</h2>
-            <p className="mt-1 max-w-md text-sm text-muted-foreground">
-              Explore a generational era and click &ldquo;Acquire Entire Style&rdquo; or add
-              individual clothing items to compare INR prices.
-            </p>
-            <Button asChild className="mt-5">
-              <Link href="/eras">Browse Era Catalog</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#E4DFD7] bg-[#FCFBF8] p-14 text-center">
+          <ShoppingBag className="mb-3 h-9 w-9 text-[#6B655E]" />
+          <h2 className="font-serif text-2xl font-semibold text-[#121212]">
+            Your Outfit Cart is empty
+          </h2>
+          <p className="mt-1.5 max-w-md text-sm text-[#6B655E]">
+            Explore a generational era and click &ldquo;Acquire Entire Style&rdquo; or add
+            individual garments to compare live INR prices.
+          </p>
+          <Button asChild className="mt-6">
+            <Link href="/eras">Browse Era Catalog</Link>
+          </Button>
+        </div>
       ) : (
         <>
-          {/* Top Total Outfit Best-Price Summary Banner */}
-          <Card className="border-emerald-500/35 bg-gradient-to-r from-emerald-50/60 via-card to-amber-50/40">
-            <CardContent className="grid gap-5 p-5 lg:grid-cols-12 lg:items-center">
-              <div className="space-y-1.5 lg:col-span-5">
-                <Badge variant="success" className="gap-1">
-                  <Sparkles className="h-3 w-3" />
-                  Total Outfit Best-Price Summary
-                </Badge>
-                <div className="flex flex-wrap items-baseline gap-3">
-                  <span className="text-3xl font-extrabold text-foreground">
-                    {formatInr(summary.totalBestInr)}
-                  </span>
-                  <span className="text-sm text-muted-foreground line-through">
-                    {formatInr(summary.totalMrpInr)}
-                  </span>
-                  {summary.totalSavingsInr > 0 && (
-                    <span className="text-sm font-semibold text-emerald-700">
-                      Save {formatInr(summary.totalSavingsInr)} vs pricier stores
+          {/* Total Outfit Best-Price Summary Banner */}
+          <div className="grid divide-y divide-[#E4DFD7] rounded-md border border-[#E4DFD7] bg-[#FCFBF8] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            <div className="space-y-2 p-6 lg:col-span-5">
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#265A3D]">
+                Best-Price Outfit Total
+              </p>
+              <div className="flex flex-wrap items-baseline gap-3">
+                <span className="font-serif text-4xl font-semibold text-[#121212] sm:text-5xl">
+                  {formatInr(summary.totalBestInr)}
+                </span>
+                <span className="text-sm text-[#6B655E] line-through">
+                  {formatInr(summary.totalMrpInr)}
+                </span>
+              </div>
+              {summary.totalSavingsInr > 0 && (
+                <p className="text-xs font-medium text-[#265A3D]">
+                  Save {formatInr(summary.totalSavingsInr)} vs higher-priced stores
+                </p>
+              )}
+              <p className="text-xs leading-relaxed text-[#6B655E]">
+                Combines lowest in-stock store across all {cart.length} item(s) in your active sizes
+                ({formatInr(summary.savingsVsMrpInr)} savings vs combined MRP).
+              </p>
+              {summary.unavailableCount > 0 && (
+                <p className="text-xs font-medium text-[#9E492A]">
+                  Note: {summary.unavailableCount} piece(s) unavailable in your selected size — adjust
+                  sizing below to include them.
+                </p>
+              )}
+            </div>
+
+            <div className="p-6 lg:col-span-7">
+              <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+                Quick Checkout Links (Cheapest Store Per Piece)
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {summary.bestStoreLinks.map((link) => (
+                  <a
+                    key={link.clothingItemId}
+                    href={link.affiliateUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow sponsored"
+                    className="flex items-center justify-between gap-2 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-3.5 py-2.5 text-xs transition-colors hover:border-[#265A3D] hover:bg-[#EEF5F0]/50"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-[#121212]">{link.itemName}</p>
+                      <p className="text-[11px] text-[#6B655E]">
+                        Size {link.selectedSize} &bull; {link.platform}
+                      </p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#265A3D]">
+                      {formatInr(link.priceInr)}
+                      <ExternalLink className="h-3 w-3" />
                     </span>
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Combines the cheapest in-stock store for all {cart.length} item(s) in your chosen
-                  sizes ({formatInr(summary.savingsVsMrpInr)} total savings vs MRP).
-                </p>
-                {summary.unavailableCount > 0 && (
-                  <p className="text-xs font-semibold text-amber-800">
-                    Note: {summary.unavailableCount} item(s) currently unavailable in your chosen
-                    size — switch sizes below to include them.
-                  </p>
-                )}
+                  </a>
+                ))}
               </div>
+            </div>
+          </div>
 
-              <div className="lg:col-span-7">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Quick Checkout Links (Cheapest Store Per Item)
-                </p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {summary.bestStoreLinks.map((link) => (
-                    <a
-                      key={link.clothingItemId}
-                      href={link.affiliateUrl}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow sponsored"
-                      className="flex items-center justify-between gap-2 rounded-xl border bg-card px-3 py-2 text-xs transition hover:border-emerald-500 hover:bg-emerald-50/40"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-foreground">{link.itemName}</p>
-                        <p className="text-[11px] text-muted-foreground">
-                          Size {link.selectedSize} • {link.platform}
-                        </p>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-bold text-emerald-700">
-                        {formatInr(link.priceInr)}
-                        <ExternalLink className="h-3 w-3" />
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="grid gap-7 lg:grid-cols-12">
             <div className="space-y-5 lg:col-span-8 xl:col-span-9">
               {cart.map((entry) => (
                 <PriceComparisonCard
@@ -155,54 +143,58 @@ export default function CartPage() {
 
             {/* Sticky Breakdown Card */}
             <div className="lg:col-span-4 xl:col-span-3">
-              <Card className="sticky top-24 border-emerald-500/30 bg-gradient-to-b from-card to-emerald-50/25">
-                <CardHeader>
-                  <CardTitle className="text-lg">Price Breakdown</CardTitle>
-                  <CardDescription>
-                    Lowest in-stock totals updated for your active sizes.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Items in Outfit</span>
-                      <span className="font-semibold">{cart.length}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Combined MRP</span>
-                      <span className="text-muted-foreground line-through">
-                        {formatInr(summary.totalMrpInr)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-emerald-700">
-                      <span>Savings vs MRP</span>
-                      <span className="font-semibold">-{formatInr(summary.savingsVsMrpInr)}</span>
-                    </div>
-                    <div className="flex justify-between text-emerald-700">
-                      <span>Saved vs Pricier Stores</span>
-                      <span className="font-semibold">{formatInr(summary.totalSavingsInr)}</span>
-                    </div>
-                  </div>
-
-                  <div className="border-t pt-3">
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                      Best Outfit Total
-                    </p>
-                    <p className="mt-1 text-3xl font-extrabold text-foreground">
-                      {formatInr(summary.totalBestInr)}
-                    </p>
-                  </div>
-
-                  <p className="rounded-lg border bg-muted/40 p-2.5 text-[11px] leading-relaxed text-muted-foreground">
-                    <strong>Affiliate Note:</strong> Outbound Buy links include Amazon Associates /
-                    CueLinks tracking at no added cost to you.
+              <div className="sticky top-24 space-y-5 rounded-md border border-[#E4DFD7] bg-[#FCFBF8] p-6">
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+                    Summary
                   </p>
+                  <h2 className="mt-0.5 font-serif text-2xl font-semibold text-[#121212]">
+                    Price Breakdown
+                  </h2>
+                  <p className="mt-1 text-xs text-[#6B655E]">
+                    Lowest in-stock totals updated for selected sizes.
+                  </p>
+                </div>
 
-                  <Button asChild variant="outline" className="w-full">
-                    <Link href="/eras">Add More Era Pieces</Link>
-                  </Button>
-                </CardContent>
-              </Card>
+                <div className="space-y-2.5 border-t border-[#E4DFD7] pt-4 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-[#6B655E]">Pieces in Outfit</span>
+                    <span className="font-semibold text-[#121212]">{cart.length}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#6B655E]">Combined MRP</span>
+                    <span className="text-[#6B655E] line-through">
+                      {formatInr(summary.totalMrpInr)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[#265A3D]">
+                    <span>Savings vs MRP</span>
+                    <span className="font-semibold">-{formatInr(summary.savingsVsMrpInr)}</span>
+                  </div>
+                  <div className="flex justify-between text-[#265A3D]">
+                    <span>Store Comparison Delta</span>
+                    <span className="font-semibold">{formatInr(summary.totalSavingsInr)}</span>
+                  </div>
+                </div>
+
+                <div className="border-t border-[#E4DFD7] pt-4">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+                    Best Outfit Total
+                  </p>
+                  <p className="mt-1 font-serif text-4xl font-semibold text-[#121212]">
+                    {formatInr(summary.totalBestInr)}
+                  </p>
+                </div>
+
+                <p className="rounded-md border border-[#E4DFD7] bg-[#F6F4EF]/80 p-3 text-[11px] leading-relaxed text-[#6B655E]">
+                  <strong className="font-medium text-[#121212]">Affiliate Note:</strong> Outbound
+                  store links carry Amazon Associates / CueLinks attribution at no extra cost.
+                </p>
+
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/eras">Add More Era Pieces</Link>
+                </Button>
+              </div>
             </div>
           </div>
         </>

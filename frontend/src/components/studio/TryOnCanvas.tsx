@@ -2,20 +2,8 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import {
-  CheckCircle2,
-  Columns2,
-  Loader2,
-  Palette,
-  RefreshCw,
-  Ruler,
-  ShoppingBag,
-  Sparkles,
-  Sun,
-} from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Columns2, RefreshCw, ShoppingBag, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   FashionModel,
   FitEaseLabel,
@@ -35,42 +23,38 @@ const SCENE_OPTIONS: Array<{
   {
     value: 'STUDIO',
     label: 'Studio',
-    ambientHint: 'Neutral studio softbox lighting',
-    cssFilter: 'brightness(1.03) contrast(1.04) saturate(1.04)',
-    overlayGradient:
-      'radial-gradient(circle at 50% 18%, rgba(255,255,255,0.14), transparent 58%), linear-gradient(to top, rgba(15,23,42,0.72) 0%, transparent 38%)',
+    ambientHint: 'Soft neutral atelier light',
+    cssFilter: 'brightness(1.02) contrast(1.03) saturate(1.02)',
+    overlayGradient: 'radial-gradient(circle at 50% 15%, rgba(255,255,255,0.12), transparent 60%)',
   },
   {
     value: 'COLLEGE_DAYLIGHT',
     label: 'College Daylight',
-    ambientHint: 'Crisp natural campus sun',
-    cssFilter: 'brightness(1.08) contrast(1.02) saturate(1.14) sepia(0.06)',
-    overlayGradient:
-      'radial-gradient(circle at 82% 14%, rgba(253,224,71,0.22), transparent 50%), linear-gradient(to top, rgba(15,23,42,0.72) 0%, transparent 38%)',
+    ambientHint: 'Crisp campus morning sun',
+    cssFilter: 'brightness(1.07) contrast(1.02) saturate(1.1) sepia(0.05)',
+    overlayGradient: 'radial-gradient(circle at 82% 14%, rgba(253,224,71,0.16), transparent 52%)',
   },
   {
     value: 'CORPORATE_OFFICE',
     label: 'Corporate Office',
-    ambientHint: 'Clean indoor architectural light',
-    cssFilter: 'brightness(1.01) contrast(1.08) saturate(0.92) hue-rotate(-4deg)',
-    overlayGradient:
-      'radial-gradient(circle at 50% 10%, rgba(186,230,253,0.18), transparent 55%), linear-gradient(to top, rgba(15,23,42,0.75) 0%, transparent 40%)',
+    ambientHint: 'Architectural indoor daylight',
+    cssFilter: 'brightness(1.01) contrast(1.06) saturate(0.94) hue-rotate(-3deg)',
+    overlayGradient: 'radial-gradient(circle at 50% 10%, rgba(186,230,253,0.14), transparent 56%)',
   },
   {
     value: 'EVENING_DATE',
     label: 'Evening Date',
-    ambientHint: 'Warm ambient golden-hour glow',
-    cssFilter: 'brightness(0.97) contrast(1.1) saturate(1.16) sepia(0.15)',
-    overlayGradient:
-      'radial-gradient(circle at 22% 20%, rgba(251,146,60,0.25), transparent 54%), linear-gradient(to top, rgba(24,16,32,0.78) 0%, transparent 40%)',
+    ambientHint: 'Warm golden-hour amber',
+    cssFilter: 'brightness(0.98) contrast(1.08) saturate(1.12) sepia(0.12)',
+    overlayGradient: 'radial-gradient(circle at 22% 20%, rgba(184,93,59,0.22), transparent 55%)',
   },
   {
     value: 'FESTIVE_LIGHTS',
     label: 'Festive Lights',
-    ambientHint: 'Rich celebratory bokeh warmth',
-    cssFilter: 'brightness(1.05) contrast(1.08) saturate(1.25) sepia(0.1)',
+    ambientHint: 'Celebratory bokeh warmth',
+    cssFilter: 'brightness(1.04) contrast(1.07) saturate(1.18) sepia(0.09)',
     overlayGradient:
-      'radial-gradient(circle at 20% 18%, rgba(250,204,21,0.28), transparent 40%), radial-gradient(circle at 85% 28%, rgba(249,115,22,0.24), transparent 42%), linear-gradient(to top, rgba(28,16,12,0.78) 0%, transparent 42%)',
+      'radial-gradient(circle at 20% 18%, rgba(250,204,21,0.2), transparent 44%), radial-gradient(circle at 85% 28%, rgba(184,93,59,0.2), transparent 45%)',
   },
 ];
 
@@ -91,18 +75,18 @@ function mapToCartSize(recommended?: string | null): ClothingSize {
     : 'M';
 }
 
-function easeBadgeClass(label: FitEaseLabel): string {
+function easeToneClass(label: FitEaseLabel): string {
   switch (label) {
     case 'Exact':
-      return 'border-emerald-300 bg-emerald-50 text-emerald-800';
+      return 'text-[#265A3D]';
     case 'Comfortable':
-      return 'border-sky-300 bg-sky-50 text-sky-800';
+      return 'text-[#121212]';
     case 'Relaxed':
-      return 'border-amber-300 bg-amber-50 text-amber-800';
+      return 'text-[#6B655E]';
     case 'Snug':
-      return 'border-rose-300 bg-rose-50 text-rose-800';
+      return 'text-[#B85D3B]';
     default:
-      return 'border-border bg-muted text-foreground';
+      return 'text-[#121212]';
   }
 }
 
@@ -167,23 +151,160 @@ export function TryOnCanvas({
   const applySceneGrade = Boolean(tryOnResult);
 
   return (
-    <Card className="overflow-hidden border-primary/20 shadow-md">
-      {/* Top Scene Switcher Bar */}
-      <CardHeader className="space-y-3 border-b bg-muted/30 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sun className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Scene Backdrop
-            </span>
+    <div className="space-y-5">
+      {/* Museum-Grade 3:4 Editorial Frame with Subtle Dark Studio Mat */}
+      <div className="relative overflow-hidden rounded-md border border-[#E4DFD7] bg-[#161513] p-2.5 sm:p-4">
+        {compareMode && hasRenderedTryOn && activeModel?.baseImageUrl ? (
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+            <div className="space-y-2">
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2px] bg-[#1F1D1A]">
+                <Image
+                  src={activeModel.baseImageUrl}
+                  alt={activeModel.name}
+                  fill
+                  sizes="(max-width: 768px) 48vw, 26vw"
+                  className="object-cover object-top"
+                />
+              </div>
+              <p className="text-center text-[11px] uppercase tracking-[0.18em] text-[#E4DFD7]">
+                Original
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2px] bg-[#1F1D1A]">
+                <Image
+                  src={displayImageUrl}
+                  alt={`${activeModel.name} Styled Outfit`}
+                  fill
+                  sizes="(max-width: 768px) 48vw, 26vw"
+                  className="object-cover object-top transition-all duration-300"
+                  style={{ filter: sceneMeta.cssFilter }}
+                />
+                <div
+                  className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                  style={{ background: sceneMeta.overlayGradient }}
+                />
+              </div>
+              <p className="text-center text-[11px] uppercase tracking-[0.18em] text-[#F8F6F2]">
+                Styled &bull; {recommendedSize}
+              </p>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            {tryOnResult && (
-              <Badge variant={cached ? 'success' : 'secondary'} className="text-[11px]">
-                {cached ? 'Cached Look (0 Quota)' : 'Look Styled'}
-              </Badge>
+        ) : (
+          <div className="relative mx-auto aspect-[3/4] max-h-[600px] w-full overflow-hidden rounded-[2px] bg-[#1F1D1A]">
+            {displayImageUrl ? (
+              <>
+                <Image
+                  src={displayImageUrl}
+                  alt={
+                    tryOnResult
+                      ? `${activeModel?.name || 'Model'} outfit try-on preview`
+                      : activeModel?.name || 'Fashion model portrait'
+                  }
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 56vw"
+                  className="object-cover object-top transition-all duration-300"
+                  style={applySceneGrade ? { filter: sceneMeta.cssFilter } : undefined}
+                />
+                {applySceneGrade && (
+                  <div
+                    className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                    style={{ background: sceneMeta.overlayGradient }}
+                  />
+                )}
+              </>
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center p-8 text-center text-[#A9A299]">
+                <Sparkles className="mb-3 h-7 w-7 text-[#B85D3B]" />
+                <p className="font-serif text-xl text-[#F8F6F2]">Atelier Runway Stage</p>
+                <p className="mt-1 text-xs text-[#A9A299]">Select a model to preview outfits</p>
+              </div>
             )}
-            <span className="text-xs text-muted-foreground">{sceneMeta.ambientHint}</span>
+          </div>
+        )}
+
+        {/* ONLY a minimal frosted Before / After toggle tucked discreetly in top-right */}
+        {hasRenderedTryOn && activeModel?.baseImageUrl && !generating && (
+          <button
+            type="button"
+            onClick={() => setCompareMode((prev) => !prev)}
+            className="absolute right-5 top-5 z-10 rounded-full border border-white/25 bg-[#121212]/55 px-3 py-1 text-[11px] font-medium tracking-wide text-[#F8F6F2] backdrop-blur-md transition-colors hover:bg-[#121212]/80 sm:right-6 sm:top-6"
+          >
+            {compareMode ? 'Full Look' : 'Before / After'}
+          </button>
+        )}
+
+        {/* Frosted Editorial Loading Veil During AI Generation */}
+        {generating && (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden bg-[#F6F4EF]/85 p-6 backdrop-blur-md">
+            <div
+              aria-hidden="true"
+              className="animate-atelier-shimmer pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/50 to-transparent"
+            />
+            <div className="relative w-full max-w-xs space-y-5 text-center">
+              <div className="space-y-1">
+                <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#B85D3B]">
+                  Atelier Fitting
+                </p>
+                <h3 className="font-serif text-2xl font-semibold text-[#121212]">
+                  Tailoring {selectedGarments.length} Piece{selectedGarments.length === 1 ? '' : 's'}
+                </h3>
+                <p className="text-xs text-[#6B655E]">
+                  Rendering onto {activeModel?.name || 'model'}
+                </p>
+              </div>
+
+              <ol className="space-y-2 border-t border-[#E4DFD7] pt-4 text-left">
+                {GENERATION_STEPS.map((label, idx) => {
+                  const done = idx < activeStepIndex;
+                  const current = idx === activeStepIndex;
+                  return (
+                    <li
+                      key={label}
+                      className={cn(
+                        'flex items-center justify-between py-1 text-xs transition-colors',
+                        done
+                          ? 'text-[#265A3D]'
+                          : current
+                          ? 'font-medium text-[#121212]'
+                          : 'text-[#6B655E]/60'
+                      )}
+                    >
+                      <span>{label}</span>
+                      <span
+                        className={cn(
+                          'h-1.5 w-1.5 rounded-full',
+                          done
+                            ? 'bg-[#265A3D]'
+                            : current
+                            ? 'animate-pulse bg-[#B85D3B]'
+                            : 'bg-[#E4DFD7]'
+                        )}
+                      />
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Minimalist Scene Backdrop Strip Cleanly Below Frame */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#6B655E]">
+            Scene Backdrop
+          </span>
+          <div className="flex items-center gap-3 text-[11px] text-[#6B655E]">
+            <span>{sceneMeta.ambientHint}</span>
+            {tryOnResult && (
+              <span className="font-medium text-[#B85D3B]">
+                {cached ? 'Cached (0 Quota)' : 'Look Styled'}
+              </span>
+            )}
           </div>
         </div>
 
@@ -197,10 +318,10 @@ export function TryOnCanvas({
                 disabled={generating}
                 onClick={() => onSceneChange(opt.value)}
                 className={cn(
-                  'rounded-xl border px-3 py-1.5 text-xs font-semibold transition',
+                  'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
                   active
-                    ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                    ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                    : 'border-[#E4DFD7] bg-[#FCFBF8] text-[#6B655E] hover:border-[#121212] hover:text-[#121212]'
                 )}
               >
                 {opt.label}
@@ -208,269 +329,46 @@ export function TryOnCanvas({
             );
           })}
         </div>
-      </CardHeader>
 
-      <CardContent className="space-y-5 p-4 sm:p-5">
-        {/* Scene Out-of-Sync Banner */}
-        {sceneOutOfSync && selectedGarments.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-900">
+        {sceneOutOfSync && selectedGarments.length > 0 && onReRenderForScene && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-[#B85D3B] pl-3 text-xs text-[#6B655E]">
             <span>
-              Lighting previewing <strong>{sceneMeta.label}</strong>. Click to save this scene to
-              your look history.
+              Previewing lighting for <strong className="text-[#121212]">{sceneMeta.label}</strong>.
             </span>
-            {onReRenderForScene && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={onReRenderForScene}
-                className="h-7 gap-1 border-amber-400 bg-white text-xs text-amber-900 hover:bg-amber-100"
-              >
-                <RefreshCw className="h-3 w-3" />
-                Save in {sceneMeta.label}
-              </Button>
-            )}
+            <button
+              type="button"
+              onClick={onReRenderForScene}
+              className="inline-flex items-center gap-1 font-medium text-[#121212] underline underline-offset-4 hover:text-[#B85D3B]"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Save in {sceneMeta.label}
+            </button>
           </div>
         )}
+      </div>
 
-        {/* Preview Stage (Single Portrait OR Side-by-Side Comparison) */}
-        <div className="relative overflow-hidden rounded-2xl border bg-muted/40">
-          {compareMode && hasRenderedTryOn && activeModel?.baseImageUrl ? (
-            <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between px-1">
-                  <Badge variant="outline" className="text-[11px]">
-                    Original Model
-                  </Badge>
-                  <span className="text-[11px] text-muted-foreground">{activeModel.name}</span>
-                </div>
-                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border bg-card">
-                  <Image
-                    src={activeModel.baseImageUrl}
-                    alt={activeModel.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 28vw"
-                    className="object-cover object-top"
-                  />
-                </div>
+      {/* Two-Column Editorial Spec Strip (Smart Fit Prediction + Color Harmony) */}
+      <div className="grid grid-cols-1 divide-y divide-[#E4DFD7] rounded-md border border-[#E4DFD7] bg-[#FCFBF8] sm:grid-cols-12 sm:divide-x sm:divide-y-0">
+        {tryOnResult ? (
+          <>
+            {/* Smart Fit Prediction */}
+            <div className="space-y-3 p-5 sm:col-span-7">
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+                Smart Fit Prediction
+              </p>
+
+              <div className="flex items-baseline gap-3">
+                <span className="font-serif text-5xl font-semibold leading-none text-[#121212]">
+                  {recommendedSize}
+                </span>
+                <span className="text-xs leading-snug text-[#6B655E]">
+                  Recommended size for {activeModel?.name} (
+                  {tryOnResult.fitPreference.toLowerCase()} fit)
+                </span>
               </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between px-1">
-                  <Badge variant="default" className="text-[11px]">
-                    Styled Look ({sceneMeta.label})
-                  </Badge>
-                  <span className="text-[11px] text-muted-foreground">
-                    Size {recommendedSize} • {tryOnResult?.fitPreference}
-                  </span>
-                </div>
-                <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border bg-card">
-                  <Image
-                    src={displayImageUrl}
-                    alt={`${activeModel.name} Styled Outfit`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 28vw"
-                    className="object-cover object-top transition-all duration-300"
-                    style={{ filter: sceneMeta.cssFilter }}
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                    style={{ background: sceneMeta.overlayGradient }}
-                  />
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="relative mx-auto aspect-[3/4] max-h-[540px] w-full overflow-hidden bg-gradient-to-b from-muted/30 to-muted/70">
-              {displayImageUrl ? (
-                <>
-                  <Image
-                    src={displayImageUrl}
-                    alt={
-                      tryOnResult
-                        ? `${activeModel?.name || 'Model'} outfit try-on preview`
-                        : activeModel?.name || 'Fashion model portrait'
-                    }
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 55vw"
-                    className="object-cover object-top transition-all duration-300"
-                    style={applySceneGrade ? { filter: sceneMeta.cssFilter } : undefined}
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                    style={{
-                      background: applySceneGrade
-                        ? sceneMeta.overlayGradient
-                        : 'linear-gradient(to top, rgba(15,23,42,0.58) 0%, transparent 32%)',
-                    }}
-                  />
-                </>
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center p-6 text-center text-muted-foreground">
-                  <Sparkles className="mb-2 h-8 w-8 text-primary/60" />
-                  <p className="text-sm font-medium">Select a model to preview outfits</p>
-                </div>
-              )}
-
-              {/* Top Floating Indicators */}
-              {activeModel && !generating && (
-                <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant="secondary" className="bg-background/90 backdrop-blur-sm">
-                    {tryOnResult
-                      ? `${tryOnResult.eraSlug.toUpperCase()} • ${sceneMeta.label}`
-                      : `Model Ready: ${activeModel.name}`}
-                  </Badge>
-                  <div className="flex items-center gap-1.5">
-                    {hasRenderedTryOn && activeModel.baseImageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setCompareMode((prev) => !prev)}
-                        className="rounded-md border bg-background/90 px-2 py-0.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-sm hover:border-primary"
-                      >
-                        {compareMode ? 'Full Look' : 'Before / After'}
-                      </button>
-                    )}
-                    {selectedGarments.length > 0 && (
-                      <Badge variant="outline" className="bg-background/90 backdrop-blur-sm">
-                        {selectedGarments.length} piece(s) selected
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Sleek Bottom Floating Outfit Look-Summary Strip */}
-              {activeModel && !generating && (tryOnResult || selectedGarments.length > 0) && (
-                <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/20 bg-black/65 p-3 text-white shadow-lg backdrop-blur-md">
-                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                      <span className="rounded-md bg-orange-600 px-2 py-0.5 uppercase tracking-wide text-white">
-                        {tryOnResult?.eraSlug || selectedGarments[0]?.eraSlug || 'Curated'} Look
-                      </span>
-                      {tryOnResult && (
-                        <>
-                          <span className="rounded-md bg-white/15 px-2 py-0.5">
-                            {tryOnResult.fitPreference} Fit
-                          </span>
-                          <span className="rounded-md bg-white/15 px-2 py-0.5">
-                            {tryOnResult.stylingOption.replace(/_/g, ' ')}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                    {tryOnResult && (
-                      <span className="text-[11px] font-bold text-emerald-300">
-                        Size {recommendedSize} • Harmony {tryOnResult.colorHarmonyScore ?? 90}/100
-                      </span>
-                    )}
-                  </div>
-
-                  {selectedGarments.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {selectedGarments.map((item) => (
-                        <span
-                          key={item.id}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2 py-0.5 text-[11px] text-white/95"
-                        >
-                          <span
-                            className="h-2.5 w-2.5 rounded-full border border-white/40"
-                            style={{ backgroundColor: item.colorHex }}
-                          />
-                          <span className="max-w-[140px] truncate">{item.name}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Live Progress Stepper Overlay During Generation */}
-          {generating && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/85 p-6 backdrop-blur-md">
-              <div className="w-full max-w-sm space-y-4 rounded-2xl border bg-card p-5 shadow-xl">
-                <div className="flex items-center gap-2.5">
-                  <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                  <div>
-                    <p className="text-sm font-bold text-foreground">Generating Fit Twin Look</p>
-                    <p className="text-xs text-muted-foreground">
-                      Tailoring {selectedGarments.length} piece(s) onto{' '}
-                      {activeModel?.name || 'model'}
-                    </p>
-                  </div>
-                </div>
-
-                <ol className="space-y-2.5">
-                  {GENERATION_STEPS.map((label, idx) => {
-                    const done = idx < activeStepIndex;
-                    const current = idx === activeStepIndex;
-                    return (
-                      <li
-                        key={label}
-                        className={cn(
-                          'flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all',
-                          done
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                            : current
-                            ? 'border-primary/40 bg-primary/10 text-foreground shadow-sm'
-                            : 'border-border/60 bg-muted/30 text-muted-foreground'
-                        )}
-                      >
-                        {done ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                        ) : current ? (
-                          <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-primary" />
-                        ) : (
-                          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-muted-foreground/30" />
-                        )}
-                        <span>{label}</span>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Smart Fit Prediction & Color Harmony Card */}
-        <div className="rounded-2xl border bg-muted/25 p-4 sm:p-5">
-          {tryOnResult ? (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    <Ruler className="h-3.5 w-3.5 text-primary" />
-                    Smart Fit Prediction
-                  </div>
-                  <CardTitle className="text-lg">
-                    Recommended Indian Size:{' '}
-                    <span className="text-primary">{recommendedSize}</span>
-                  </CardTitle>
-                  <CardDescription>
-                    Evaluated for {activeModel?.name} ({tryOnResult.fitPreference.toLowerCase()} fit)
-                  </CardDescription>
-                </div>
-
-                {tryOnResult.colorHarmonyScore !== null && (
-                  <div className="rounded-xl border bg-card px-3.5 py-2 text-right shadow-sm">
-                    <div className="flex items-center justify-end gap-1.5 text-xs font-semibold text-muted-foreground">
-                      <Palette className="h-3.5 w-3.5 text-primary" />
-                      Color Harmony
-                    </div>
-                    <p className="text-xl font-extrabold text-emerald-700">
-                      {tryOnResult.colorHarmonyScore}
-                      <span className="text-xs font-medium text-muted-foreground">/100</span>
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Per-zone Breakdown Badges */}
               {fitBreakdown && (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-[#E4DFD7] pt-3 text-xs sm:grid-cols-4">
                   {(
                     [
                       ['Shoulder', fitBreakdown.shoulder],
@@ -479,102 +377,109 @@ export function TryOnCanvas({
                       ['Length', fitBreakdown.length],
                     ] as Array<[string, FitEaseLabel]>
                   ).map(([zone, ease]) => (
-                    <div
-                      key={zone}
-                      className="flex items-center justify-between rounded-xl border bg-card px-3 py-2 text-xs"
-                    >
-                      <span className="font-medium text-muted-foreground">{zone}</span>
-                      <span
-                        className={cn(
-                          'rounded-md border px-2 py-0.5 text-[11px] font-bold',
-                          easeBadgeClass(ease)
-                        )}
-                      >
-                        {ease}
-                      </span>
+                    <div key={zone}>
+                      <p className="text-[10px] uppercase tracking-wider text-[#6B655E]">{zone}</p>
+                      <p className={cn('font-medium', easeToneClass(ease))}>{ease}</p>
                     </div>
                   ))}
                 </div>
               )}
 
-              {/* Per-Item Size Chips when multi-piece outfit is rendered */}
               {fitBreakdown?.items && fitBreakdown.items.length > 1 && (
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1 text-[11px] text-[#6B655E]">
                   {fitBreakdown.items.map((itemFit) => (
-                    <Badge key={itemFit.clothingItemId} variant="outline" className="bg-card text-[11px]">
-                      {itemFit.category}: Size {itemFit.recommendedSize}
-                    </Badge>
+                    <span key={itemFit.clothingItemId}>
+                      {itemFit.category}:{' '}
+                      <strong className="font-medium text-[#121212]">
+                        {itemFit.recommendedSize}
+                      </strong>
+                    </span>
                   ))}
                 </div>
               )}
+            </div>
 
-              {/* Stylist Color Harmony Note */}
+            {/* Color Harmony */}
+            <div className="flex flex-col justify-between space-y-3 p-5 sm:col-span-5">
+              <div className="space-y-2">
+                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+                  Color Harmony
+                </p>
+                {tryOnResult.colorHarmonyScore !== null && (
+                  <p className="font-serif text-5xl font-semibold leading-none text-[#B85D3B]">
+                    {tryOnResult.colorHarmonyScore}
+                    <span className="ml-1 font-sans text-xs font-normal text-[#6B655E]">
+                      /100
+                    </span>
+                  </p>
+                )}
+              </div>
+
               {tryOnResult.colorHarmonyNote && (
-                <p className="rounded-xl border bg-card px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
-                  <strong className="font-semibold text-foreground">Stylist Tip:</strong>{' '}
+                <p className="border-t border-[#E4DFD7] pt-3 text-xs leading-relaxed text-[#6B655E]">
                   {tryOnResult.colorHarmonyNote}
                 </p>
               )}
             </div>
-          ) : (
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                  <Ruler className="h-4 w-4 text-primary" />
-                  Smart Fit &amp; Color Harmony Engine Ready
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Select garments on the left and click{' '}
-                  <strong className="text-foreground">Try On Outfit</strong> to get your tailored
-                  XS–XXL recommendation, zone fit breakdown, and undertone match score.
-                </p>
-              </div>
-              <Badge variant="outline" className="w-fit shrink-0">
-                ₹0 Free Studio Ready
-              </Badge>
+          </>
+        ) : (
+          <div className="flex flex-col justify-between gap-3 p-5 sm:col-span-12 sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#6B655E]">
+                Fit Prediction &amp; Color Harmony
+              </p>
+              <p className="text-xs leading-relaxed text-[#6B655E]">
+                Select pieces from the left rail and press{' '}
+                <strong className="font-medium text-[#121212]">Try On Look</strong> to compute XS–XXL
+                tailoring breakdown and undertone harmony.
+              </p>
             </div>
-          )}
-        </div>
+            <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-[#B85D3B]">
+              Studio Ready
+            </span>
+          </div>
+        )}
+      </div>
 
-        {/* Bottom Action Bar */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <Button
-            type="button"
-            variant={!onOpenCompareLook && compareMode ? 'secondary' : 'outline'}
-            disabled={!hasRenderedTryOn || generating}
-            onClick={() => {
-              if (onOpenCompareLook) {
-                onOpenCompareLook();
-              } else {
-                setCompareMode((prev) => !prev);
-              }
-            }}
-            className="gap-2"
-            title={
-              hasRenderedTryOn
-                ? 'Open Era Face-Off side-by-side comparison'
-                : 'Run a try-on first to compare looks'
+      {/* Bottom Action Bar */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!hasRenderedTryOn || generating}
+          onClick={() => {
+            if (onOpenCompareLook) {
+              onOpenCompareLook();
+            } else {
+              setCompareMode((prev) => !prev);
             }
-          >
-            <Columns2 className="h-4 w-4 text-primary" />
-            Compare Look
-          </Button>
+          }}
+          className="gap-2"
+          title={
+            hasRenderedTryOn
+              ? 'Open Era Face-Off side-by-side comparison'
+              : 'Run a try-on first to compare looks'
+          }
+        >
+          <Columns2 className="h-4 w-4 text-[#B85D3B]" />
+          Compare Look
+        </Button>
 
-          <Button
-            type="button"
-            disabled={selectedGarments.length === 0 || generating || addingToCart}
-            onClick={() => onAddToCart(cartSize)}
-            className="gap-2 sm:min-w-[230px]"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            {addingToCart
-              ? 'Adding to Cart...'
-              : recommendedSize === 'XS'
-              ? 'Add Size XS (S in Store) to Cart'
-              : `Add Size ${recommendedSize} to Cart`}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+        <Button
+          type="button"
+          size="lg"
+          disabled={selectedGarments.length === 0 || generating || addingToCart}
+          onClick={() => onAddToCart(cartSize)}
+          className="gap-2 sm:min-w-[230px]"
+        >
+          <ShoppingBag className="h-4 w-4" />
+          {addingToCart
+            ? 'Adding to Cart...'
+            : recommendedSize === 'XS'
+            ? 'Add Size XS (S) to Cart'
+            : `Add Size ${recommendedSize} to Cart`}
+        </Button>
+      </div>
+    </div>
   );
 }

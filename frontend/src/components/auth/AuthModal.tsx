@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { signIn, signOut } from 'next-auth/react';
-import { Chrome, LogOut, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
+import { Chrome, LogOut, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import { useEraFitStore } from '@/store/useEraFitStore';
 import { Gender } from '@/types/erafit';
 
@@ -95,21 +96,22 @@ export function AuthModal() {
       }}
     >
       {showOnboarding ? (
-        <form onSubmit={handleOnboardingSubmit} className="space-y-4">
+        <form onSubmit={handleOnboardingSubmit} className="space-y-5">
           <DialogHeader>
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              <UserCheck className="h-3.5 w-3.5" />
-              One-Time Profile Setup
-            </div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+              Client Profile Setup
+            </p>
             <DialogTitle>Complete your EraFit profile</DialogTitle>
             <DialogDescription>
-              Signed in as <span className="font-medium text-foreground">{user.email}</span>. Set
-              your display name and fit baseline to personalize your Fit Twin studio.
+              Signed in as <span className="font-medium text-[#121212]">{user.email}</span>. Set
+              your display name and baseline fit preference for the Fit Studio.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-1.5">
-            <Label htmlFor="onboarding-name">Full Name</Label>
+            <Label htmlFor="onboarding-name" className="text-xs uppercase tracking-wider text-[#6B655E]">
+              Full Name
+            </Label>
             <Input
               id="onboarding-name"
               placeholder="e.g. Ananya Iyer"
@@ -120,7 +122,9 @@ export function AuthModal() {
           </div>
 
           <div className="space-y-2">
-            <Label>Gender (Sets starter Fit Twin &amp; catalog default)</Label>
+            <Label className="text-xs uppercase tracking-wider text-[#6B655E]">
+              Fit Baseline
+            </Label>
             <div className="grid grid-cols-3 gap-2">
               {(['Male', 'Female', 'Other'] as Gender[]).map((option) => {
                 const selected = gender === option;
@@ -129,11 +133,12 @@ export function AuthModal() {
                     key={option}
                     type="button"
                     onClick={() => setGender(option)}
-                    className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
+                    className={cn(
+                      'rounded-md border px-3 py-2.5 text-xs font-medium tracking-wide transition-colors',
                       selected
-                        ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                        : 'bg-card text-foreground hover:bg-muted'
-                    }`}
+                        ? 'border-[#121212] bg-[#121212] text-[#F8F6F2]'
+                        : 'border-[#E4DFD7] bg-[#FFFFFF] text-[#121212] hover:border-[#121212]'
+                    )}
                   >
                     {option}
                   </button>
@@ -142,9 +147,9 @@ export function AuthModal() {
             </div>
           </div>
 
-          {errorMsg && <p className="text-xs font-medium text-destructive">{errorMsg}</p>}
+          {errorMsg && <p className="text-xs font-medium text-[#8F2D2D]">{errorMsg}</p>}
 
-          <div className="flex gap-2 pt-1">
+          <div className="flex gap-2.5 border-t border-[#E4DFD7] pt-4">
             <Button
               type="button"
               variant="outline"
@@ -156,46 +161,44 @@ export function AuthModal() {
               Sign Out
             </Button>
             <Button type="submit" className="flex-1" disabled={submitting}>
-              {submitting ? 'Saving to PostgreSQL...' : 'Save & Continue'}
+              {submitting ? 'Saving Profile...' : 'Save & Continue'}
             </Button>
           </div>
         </form>
       ) : (
         <div>
           <DialogHeader>
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
-              <Sparkles className="h-3.5 w-3.5" />
-              EraFit Google Sign-In
-            </div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+              EraFit Atelier Account
+            </p>
             <DialogTitle>
-              {isAuthenticated ? 'Your Connected Account' : 'Sign in with Google'}
+              {isAuthenticated ? 'Connected Client Profile' : 'Sign in with Google'}
             </DialogTitle>
             <DialogDescription>
-              Sync your Fit Twin studio models, measurements, and outfit cart saved in
-              PostgreSQL across sessions.
+              Sync your Fit Twin studio models, body measurements, and outfit cart across sessions.
             </DialogDescription>
           </DialogHeader>
 
           {isAuthenticated && user ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 rounded-xl border bg-muted/50 p-3.5">
+            <div className="space-y-5">
+              <div className="flex items-center gap-3.5 rounded-md border border-[#E4DFD7] bg-[#F6F4EF] p-4">
                 {user.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.avatarUrl}
                     alt={user.name}
-                    className="h-10 w-10 rounded-full border object-cover"
+                    className="h-11 w-11 rounded-full border border-[#E4DFD7] object-cover object-top"
                   />
                 ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#121212] font-serif text-base font-semibold text-[#F8F6F2]">
                     {(user.name || user.email).charAt(0).toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-foreground">
-                    {user.name} {user.gender ? `(${user.gender})` : ''}
+                  <p className="truncate font-serif text-lg font-semibold text-[#121212]">
+                    {user.name} {user.gender ? `· ${user.gender}` : ''}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                  <p className="truncate text-xs text-[#6B655E]">{user.email}</p>
                 </div>
               </div>
 
@@ -223,15 +226,15 @@ export function AuthModal() {
                 {submitting ? 'Redirecting to Google...' : 'Continue with Google'}
               </Button>
 
-              <div className="flex items-start gap-2 rounded-xl border bg-muted/40 p-3 text-xs text-muted-foreground">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <div className="flex items-start gap-2.5 rounded-md border border-[#E4DFD7] bg-[#F6F4EF]/80 p-3.5 text-xs text-[#6B655E]">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#265A3D]" />
                 <p>
-                  Only verified Gmail accounts (<code className="font-mono">email_verified</code>)
+                  Only verified Gmail accounts (<code className="font-mono text-[#121212]">email_verified</code>)
                   are accepted via Auth.js OAuth.
                 </p>
               </div>
 
-              {errorMsg && <p className="text-xs font-medium text-destructive">{errorMsg}</p>}
+              {errorMsg && <p className="text-xs font-medium text-[#8F2D2D]">{errorMsg}</p>}
             </div>
           )}
         </div>

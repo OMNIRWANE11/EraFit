@@ -25,14 +25,14 @@ export function Dialog({ open, onOpenChange, children, className }: DialogProps)
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#121212]/45 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={() => onOpenChange(false)}
     >
       <div
         className={cn(
-          'relative w-full max-w-md rounded-2xl border bg-card p-6 text-card-foreground shadow-xl',
+          'relative w-full max-w-md rounded-lg border border-[#E4DFD7] bg-[#FCFBF8] p-6 text-[#121212] sm:p-8',
           className
         )}
         onClick={(e) => e.stopPropagation()}
@@ -41,7 +41,7 @@ export function Dialog({ open, onOpenChange, children, className }: DialogProps)
           type="button"
           onClick={() => onOpenChange(false)}
           aria-label="Close modal"
-          className="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="absolute right-5 top-5 rounded-sm p-1.5 text-[#6B655E] transition-colors hover:bg-[#EFECE6] hover:text-[#121212]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -52,16 +52,21 @@ export function Dialog({ open, onOpenChange, children, className }: DialogProps)
 }
 
 export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('mb-4 space-y-1.5 pr-6', className)} {...props} />;
+  return <div className={cn('mb-5 space-y-1.5 pr-8', className)} {...props} />;
 }
 
 export function DialogTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={cn('text-xl font-bold tracking-tight', className)} {...props} />;
+  return (
+    <h2
+      className={cn('font-serif text-2xl font-semibold tracking-tight text-[#121212]', className)}
+      {...props}
+    />
+  );
 }
 
 export function DialogDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-sm text-muted-foreground', className)} {...props} />;
+  return <p className={cn('text-sm leading-relaxed text-[#6B655E]', className)} {...props} />;
 }

@@ -7,13 +7,11 @@ import {
   Loader2,
   Lock,
   Plus,
-  Ruler,
   ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -62,6 +60,10 @@ function matchesHeight(heightCm: number, range: HeightRange): boolean {
   if (range === 'MEDIUM') return heightCm >= 165 && heightCm < 178;
   if (range === 'TALL') return heightCm >= 178;
   return true;
+}
+
+function titleCase(str: string): string {
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
 export function ModelSelectorModal({
@@ -129,41 +131,46 @@ export function ModelSelectorModal({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      className="max-w-4xl max-h-[90vh] overflow-y-auto"
+      className="max-h-[90vh] max-w-4xl overflow-y-auto"
     >
       <DialogHeader>
-        <DialogTitle className="text-2xl">Who wears it?</DialogTitle>
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#B85D3B]">
+          Atelier Model Roster
+        </p>
+        <DialogTitle className="text-3xl">Who wears it?</DialogTitle>
         <DialogDescription>
-          Pick an instant Indian preset model, build your custom AI Fit Twin, or upload a private
-          full-body photo.
+          Choose an instant Indian preset model, commission a custom AI Fit Twin, or upload your
+          own private full-body portrait.
         </DialogDescription>
       </DialogHeader>
 
-      <div className="space-y-5">
-        {/* Two Prominent Top Action Cards */}
-        <div className="grid gap-3 sm:grid-cols-2">
+      <div className="space-y-6">
+        {/* Two Editorial Action Cards */}
+        <div className="grid gap-3.5 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => {
               onOpenChange(false);
               onOpenBuildWizard();
             }}
-            className="group flex items-start gap-3.5 rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-amber-50/60 to-card p-4 text-left transition hover:border-orange-400 hover:shadow-md"
+            className="group flex items-start gap-4 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-4 text-left transition-colors hover:border-[#121212]"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-600 text-white shadow-sm transition group-hover:scale-105">
-              <Sparkles className="h-5 w-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#121212] text-[#F8F6F2]">
+              <Sparkles className="h-4 w-4 text-[#B85D3B]" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold text-foreground">Build Your Fit Twin</p>
+                <p className="font-serif text-lg font-semibold leading-none text-[#121212]">
+                  Build Your Fit Twin
+                </p>
                 {quota && (
-                  <Badge variant="warning" className="text-[10px]">
+                  <span className="text-[11px] font-medium text-[#B85D3B]">
                     {quota.customModelsUsed}/{quota.customModelsLimit} AI Used
-                  </Badge>
+                  </span>
                 )}
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Dial in skin tone, undertone, hair, height &amp; exact chest/waist/hip measurements.
+              <p className="text-xs leading-relaxed text-[#6B655E]">
+                Configure undertone, hair, complexion, and exact chest, waist, and hip proportions.
               </p>
             </div>
           </button>
@@ -174,58 +181,59 @@ export function ModelSelectorModal({
               onOpenChange(false);
               onOpenUploadModal();
             }}
-            className="group flex items-start gap-3.5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-card to-card p-4 text-left transition hover:border-emerald-400 hover:shadow-md"
+            className="group flex items-start gap-4 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] p-4 text-left transition-colors hover:border-[#121212]"
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm transition group-hover:scale-105">
-              <Upload className="h-5 w-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#E4DFD7] bg-[#F6F4EF] text-[#121212]">
+              <Upload className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold text-foreground">Upload Your Own Photo</p>
-                <Badge variant="success" className="gap-1 text-[10px]">
+                <p className="font-serif text-lg font-semibold leading-none text-[#121212]">
+                  Upload Your Own Photo
+                </p>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#265A3D]">
                   <ShieldCheck className="h-3 w-3" />
-                  Private • Never trains AI
-                </Badge>
+                  Private
+                </span>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Use your own full-body photo (max 8MB) with encrypted storage and instant delete.
+              <p className="text-xs leading-relaxed text-[#6B655E]">
+                Full-body photo (max 8MB) &bull; encrypted storage &bull; never trains AI.
               </p>
             </div>
           </button>
         </div>
 
-        {/* Top Source Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
-          <div className="inline-flex rounded-xl border bg-muted/60 p-1">
+        {/* Underline Source Tabs & Filters */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4DFD7] pb-3">
+          <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => setTab('PRESET')}
               className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-bold transition',
+                '-mb-[13px] border-b-2 pb-3 text-xs font-medium tracking-wide transition-colors',
                 tab === 'PRESET'
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'border-[#121212] text-[#121212]'
+                  : 'border-transparent text-[#6B655E] hover:text-[#121212]'
               )}
             >
-              Preset Models (Instant) ({presetCount})
+              Preset Models ({presetCount})
             </button>
             <button
               type="button"
               onClick={() => setTab('MY_MODELS')}
               className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-bold transition',
+                '-mb-[13px] border-b-2 pb-3 text-xs font-medium tracking-wide transition-colors',
                 tab === 'MY_MODELS'
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'border-[#121212] text-[#121212]'
+                  : 'border-transparent text-[#6B655E] hover:text-[#121212]'
               )}
             >
               My Models ({myModelsCount})
             </button>
           </div>
 
-          {/* Filter Bar */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border bg-card p-0.5">
+            <div className="inline-flex rounded-md border border-[#E4DFD7] bg-[#F6F4EF] p-0.5">
               {(
                 [
                   ['ALL', 'All'],
@@ -238,10 +246,10 @@ export function ModelSelectorModal({
                   type="button"
                   onClick={() => setGenderFilter(val)}
                   className={cn(
-                    'rounded-lg px-2.5 py-1 text-xs font-semibold transition',
+                    'rounded-[4px] px-2.5 py-1 text-xs font-medium transition-colors',
                     genderFilter === val
-                      ? 'bg-orange-600 text-white shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
+                      ? 'bg-[#121212] text-[#F8F6F2]'
+                      : 'text-[#6B655E] hover:text-[#121212]'
                   )}
                 >
                   {label}
@@ -253,7 +261,7 @@ export function ModelSelectorModal({
               aria-label="Filter by build"
               value={buildFilter}
               onChange={(e) => setBuildFilter(e.target.value as 'ALL' | BodyBuild)}
-              className="h-8 rounded-lg border border-input bg-card px-2.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-8 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#121212] focus:border-[#121212] focus:outline-none"
             >
               {BUILD_FILTERS.map((b) => (
                 <option key={b.value} value={b.value}>
@@ -266,7 +274,7 @@ export function ModelSelectorModal({
               aria-label="Filter by height"
               value={heightFilter}
               onChange={(e) => setHeightFilter(e.target.value as HeightRange)}
-              className="h-8 rounded-lg border border-input bg-card px-2.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-8 rounded-md border border-[#E4DFD7] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#121212] focus:border-[#121212] focus:outline-none"
             >
               <option value="ALL">All Heights</option>
               <option value="PETITE">Petite (&lt; 5&apos;5&quot;)</option>
@@ -278,16 +286,16 @@ export function ModelSelectorModal({
 
         {/* Model Grid */}
         {filteredModels.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed bg-muted/25 p-10 text-center">
-            <p className="text-sm font-semibold text-foreground">
+          <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#E4DFD7] bg-[#F6F4EF]/50 p-10 text-center">
+            <p className="font-serif text-xl font-semibold text-[#121212]">
               {tab === 'MY_MODELS'
                 ? 'No custom or uploaded models yet'
                 : 'No preset models match these filters'}
             </p>
-            <p className="mt-1 max-w-md text-xs text-muted-foreground">
+            <p className="mt-1 max-w-md text-xs text-[#6B655E]">
               {tab === 'MY_MODELS'
-                ? 'Generate your custom AI Fit Twin or upload a private full-body photo above.'
-                : 'Reset your Build, Height, or Gender filters to view all preset models.'}
+                ? 'Create a custom AI Fit Twin or upload a private full-body photo above.'
+                : 'Reset Build, Height, or Gender filters to view all studio models.'}
             </p>
             {tab === 'MY_MODELS' && (
               <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -333,40 +341,37 @@ export function ModelSelectorModal({
                     onOpenChange(false);
                   }}
                   className={cn(
-                    'group cursor-pointer overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-md',
+                    'group cursor-pointer overflow-hidden rounded-md border bg-[#FFFFFF] transition-colors',
                     isSelected
-                      ? 'border-orange-600 ring-2 ring-orange-600/25'
-                      : 'hover:border-orange-400/60'
+                      ? 'border-[#121212] ring-1 ring-[#121212]'
+                      : 'border-[#E4DFD7] hover:border-[#121212]'
                   )}
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-muted">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EFECE6]">
                     {model.baseImageUrl ? (
                       <Image
                         src={model.baseImageUrl}
                         alt={model.name}
                         fill
                         sizes="(max-width: 768px) 100vw, 260px"
-                        className="object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+                        className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+                      <div className="flex h-full items-center justify-center text-xs text-[#6B655E]">
                         No Preview
                       </div>
                     )}
 
                     <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
-                      <Badge
-                        variant={isUserOwned ? 'secondary' : 'outline'}
-                        className="bg-background/90 text-[10px] backdrop-blur-sm"
-                      >
+                      <span className="rounded-sm bg-[#FCFBF8]/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#121212] backdrop-blur-sm">
                         {model.sourceType === 'PRESET'
                           ? model.category === 'FEMALE'
-                            ? 'Women • Preset'
-                            : 'Men • Preset'
+                            ? 'Women'
+                            : 'Men'
                           : model.sourceType === 'UPLOADED'
-                          ? 'Private Upload'
-                          : 'Custom AI'}
-                      </Badge>
+                          ? 'Private'
+                          : 'AI Twin'}
+                      </span>
 
                       {isUserOwned && (
                         <button
@@ -374,7 +379,7 @@ export function ModelSelectorModal({
                           disabled={deletingId === model.id}
                           onClick={(e) => void handleDelete(e, model)}
                           title="Delete this model"
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border bg-background/90 text-muted-foreground shadow-sm backdrop-blur-sm transition hover:border-destructive hover:text-destructive"
+                          className="flex h-7 w-7 items-center justify-center rounded-sm border border-[#E4DFD7] bg-[#FCFBF8]/95 text-[#6B655E] backdrop-blur-sm transition-colors hover:border-[#8F2D2D] hover:text-[#8F2D2D]"
                         >
                           {deletingId === model.id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -386,28 +391,29 @@ export function ModelSelectorModal({
                     </div>
 
                     {model.isPrivate && isUserOwned && (
-                      <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-md bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
+                      <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-sm bg-[#121212]/75 px-2 py-0.5 text-[10px] font-medium text-[#F8F6F2] backdrop-blur-sm">
                         <Lock className="h-2.5 w-2.5" />
                         Private
                       </span>
                     )}
                   </div>
 
-                  <div className="space-y-2.5 p-3.5">
+                  <div className="space-y-3 p-4">
                     <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-bold text-foreground">{model.name}</p>
-                        <span className="shrink-0 text-[11px] font-semibold text-orange-700">
-                          {model.computedBuild}
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="truncate font-serif text-lg font-semibold text-[#121212]">
+                          {model.name}
+                        </p>
+                        <span className="shrink-0 text-[11px] font-medium text-[#B85D3B]">
+                          {titleCase(model.computedBuild)}
                         </span>
                       </div>
-                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <Ruler className="h-3 w-3 text-orange-600" />
-                        {Math.round(model.heightCm)} cm ({formatFeetInches(model.heightCm)}) •{' '}
-                        {model.undertone}
+                      <p className="mt-0.5 text-xs text-[#6B655E]">
+                        {Math.round(model.heightCm)} cm ({formatFeetInches(model.heightCm)}) &bull;{' '}
+                        {titleCase(model.undertone)}
                       </p>
-                      <p className="truncate text-[11px] text-muted-foreground">
-                        {model.skinTone} • {model.computedBodyShape.replace('_', ' ')}
+                      <p className="mt-0.5 truncate text-[11px] text-[#6B655E]/85">
+                        {model.skinTone} &bull; {model.computedBodyShape.replace('_', ' ')}
                       </p>
                     </div>
 
@@ -425,7 +431,7 @@ export function ModelSelectorModal({
                       {isSelected ? (
                         <>
                           <Check className="h-3.5 w-3.5" />
-                          Selected
+                          <span>Selected</span>
                         </>
                       ) : (
                         'Select'
